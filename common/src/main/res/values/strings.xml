@@ -1124,15 +1124,13 @@
     <string name="settings_zeekr_hud_horizontal">Windshield HUD · left / right</string>
     <string name="settings_zeekr_hud_vertical">Windshield HUD · up / down</string>
     <string name="settings_zeekr_hud_layout_stock">Like the stock navigation</string>
-    <string name="settings_zeekr_hud_layout_stock_description">Puts the turn card, map and compact arrow back in the band where the stock Zeekr navigation draws on the HUD (753×188, centred). Your size and position for every mode are reset.</string>
+    <string name="settings_zeekr_hud_layout_stock_description">Puts the map or turn card back where the stock Zeekr navigation shows its HUD map for your model (map window, junction window, AR window). Moving a slider switches to your own placement.</string>
     <string name="settings_zeekr_hud_mode_card">turn card</string>
     <string name="settings_zeekr_hud_mode_map">map</string>
-    <string name="settings_zeekr_hud_mode_compact">compact arrow</string>
     <string name="settings_zeekr_hud_content">Windshield HUD content</string>
     <string name="settings_zeekr_hud_content_map">CarPlay map</string>
     <string name="settings_zeekr_hud_content_card">CarPlay turn card</string>
-    <string name="settings_zeekr_hud_content_compact">Compact arrow (ZeePlay)</string>
-    <string name="settings_zeekr_hud_content_description">Map and turn card are drawn by CarPlay and need a reconnect to switch. Compact arrow is drawn by ZeePlay into a small square, so it fits next to the car\'s own HUD widgets. The map is rendered at the size you set below (applies after reconnect).</string>
+    <string name="settings_zeekr_hud_content_description">Both are drawn by CarPlay; switching needs a reconnect. Like the stock navigation, the map shows in the small window on the right of the HUD and the turn card where the stock junction view appears; in AR-HUD mode both move to the AR window.</string>
     <string name="settings_zeekr_cluster_map_description">Shows the iPhone\'s CarPlay map on the instrument-cluster display.</string>
     <string name="settings_fit_screen_shape">Fit around notch and rounded corners</string>
     <string name="settings_fit_screen_shape_description">For a phone or tablet used as a head unit. Keeps CarPlay\'s buttons and dock clear of the camera notch and the rounded corners; maps still fill the screen. A safe area set in the in-session menu takes priority. Applies at the next connection.</string>

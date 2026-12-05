@@ -35,4 +35,19 @@ class ZeekrClusterPresetTest {
         // No stock preset for this panel: manual placement.
         assertNull(ZeekrClusterPreset.select(1280, 720))
     }
+
+    @Test fun theMapSafeAreaIsCentredOnTheStockCarAndTheTurnCardUsesTheJunctionWindow() {
+        val preset = ZeekrClusterPreset.WIDE
+        val map = preset.safeArea(2560, 536, turnCard = false)
+        // Centred on the stock car (2000, 358) inside the window 1794..2206 x 161..414.
+        assertEquals(2000.0, (map.left + 2560 - map.right) / 2.0, 1.0)
+        assertEquals(358.0, (map.top + 536 - map.bottom) / 2.0, 1.0)
+        val card = preset.safeArea(2560, 536, turnCard = true)
+        assertEquals(1750, card.left)
+        assertEquals(116, card.top)
+        assertEquals(2560 - 2250, card.right)
+        assertEquals(536 - 456, card.bottom)
+        // BX1E has no junction mask: the turn card uses the map window.
+        assertEquals(ZeekrClusterPreset.BX1E.safeArea(1920, 480), ZeekrClusterPreset.BX1E.safeArea(1920, 480, turnCard = true))
+    }
 }

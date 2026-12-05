@@ -19,7 +19,9 @@ object ZeekrDisplays {
 
     fun isCenter(width: Int, height: Int) = matches(width, height, CENTER_WIDTH, CENTER_HEIGHT)
     fun isCluster(width: Int, height: Int) = matches(width, height, CLUSTER_WIDTH, CLUSTER_HEIGHT)
-    fun isHud(width: Int, height: Int) = matches(width, height, HUD_WIDTH, HUD_HEIGHT)
+    /** The 001's 1024x576 HUD, or another model's HUD display from the stock navigation's table. */
+    fun isHud(width: Int, height: Int) = matches(width, height, HUD_WIDTH, HUD_HEIGHT) ||
+        ZeekrHudPreset.all.any { it.fits(width, height) }
 
     /** True when (w,h) matches the target in either orientation, each side within 5%. */
     private fun matches(width: Int, height: Int, ew: Int, eh: Int): Boolean =

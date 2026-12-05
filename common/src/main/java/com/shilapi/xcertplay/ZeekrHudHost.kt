@@ -40,7 +40,7 @@ class ZeekrHudHost(private val activity: Activity, private val sink: AndroidMedi
             if (presentation == null) {
                 val p = ZeekrHudPresentation(activity, display) { s -> activity.runOnUiThread { onSurface(s) } }
                 p.setOnDismissListener { if (presentation === p) { presentation = null; onSurface(null) } }
-                runCatching { p.show(); presentation = p; lastLayout = null; lastGuidance = null }
+                runCatching { p.show(); presentation = p; lastLayout = null }
                     .onFailure { Log.w(TAG, "HUD presentation failed: ${it.message}") }
             }
         }
@@ -73,58 +73,60 @@ class ZeekrHudHost(private val activity: Activity, private val sink: AndroidMedi
         apply()
         CarPlayNavigationState.setHudNightMode(if (ZeekrHudSettings.darkEnabled(activity)) true else null)
         applyLayout()
-        pushGuidance()
-    }
-
-    private var lastGuidance: com.shilapi.xcertplay.hud.ClusterTurnGuidance? = null
-
-    /** Compact mode: hand the latest turn to ZeePlay's own tile (null blanks it). */
-    private fun pushGuidance() {
-        val next = if (ZeekrHudSettings.compactEnabled(activity)) CarPlayNavigationState.turnGuidance else null
-        if (next == lastGuidance) return
-        lastGuidance = next
-        activity.runOnUiThread { presentation?.setGuidance(next) }
     }
 
     private var lastLayout: ZeekrHudPresentation.Layout? = null
+    private var preset: com.shilapi.xcertplay.hud.zeekr.ZeekrHudPreset? = null
+    private var presetResolved = false
+    private var lastPresetNote: String? = null
 
-    /** Live placement from the settings sliders; no reconnect needed. */
+    /**
+     * Placement, live: the stock navigation's window for this model (map or junction window, normal or AR,
+     * see ZeekrHudPreset) while "Like the stock navigation" is on, else the manual sliders. No reconnect.
+     */
     private fun applyLayout() {
         val mode = ZeekrHudSettings.mode(activity)
-        val stream = when (mode) {
-            ZeekrHudSettings.MODE_CARD -> AirPlayInfoPlist.CARD_WIDTH to AirPlayInfoPlist.CARD_HEIGHT
-            ZeekrHudSettings.MODE_COMPACT -> 1 to 1 // square tile
-            else -> ZeekrHudSettings.mapStreamSize(activity)
+        val card = mode == ZeekrHudSettings.MODE_CARD
+        val stream = if (card) AirPlayInfoPlist.CARD_WIDTH to AirPlayInfoPlist.CARD_HEIGHT
+            else ZeekrHudSettings.mapStreamSize(activity)
+        if (!presetResolved) {
+            presetResolved = true
+            preset = ZeekrHudSettings.stockPreset(activity)
         }
+        val stock = if (ZeekrHudSettings.stockLayout(activity)) preset ?: ZeekrHudSettings.stockPreset(activity)?.also { preset = it } else null
+        val ar = stock != null && ZeekrHudArMode.active(activity)
+        val window = stock?.let { if (card) it.crossWindow(ar) else it.mapWindow(ar) }
+        val note = "HUD preset: " + (stock?.let { "${it.describe()} -> ${if (card) "junction" else "map"} window${if (ar) " (AR)" else ""}" }
+            ?: if (ZeekrHudSettings.stockLayout(activity)) "none for this HUD display (manual placement)" else "off (manual placement)")
+        if (note != lastPresetNote) { lastPresetNote = note; WheelKeyLog.note(note) }
         val next = ZeekrHudPresentation.Layout(
             stream.first, stream.second,
             ZeekrHudSettings.layoutSizePercent(activity, mode),
             ZeekrHudSettings.layoutXPercent(activity, mode),
             ZeekrHudSettings.layoutYPercent(activity, mode),
+            window = window,
+            windowSpaceWidth = stock?.displayWidth ?: 0,
+            windowSpaceHeight = stock?.displayHeight ?: 0,
         )
         if (next == lastLayout) return
         lastLayout = next
-        val name = when (mode) { ZeekrHudSettings.MODE_CARD -> "card"; ZeekrHudSettings.MODE_COMPACT -> "compact"; else -> "map" }
-        WheelKeyLog.note("HUD host: layout $name ${next.streamWidth}x${next.streamHeight} size=${next.sizePercent}% x=${next.xPercent}% y=${next.yPercent}%")
-        val compact = mode == ZeekrHudSettings.MODE_COMPACT
-        activity.runOnUiThread {
-            presentation?.setCompact(compact)
-            presentation?.applyLayout(next)
-        }
+        WheelKeyLog.note("HUD host: layout ${if (card) "card" else "map"} ${next.streamWidth}x${next.streamHeight} " +
+            (window?.let { "window ${it.left}..${it.right} x ${it.top}..${it.bottom}" }
+                ?: "size=${next.sizePercent}% x=${next.xPercent}% y=${next.yPercent}%"))
+        activity.runOnUiThread { presentation?.applyLayout(next) }
     }
 
     private var lastState: String? = null
 
     private fun apply() {
         val guiding = CarPlayNavigationState.guiding
-        // One HUD surface and one mode: CarPlay map, CarPlay turn card, or ZeePlay's compact tile
-        // (the tile needs no CarPlay stream).
+        // One HUD surface and one mode: the CarPlay map or the CarPlay turn card.
         val card = ZeekrHudSettings.cardEnabled(activity)
         val map = !card && ZeekrHudSettings.mapEnabled(activity)
         CarPlayNavigationState.setWanted(HudScreen.CARD, guiding && card)
         CarPlayNavigationState.setWanted(HudScreen.MAP, guiding && map)
         val state = "guiding=$guiding owns=${CarPlayNavigationState.phoneOwnsGuidance} " +
-            "route=${CarPlayNavigationState.routeGuidanceActive} card=$card map=$map compact=${ZeekrHudSettings.compactEnabled(activity)} " +
+            "route=${CarPlayNavigationState.routeGuidanceActive} card=$card map=$map " +
             "sessions(card=${CarPlayNavigationState.hasSession(HudScreen.CARD)} " +
             "map=${CarPlayNavigationState.hasSession(HudScreen.MAP)}) surface=${surface != null}"
         if (state != lastState) { lastState = state; WheelKeyLog.note("HUD host: $state") }
@@ -136,9 +138,8 @@ class ZeekrHudHost(private val activity: Activity, private val sink: AndroidMedi
         if (s != null) {
             for (type in screenTypes()) sink.setSurface(type, s)
         } else if (prev != null) {
-            // Release the gone surface from both HUD streams, not only the current mode's: switching to the
-            // compact tile hides the SurfaceView after the mode changed, and a card/map stream left holding
-            // the destroyed surface kept failing to configure its decoder and requesting keyframes.
+            // Release the gone surface from both HUD streams, not only the current mode's: a card/map stream
+            // left holding the destroyed surface kept failing to configure its decoder and requesting keyframes.
             for (type in ALL_HUD_STREAM_TYPES) sink.clearSurface(type, prev)
         }
     }

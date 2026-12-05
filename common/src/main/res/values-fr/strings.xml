@@ -1124,15 +1124,13 @@
     <string name="settings_zeekr_hud_horizontal">Affichage tête haute · gauche / droite</string>
     <string name="settings_zeekr_hud_vertical">Affichage tête haute · haut / bas</string>
     <string name="settings_zeekr_hud_layout_stock">Comme la navigation d\'origine</string>
-    <string name="settings_zeekr_hud_layout_stock_description">Puts the turn card, map and compact arrow back in the band where the stock Zeekr navigation draws on the HUD (753×188, centred). Your size and position for every mode are reset.</string>
+    <string name="settings_zeekr_hud_layout_stock_description">Puts the map or turn card back where the stock Zeekr navigation shows its HUD map for your model (map window, junction window, AR window). Moving a slider switches to your own placement.</string>
     <string name="settings_zeekr_hud_mode_card">carte de virage</string>
     <string name="settings_zeekr_hud_mode_map">carte</string>
-    <string name="settings_zeekr_hud_mode_compact">flèche compacte</string>
     <string name="settings_zeekr_hud_content">Contenu de l\'affichage tête haute</string>
     <string name="settings_zeekr_hud_content_map">Carte CarPlay</string>
     <string name="settings_zeekr_hud_content_card">Carte de virage CarPlay</string>
-    <string name="settings_zeekr_hud_content_compact">Flèche compacte (ZeePlay)</string>
-    <string name="settings_zeekr_hud_content_description">Map and turn card are drawn by CarPlay and need a reconnect to switch. Compact arrow is drawn by ZeePlay into a small square, so it fits next to the car\'s own HUD widgets. The map is rendered at the size you set below (applies after reconnect).</string>
+    <string name="settings_zeekr_hud_content_description">Both are drawn by CarPlay; switching needs a reconnect. Like the stock navigation, the map shows in the small window on the right of the HUD and the turn card where the stock junction view appears; in AR-HUD mode both move to the AR window.</string>
     <string name="settings_zeekr_cluster_map_description">Shows the iPhone\'s CarPlay map on the instrument-cluster display.</string>
     <string name="settings_zeekr_cluster_stock">Carte du combiné comme la navigation d’origine</string>
     <string name="settings_zeekr_cluster_stock_description">Puts the map and the car where the car\'s own navigation shows them on the instrument cluster, for your Zeekr model. Off, the map follows the marker position you set. Applies at the next connection.</string>

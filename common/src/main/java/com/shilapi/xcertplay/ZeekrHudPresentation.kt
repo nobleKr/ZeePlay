@@ -5,7 +5,8 @@
  * windshield HUD display. It owns a SurfaceView and hands its Surface to the
  * caller (which registers it with the media sink for the HUD screen stream).
  * Unlike ClusterMapPresentation this carries no BYD/DiLink layout logic — the
- * HUD panel renders the stream 1:1.
+ * HUD panel renders the stream 1:1. The rest of the panel stays black, which the
+ * projector does not light up; ZeePlay draws nothing of its own on the HUD.
  */
 package com.shilapi.xcertplay
 
@@ -15,13 +16,12 @@ import android.graphics.Color
 import android.os.Bundle
 import android.util.Log
 import android.view.Display
+import android.view.Gravity
 import android.view.Surface
 import android.view.SurfaceHolder
 import android.view.SurfaceView
-import android.view.View
-import com.shilapi.xcertplay.hud.ClusterTurnGuidance
-import android.view.Gravity
 import android.widget.FrameLayout
+import com.shilapi.xcertplay.hud.zeekr.ZeekrHudPreset
 
 internal class ZeekrHudPresentation(
     context: Context,
@@ -29,32 +29,25 @@ internal class ZeekrHudPresentation(
     private val onSurface: (Surface?) -> Unit,
 ) : Presentation(context, display) {
     /**
-     * Where the CarPlay stream sits on the HUD panel. The stream keeps its own aspect ratio; the
-     * rest of the panel stays black, which the projector does not light up.
+     * Where the CarPlay stream sits on the HUD panel. With [window] (a stock preset window, in the preset's
+     * own [windowSpaceWidth] x [windowSpaceHeight] pixels) the stream fills that window, keeping its aspect
+     * and centred; otherwise it is placed by the manual size and centre percentages.
      */
-    data class Layout(val streamWidth: Int, val streamHeight: Int, val sizePercent: Int, val xPercent: Int, val yPercent: Int)
+    data class Layout(
+        val streamWidth: Int,
+        val streamHeight: Int,
+        val sizePercent: Int,
+        val xPercent: Int,
+        val yPercent: Int,
+        val window: ZeekrHudPreset.Rect? = null,
+        val windowSpaceWidth: Int = 0,
+        val windowSpaceHeight: Int = 0,
+    )
 
     private var root: FrameLayout? = null
     private var view: SurfaceView? = null
     private var layout: Layout? = null
     private var placed: IntArray? = null
-    private var tile: HudTurnTileView? = null
-    private var compact = false
-
-    /** Main thread. Compact mode shows ZeePlay's own turn tile instead of the CarPlay stream. */
-    fun setCompact(on: Boolean) {
-        if (compact == on && tile != null) return
-        compact = on
-        view?.visibility = if (on) View.GONE else View.VISIBLE
-        tile?.visibility = if (on) View.VISIBLE else View.GONE
-        placed = null
-        place()
-    }
-
-    /** Main thread. */
-    fun setGuidance(guidance: ClusterTurnGuidance?) {
-        tile?.setGuidance(guidance)
-    }
 
     /** Main thread. Re-places the stream; a no-op when nothing changed. */
     fun applyLayout(next: Layout) {
@@ -64,26 +57,34 @@ internal class ZeekrHudPresentation(
 
     private fun place() {
         val frame = root ?: return
-        val surface: View = (if (compact) tile else view) ?: return
+        val surface = view ?: return
         val l = layout ?: return
         val pw = frame.width
         val ph = frame.height
         if (pw <= 0 || ph <= 0 || l.streamWidth <= 0 || l.streamHeight <= 0) return
-        val fit = minOf(pw.toFloat() / l.streamWidth, ph.toFloat() / l.streamHeight)
-        val scale = fit * l.sizePercent.coerceIn(5, 300) / 100f
-        val w = (l.streamWidth * scale).toInt().coerceAtLeast(1)
-        val h = (l.streamHeight * scale).toInt().coerceAtLeast(1)
-        val left = (pw * l.xPercent.coerceIn(0, 100) / 100f - w / 2f).toInt()
-        val top = (ph * l.yPercent.coerceIn(0, 100) / 100f - h / 2f).toInt()
-        val next = intArrayOf(left, top, w, h)
+        val next = l.window?.takeIf { l.windowSpaceWidth > 0 && l.windowSpaceHeight > 0 }?.let { stock ->
+            val r = stock.scaled(l.windowSpaceWidth, l.windowSpaceHeight, pw, ph)
+            val scale = minOf(r.width.toFloat() / l.streamWidth, r.height.toFloat() / l.streamHeight)
+            val w = (l.streamWidth * scale).toInt().coerceAtLeast(1)
+            val h = (l.streamHeight * scale).toInt().coerceAtLeast(1)
+            intArrayOf(r.left + (r.width - w) / 2, r.top + (r.height - h) / 2, w, h)
+        } ?: run {
+            val fit = minOf(pw.toFloat() / l.streamWidth, ph.toFloat() / l.streamHeight)
+            val scale = fit * l.sizePercent.coerceIn(5, 300) / 100f
+            val w = (l.streamWidth * scale).toInt().coerceAtLeast(1)
+            val h = (l.streamHeight * scale).toInt().coerceAtLeast(1)
+            intArrayOf((pw * l.xPercent.coerceIn(0, 100) / 100f - w / 2f).toInt(),
+                (ph * l.yPercent.coerceIn(0, 100) / 100f - h / 2f).toInt(), w, h)
+        }
         if (placed?.contentEquals(next) == true) return
         placed = next
-        surface.layoutParams = FrameLayout.LayoutParams(w, h).apply {
+        surface.layoutParams = FrameLayout.LayoutParams(next[2], next[3]).apply {
             gravity = Gravity.TOP or Gravity.START
-            leftMargin = left
-            topMargin = top
+            leftMargin = next[0]
+            topMargin = next[1]
         }
-        Log.i(TAG, "HUD layout ${w}x$h at $left,$top on ${pw}x$ph (stream ${l.streamWidth}x${l.streamHeight} size=${l.sizePercent}%)")
+        Log.i(TAG, "HUD layout ${next[2]}x${next[3]} at ${next[0]},${next[1]} on ${pw}x$ph " +
+            "(stream ${l.streamWidth}x${l.streamHeight}${if (l.window != null) " stock window" else " size=${l.sizePercent}%"})")
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -105,14 +106,9 @@ internal class ZeekrHudPresentation(
         val frame = FrameLayout(context).apply { setBackgroundColor(Color.BLACK) }
         frame.addView(surfaceView, FrameLayout.LayoutParams(
             FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))
-        val tileView = HudTurnTileView(context).apply { visibility = if (compact) View.VISIBLE else View.GONE }
-        frame.addView(tileView, FrameLayout.LayoutParams(
-            FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))
-        if (compact) surfaceView.visibility = View.GONE
         frame.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> place() }
         root = frame
         view = surfaceView
-        tile = tileView
         setContentView(frame)
         window?.decorView?.setBackgroundColor(Color.BLACK)
     }

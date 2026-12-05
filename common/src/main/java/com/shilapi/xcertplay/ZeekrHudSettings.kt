@@ -1,9 +1,8 @@
 /*
  * DiPlay — Zeekr adaptation. GPLv3 (see LICENSE).
  *
- * Persisted toggles for the Zeekr windshield HUD (CarPlay card/map). Defaults:
- * the live map on, the glass turn card off, 100% size, marker centred — matching
- * the engine's out-of-the-box behaviour once a HUD display is present.
+ * Persisted toggles for the Zeekr windshield HUD (CarPlay card/map). Defaults: the CarPlay map,
+ * placed where the stock navigation shows its HUD map for this model (ZeekrHudPreset).
  */
 package com.shilapi.xcertplay
 
@@ -21,13 +20,12 @@ object ZeekrHudSettings {
     private const val KEY_LAYOUT_Y = "hud_layout_y_percent"
     private const val KEY_DARK = "hud_dark_enabled"
     private const val KEY_MODE = "hud_mode"
+    private const val KEY_STOCK = "hud_stock_layout"
 
     /** CarPlay map stream (drawn by the iPhone). */
     const val MODE_MAP = 0
     /** CarPlay turn card stream (drawn by the iPhone). */
     const val MODE_CARD = 1
-    /** ZeePlay's own compact arrow tile; no CarPlay HUD stream. */
-    const val MODE_COMPACT = 2
 
     /** Stream size on the HUD panel, percent of the largest aspect-correct fit. */
     val layoutSizePercents = (20..150 step 5).toList()
@@ -36,16 +34,36 @@ object ZeekrHudSettings {
 
     private fun prefs(c: Context) = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 
-    /** The HUD content, compact arrow by default; installs from before the mode setting keep a turn-card choice. */
+    /**
+     * The HUD content: the CarPlay map, like the stock navigation, by default. A saved compact-arrow choice
+     * (no longer offered) reads as the map; installs from before the mode setting keep a turn-card choice.
+     */
     fun mode(c: Context): Int {
         val p = prefs(c)
-        if (p.contains(KEY_MODE)) return p.getInt(KEY_MODE, MODE_COMPACT).coerceIn(MODE_MAP, MODE_COMPACT)
-        return if (p.getBoolean(KEY_CARD, false)) MODE_CARD else MODE_COMPACT
+        val saved = if (p.contains(KEY_MODE)) p.getInt(KEY_MODE, MODE_MAP)
+            else if (p.getBoolean(KEY_CARD, false)) MODE_CARD else MODE_MAP
+        return if (saved == MODE_CARD) MODE_CARD else MODE_MAP
     }
-    fun setMode(c: Context, mode: Int) = prefs(c).edit().putInt(KEY_MODE, mode.coerceIn(MODE_MAP, MODE_COMPACT)).apply()
+    fun setMode(c: Context, mode: Int) = prefs(c).edit().putInt(KEY_MODE, if (mode == MODE_CARD) MODE_CARD else MODE_MAP).apply()
     fun mapEnabled(c: Context): Boolean = mode(c) == MODE_MAP && prefs(c).getBoolean(KEY_MAP, true)
     fun cardEnabled(c: Context): Boolean = mode(c) == MODE_CARD
-    fun compactEnabled(c: Context): Boolean = mode(c) == MODE_COMPACT
+
+    /**
+     * Place the HUD content where the stock navigation shows its own (the model's map or junction window,
+     * normal or AR; see ZeekrHudPreset). On by default; moving a placement slider turns it off, and
+     * "Like the stock navigation" turns it back on.
+     */
+    fun stockLayout(c: Context): Boolean = prefs(c).getBoolean(KEY_STOCK, true)
+    fun setStockLayout(c: Context, on: Boolean) = prefs(c).edit().putBoolean(KEY_STOCK, on).apply()
+
+    /** The stock preset for this car's HUD display while [stockLayout] is on, else null. */
+    fun stockPreset(c: Context): com.shilapi.xcertplay.hud.zeekr.ZeekrHudPreset? {
+        if (!com.shilapi.xcertplay.host.BuildConfig.IS_ZEEKR || !stockLayout(c)) return null
+        val display = com.shilapi.xcertplay.hud.zeekr.ZeekrDisplayRouter.hudDisplay(c) ?: return null
+        val size = android.graphics.Point().also { display.getRealSize(it) }
+        return com.shilapi.xcertplay.hud.zeekr.ZeekrHudPreset.select(
+            com.shilapi.xcertplay.hud.zeekr.ZeekrClusterPreset.readVehicleType(), size.x, size.y)
+    }
     fun sizePercent(c: Context): Int = prefs(c).getInt(KEY_SIZE, 100)
     fun markerHorizontal(c: Context): Int = prefs(c).getInt(KEY_MARKER_H, 0)
     fun markerVertical(c: Context): Int = prefs(c).getInt(KEY_MARKER_V, 0)
@@ -58,11 +76,10 @@ object ZeekrHudSettings {
     const val STOCK_REGION_WIDTH = 753
     const val STOCK_REGION_HEIGHT = 188
 
-    // Placement is kept per HUD mode: the streams have different shapes, so each remembers its own
+    // Manual placement is kept per HUD mode: the streams have different shapes, so each remembers its own
     // size and position. Defaults put each mode wholly inside the stock band, centred: the turn card
-    // (624x272) at 40% is 410x179, the map (240x224 stream) and the compact tile at 30% are 185x173
-    // and 173x173.
-    private fun suffix(mode: Int) = when (mode) { MODE_CARD -> "_card"; MODE_COMPACT -> "_compact"; else -> "_map" }
+    // (624x272) at 40% is 410x179, the map (240x224 stream) at 30% is 185x173.
+    private fun suffix(mode: Int) = if (mode == MODE_CARD) "_card" else "_map"
     private fun defaultSizePercent(mode: Int) = if (mode == MODE_CARD) 40 else 30
     private const val DEFAULT_X_PERCENT = 50
     private const val DEFAULT_Y_PERCENT = 50
@@ -72,10 +89,10 @@ object ZeekrHudSettings {
         prefs(c).getInt(KEY_LAYOUT_X + suffix(mode), DEFAULT_X_PERCENT)
     fun layoutYPercent(c: Context, mode: Int): Int = prefs(c).getInt(KEY_LAYOUT_Y + suffix(mode), DEFAULT_Y_PERCENT)
 
-    /** Back to the stock-navigation band for every mode (drops the driver's saved size/position). */
+    /** Back to the stock navigation's placement for every mode (drops the driver's saved size/position). */
     fun resetLayoutToStock(c: Context) {
-        val edit = prefs(c).edit()
-        for (mode in MODE_MAP..MODE_COMPACT) {
+        val edit = prefs(c).edit().putBoolean(KEY_STOCK, true)
+        for (mode in MODE_MAP..MODE_CARD) {
             edit.remove(KEY_LAYOUT_SIZE + suffix(mode))
             edit.remove(KEY_LAYOUT_X + suffix(mode))
             edit.remove(KEY_LAYOUT_Y + suffix(mode))
@@ -89,6 +106,7 @@ object ZeekrHudSettings {
      * Rounded to 16; applied at the next connection.
      */
     fun mapStreamSize(c: Context): Pair<Int, Int> {
+        stockPreset(c)?.let { return it.mapStreamSize() }
         val pct = layoutSizePercent(c, MODE_MAP).coerceIn(38, 150)
         fun r16(v: Int) = ((v + 8) / 16) * 16
         return r16(640 * pct / 100).coerceAtLeast(240) to r16(576 * pct / 100).coerceAtLeast(208)
@@ -100,8 +118,12 @@ object ZeekrHudSettings {
     fun setSizePercent(c: Context, v: Int) = prefs(c).edit().putInt(KEY_SIZE, v).apply()
     fun setMarkerHorizontal(c: Context, v: Int) = prefs(c).edit().putInt(KEY_MARKER_H, v).apply()
     fun setMarkerVertical(c: Context, v: Int) = prefs(c).edit().putInt(KEY_MARKER_V, v).apply()
-    fun setLayoutSizePercent(c: Context, mode: Int, v: Int) = prefs(c).edit().putInt(KEY_LAYOUT_SIZE + suffix(mode), v).apply()
-    fun setLayoutXPercent(c: Context, mode: Int, v: Int) = prefs(c).edit().putInt(KEY_LAYOUT_X + suffix(mode), v).apply()
-    fun setLayoutYPercent(c: Context, mode: Int, v: Int) = prefs(c).edit().putInt(KEY_LAYOUT_Y + suffix(mode), v).apply()
+    // A slider the driver moves means a placement of their own: the stock placement turns off.
+    fun setLayoutSizePercent(c: Context, mode: Int, v: Int) =
+        prefs(c).edit().putInt(KEY_LAYOUT_SIZE + suffix(mode), v).putBoolean(KEY_STOCK, false).apply()
+    fun setLayoutXPercent(c: Context, mode: Int, v: Int) =
+        prefs(c).edit().putInt(KEY_LAYOUT_X + suffix(mode), v).putBoolean(KEY_STOCK, false).apply()
+    fun setLayoutYPercent(c: Context, mode: Int, v: Int) =
+        prefs(c).edit().putInt(KEY_LAYOUT_Y + suffix(mode), v).putBoolean(KEY_STOCK, false).apply()
     fun setDarkEnabled(c: Context, on: Boolean) = prefs(c).edit().putBoolean(KEY_DARK, on).apply()
 }

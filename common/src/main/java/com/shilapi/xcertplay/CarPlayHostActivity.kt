@@ -1731,7 +1731,10 @@ open class CarPlayHostActivity : ComponentActivity() {
                     else AirPlayPersistence.loadClusterMarkerXPercent(this),
                     markerYPercent = if (smallWindow) AirPlayPersistence.loadClusterSmallWindowMarkerYPercent(this)
                     else AirPlayPersistence.loadClusterMarkerYPercent(this),
-                    windowSafeArea = zeekrPreset?.let { it::safeArea },
+                    windowSafeArea = zeekrPreset?.let { preset ->
+                        val turnCard = CarPlayClusterDisplay.usesOfficialTurnCard(AirPlayPersistence.loadClusterContent(this));
+                        { w: Int, h: Int -> preset.safeArea(w, h, turnCard) }
+                    },
                 )
                 val requested = streamAt(requestedScale)
                 // The smaller-map preset enlarges the encoded canvas beyond this panel. Probe
@@ -5260,6 +5263,11 @@ open class CarPlayHostActivity : ComponentActivity() {
             hudMapHeightPixels = ZeekrHudSettings.mapStreamSize(this).second,
             hudMapMarkerHorizontal = ZeekrHudSettings.markerHorizontal(this),
             hudMapMarkerVertical = ZeekrHudSettings.markerVertical(this),
+            // Stock placement: the map's safe area centred on the stock car position in the model's map window.
+            hudMapSafeArea = ZeekrHudSettings.stockPreset(this)?.let { preset ->
+                val (w, h) = preset.mapStreamSize()
+                preset.mapSafeArea(w, h)
+            },
             mediaSeekKeys = AirPlayPersistence.loadWheelLongPressSeek(this),
         )
     }

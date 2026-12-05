@@ -1081,15 +1081,13 @@
     <string name="settings_zeekr_hud_horizontal">Windshield HUD · left / right</string>
     <string name="settings_zeekr_hud_vertical">Windshield HUD · up / down</string>
     <string name="settings_zeekr_hud_layout_stock">Like the stock navigation</string>
-    <string name="settings_zeekr_hud_layout_stock_description">Puts the turn card, map and compact arrow back in the band where the stock Zeekr navigation draws on the HUD (753×188, centred). Your size and position for every mode are reset.</string>
+    <string name="settings_zeekr_hud_layout_stock_description">Puts the map or turn card back where the stock Zeekr navigation shows its HUD map for your model (map window, junction window, AR window). Moving a slider switches to your own placement.</string>
     <string name="settings_zeekr_hud_mode_card">转向卡片</string>
     <string name="settings_zeekr_hud_mode_map">地图</string>
-    <string name="settings_zeekr_hud_mode_compact">紧凑箭头</string>
     <string name="settings_zeekr_hud_content">抬头显示内容</string>
     <string name="settings_zeekr_hud_content_map">CarPlay 地图</string>
     <string name="settings_zeekr_hud_content_card">CarPlay 转弯卡片</string>
-    <string name="settings_zeekr_hud_content_compact">紧凑箭头 (ZeePlay)</string>
-    <string name="settings_zeekr_hud_content_description">Map and turn card are drawn by CarPlay and need a reconnect to switch. Compact arrow is drawn by ZeePlay into a small square, so it fits next to the car\'s own HUD widgets. The map is rendered at the size you set below (applies after reconnect).</string>
+    <string name="settings_zeekr_hud_content_description">Both are drawn by CarPlay; switching needs a reconnect. Like the stock navigation, the map shows in the small window on the right of the HUD and the turn card where the stock junction view appears; in AR-HUD mode both move to the AR window.</string>
     <string name="settings_zeekr_cluster_map_description">Shows the iPhone\'s CarPlay map on the instrument-cluster display.</string>
     <string name="settings_fit_screen_shape">避开刘海和圆角</string>
     <string name="settings_fit_screen_shape_description">适用于用作车机的手机或平板。让 CarPlay 的按钮和程序栏避开摄像头刘海和屏幕圆角，地图仍铺满全屏。在会话菜单中设置的安全区域优先。下次连接时生效。</string>

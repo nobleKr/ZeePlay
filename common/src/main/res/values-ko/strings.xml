@@ -1117,15 +1117,13 @@
     <string name="settings_zeekr_hud_horizontal">Windshield HUD · left / right</string>
     <string name="settings_zeekr_hud_vertical">Windshield HUD · up / down</string>
     <string name="settings_zeekr_hud_layout_stock">Like the stock navigation</string>
-    <string name="settings_zeekr_hud_layout_stock_description">Puts the turn card, map and compact arrow back in the band where the stock Zeekr navigation draws on the HUD (753×188, centred). Your size and position for every mode are reset.</string>
+    <string name="settings_zeekr_hud_layout_stock_description">Puts the map or turn card back where the stock Zeekr navigation shows its HUD map for your model (map window, junction window, AR window). Moving a slider switches to your own placement.</string>
     <string name="settings_zeekr_hud_mode_card">회전 카드</string>
     <string name="settings_zeekr_hud_mode_map">지도</string>
-    <string name="settings_zeekr_hud_mode_compact">컴팩트 화살표</string>
     <string name="settings_zeekr_hud_content">HUD 표시 내용</string>
     <string name="settings_zeekr_hud_content_map">CarPlay 지도</string>
     <string name="settings_zeekr_hud_content_card">CarPlay 회전 카드</string>
-    <string name="settings_zeekr_hud_content_compact">컴팩트 화살표 (ZeePlay)</string>
-    <string name="settings_zeekr_hud_content_description">Map and turn card are drawn by CarPlay and need a reconnect to switch. Compact arrow is drawn by ZeePlay into a small square, so it fits next to the car\'s own HUD widgets. The map is rendered at the size you set below (applies after reconnect).</string>
+    <string name="settings_zeekr_hud_content_description">Both are drawn by CarPlay; switching needs a reconnect. Like the stock navigation, the map shows in the small window on the right of the HUD and the turn card where the stock junction view appears; in AR-HUD mode both move to the AR window.</string>
     <string name="settings_zeekr_cluster_map_description">Shows the iPhone\'s CarPlay map on the instrument-cluster display.</string>
     <string name="settings_fit_screen_shape">노치와 둥근 모서리 피하기</string>
     <string name="settings_fit_screen_shape_description">헤드 유닛으로 사용하는 휴대폰이나 태블릿용 기능입니다. CarPlay 버튼과 도크를 카메라 노치와 둥근 모서리에서 떨어뜨립니다. 지도는 계속 화면 전체에 표시됩니다. 세션 메뉴에서 설정한 안전 영역이 우선합니다. 다음 연결부터 적용됩니다.</string>

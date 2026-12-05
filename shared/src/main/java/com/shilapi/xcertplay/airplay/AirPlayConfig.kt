@@ -114,6 +114,8 @@ data class AirPlayConfig(
     /** Explicit HUD map stream size in pixels; 0 uses [hudMapSizePercent]. */
     val hudMapWidthPixels: Int = 0,
     val hudMapHeightPixels: Int = 0,
+    /** Explicit HUD map safe area (a car preset, e.g. centred on the stock car position); null uses the markers. */
+    val hudMapSafeArea: AirPlayInsets? = null,
     /** HUD map marker horizontal step (negative = left). */
     val hudMapMarkerHorizontal: Int = 0,
     /** HUD map marker vertical step (negative = up). */

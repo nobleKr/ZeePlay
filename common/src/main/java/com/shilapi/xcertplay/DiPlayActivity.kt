@@ -4962,11 +4962,10 @@ class DiPlayActivity : ComponentActivity(), AppAppearanceOwner {
             ZeekrInteractionSettings.setHudEnabled(this, it)
             markReconnectNeeded()
         }
-        // Map / turn card are CarPlay streams (reconnect to change); the compact tile is ZeePlay's own.
+        // Map / turn card are CarPlay streams (reconnect to change). ZeePlay draws nothing of its own on the HUD.
         choice(card, getString(R.string.settings_zeekr_hud_content), listOf(
             getString(R.string.settings_zeekr_hud_content_map),
             getString(R.string.settings_zeekr_hud_content_card),
-            getString(R.string.settings_zeekr_hud_content_compact),
         ), ZeekrHudSettings.mode(this), reconnects = false) {
             ZeekrHudSettings.setMode(this, it)
             markReconnectNeeded()
@@ -4987,11 +4986,8 @@ class DiPlayActivity : ComponentActivity(), AppAppearanceOwner {
         // Live: the HUD host re-reads these every tick, so the driver can tune them while looking at the glass.
         // They edit the placement of the mode shown now (turn card or map); each mode keeps its own.
         val hudCard = ZeekrHudSettings.mode(this)
-        val hudMode = getString(when (hudCard) {
-            ZeekrHudSettings.MODE_CARD -> R.string.settings_zeekr_hud_mode_card
-            ZeekrHudSettings.MODE_COMPACT -> R.string.settings_zeekr_hud_mode_compact
-            else -> R.string.settings_zeekr_hud_mode_map
-        })
+        val hudMode = getString(if (hudCard == ZeekrHudSettings.MODE_CARD) R.string.settings_zeekr_hud_mode_card
+            else R.string.settings_zeekr_hud_mode_map)
         card.addView(overlaySliderRow(
             "${getString(R.string.settings_zeekr_hud_size)} ($hudMode)",
             ZeekrHudSettings.layoutSizePercents,
@@ -5014,7 +5010,8 @@ class DiPlayActivity : ComponentActivity(), AppAppearanceOwner {
             ZeekrHudSettings.layoutYPercent(this, hudCard),
         ) { it -> overlayOffsetLabel(it, getString(R.string.marker_up), getString(R.string.marker_down), 50) }
             .also { it.onSave = { v -> ZeekrHudSettings.setLayoutYPercent(this, hudCard, v) } })
-        // One tap back to where the stock navigation draws (all modes); the map's new size needs a reconnect.
+        // One tap back to the stock navigation's placement for this model (all modes); the map's stream size
+        // follows the stock window, so it needs a reconnect.
         card.addView(button(getString(R.string.settings_zeekr_hud_layout_stock), false) {
             ZeekrHudSettings.resetLayoutToStock(this)
             markReconnectNeeded()

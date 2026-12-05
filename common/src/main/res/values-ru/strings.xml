@@ -1021,15 +1021,13 @@
     <string name="settings_zeekr_hud_horizontal">HUD на лобовом · влево / вправо</string>
     <string name="settings_zeekr_hud_vertical">HUD на лобовом · вверх / вниз</string>
     <string name="settings_zeekr_hud_layout_stock">Как у штатного навигатора</string>
-    <string name="settings_zeekr_hud_layout_stock_description">Возвращает карточку, карту и компактную стрелку в полосу, где рисует штатная навигация Zeekr (753×188, по центру). Размер и положение всех режимов сбрасываются.</string>
+    <string name="settings_zeekr_hud_layout_stock_description">Возвращает карту или карточку туда, где штатная навигация Zeekr показывает HUD-карту для вашей модели (окно карты, окно перекрёстка, окно AR). Движение ползунка переключает на вашу собственную позицию.</string>
     <string name="settings_zeekr_hud_mode_card">карточка поворота</string>
     <string name="settings_zeekr_hud_mode_map">карта</string>
-    <string name="settings_zeekr_hud_mode_compact">компактная стрелка</string>
     <string name="settings_zeekr_hud_content">Что показывать на лобовом</string>
     <string name="settings_zeekr_hud_content_map">Карта CarPlay</string>
     <string name="settings_zeekr_hud_content_card">Карточка поворота CarPlay</string>
-    <string name="settings_zeekr_hud_content_compact">Компактная стрелка (ZeePlay)</string>
-    <string name="settings_zeekr_hud_content_description">Карту и карточку рисует CarPlay, для смены нужно переподключение. Компактную стрелку рисует ZeePlay в небольшой квадрат — она помещается рядом с виджетами машины. Карта рендерится в размере, заданном ниже (применяется после переподключения).</string>
+    <string name="settings_zeekr_hud_content_description">Оба рисует CarPlay, для смены нужно переподключение. Как в штатной навигации: карта в маленьком окне справа на HUD, карточка там, где штатно показывается перекрёсток; в режиме AR-HUD оба переходят в окно AR.</string>
     <string name="settings_zeekr_cluster_map_description">Показывает карту CarPlay с iPhone на приборной панели.</string>
     <string name="settings_fit_screen_shape">Обходить вырез и скруглённые углы</string>
     <string name="settings_fit_screen_shape_description">Для телефона или планшета в роли головного устройства. Отодвигает кнопки и панель приложений CarPlay от выреза камеры и скруглённых углов; карты по-прежнему занимают весь экран. Безопасная область, заданная в меню во время сеанса, важнее. Применяется со следующего подключения.</string>

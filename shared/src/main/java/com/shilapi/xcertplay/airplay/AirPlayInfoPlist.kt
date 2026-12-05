@@ -74,6 +74,7 @@ object AirPlayInfoPlist {
                         CarPlayClusterDisplay.hudMapPixels(
                             config.hudMapWidthPixels, config.hudMapHeightPixels,
                             config.hudMapMarkerHorizontal, config.hudMapMarkerVertical, d,
+                            safeArea = config.hudMapSafeArea,
                         )
                     } else {
                         CarPlayClusterDisplay.hudMap(

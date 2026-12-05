@@ -30,16 +30,44 @@ data class ZeekrClusterPreset(
     /** Where the stock navigation puts the car, as a fraction of the panel. */
     val arrowXFraction: Double,
     val arrowYFraction: Double,
+    /**
+     * The junction ("cross") image window near a turn (dim_map_cross_mask_*), in panel pixels; the CarPlay
+     * turn card goes there. Null where the stock cross view has no mask of its own (the map window is used).
+     */
+    val crossLeft: Int? = null,
+    val crossTop: Int? = null,
+    val crossRight: Int? = null,
+    val crossBottom: Int? = null,
 ) {
-    /** The window as insets of a stream of [streamWidth] x [streamHeight] that shows the whole panel. */
-    fun safeArea(streamWidth: Int, streamHeight: Int): AirPlayInsets {
+    /** The map window as insets of a stream of [streamWidth] x [streamHeight] that shows the whole panel. */
+    fun safeArea(streamWidth: Int, streamHeight: Int): AirPlayInsets =
+        insets(streamWidth, streamHeight, windowLeft, windowTop, windowRight, windowBottom)
+
+    /**
+     * The safe area for what the cluster shows: for the map, the part of the map window centred on the stock
+     * car position (Apple Maps keeps the car at the safe area's centre, so it lands where the stock car is);
+     * for the turn card, the junction window.
+     */
+    fun safeArea(streamWidth: Int, streamHeight: Int, turnCard: Boolean): AirPlayInsets {
+        if (turnCard) {
+            return insets(streamWidth, streamHeight, crossLeft ?: windowLeft, crossTop ?: windowTop,
+                crossRight ?: windowRight, crossBottom ?: windowBottom)
+        }
+        val cx = (arrowXFraction * panelWidth).roundToInt().coerceIn(windowLeft + 1, windowRight - 1)
+        val cy = (arrowYFraction * panelHeight).roundToInt().coerceIn(windowTop + 1, windowBottom - 1)
+        val halfW = minOf(cx - windowLeft, windowRight - cx)
+        val halfH = minOf(cy - windowTop, windowBottom - cy)
+        return insets(streamWidth, streamHeight, cx - halfW, cy - halfH, cx + halfW, cy + halfH)
+    }
+
+    private fun insets(streamWidth: Int, streamHeight: Int, left: Int, top: Int, right: Int, bottom: Int): AirPlayInsets {
         val sx = streamWidth.toDouble() / panelWidth
         val sy = streamHeight.toDouble() / panelHeight
         return AirPlayInsets(
-            top = (windowTop * sy).roundToInt(),
-            bottom = ((panelHeight - windowBottom) * sy).roundToInt(),
-            left = (windowLeft * sx).roundToInt(),
-            right = ((panelWidth - windowRight) * sx).roundToInt(),
+            top = (top * sy).roundToInt(),
+            bottom = ((panelHeight - bottom) * sy).roundToInt(),
+            left = (left * sx).roundToInt(),
+            right = ((panelWidth - right) * sx).roundToInt(),
         )
     }
 
@@ -58,10 +86,12 @@ data class ZeekrClusterPreset(
          * that does not override the cluster). Mask dim_map_mask_*_s8295; projection centre 0.78125 / 0.668
          * (the map is on the right of the cluster).
          */
-        val WIDE = ZeekrClusterPreset("wide", 2560, 536, 1794, 161, 2206, 414, 0.78125, 0.668)
+        val WIDE = ZeekrClusterPreset("wide", 2560, 536, 1794, 161, 2206, 414, 0.78125, 0.668,
+            crossLeft = 1750, crossTop = 116, crossRight = 2250, crossBottom = 456)
 
         /** 1920 x 720 cluster: EF4SCarParamImpl (EF models). Mask dim_map_mask_*_ef4s; centre 0.83645 / 0.601. */
-        val EF = ZeekrClusterPreset("EF", 1920, 720, 1408, 233, 1803, 467, 0.83645, 0.601)
+        val EF = ZeekrClusterPreset("EF", 1920, 720, 1408, 233, 1803, 467, 0.83645, 0.601,
+            crossLeft = 1356, crossTop = 180, crossRight = 1856, crossBottom = 520)
 
         /**
          * 1920 x 480 cluster: BX1ECarParamImpl. A 456 x 280 map 54 px from the right and 70 px from the bottom

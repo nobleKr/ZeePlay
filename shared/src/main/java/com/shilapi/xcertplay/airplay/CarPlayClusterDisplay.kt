@@ -182,6 +182,8 @@ object CarPlayClusterDisplay {
         horizontalStep: Int,
         verticalStep: Int,
         mmPerPixel: Double,
+        /** A fixed safe area (a car preset) instead of the marker steps. */
+        safeArea: AirPlayInsets? = null,
     ): AirPlayDisplayConfig = AirPlayDisplayConfig(
         widthPixels = width,
         heightPixels = height,
@@ -191,7 +193,7 @@ object CarPlayClusterDisplay {
         primaryInputDevice = 0,
         features = 0,
         initialUrl = MAP_URL,
-        safeArea = hudMapSafeArea(width, height, horizontalStep, verticalStep),
+        safeArea = safeArea ?: hudMapSafeArea(width, height, horizontalStep, verticalStep),
         safeAreaDrawOutside = true,
     )
 

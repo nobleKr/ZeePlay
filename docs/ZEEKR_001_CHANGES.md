@@ -24,6 +24,9 @@ cluster. Left untouched by the HUD work below.
   | EF4S | 1920 × 720 | x 1408–1802, y 233–466 | 83.6 %, 60.1 % |
   | BX1E | 1920 × 480 | x 1410–1865, y 130–409 (456 × 280 map) | 78.1 %, 66.8 % of the map |
 
+  With the CarPlay turn card (or instruments) on the cluster, the safe area is the stock junction window
+  instead (2560 × 536: x 1750–2249, y 116–455; EF: x 1356–1855, y 180–519); for the map it is centred on the
+  stock car position inside the map window.
   Off, the manual marker position is used as before. The report shows `Cluster preset: vehicle=… panel=… -> …`.
   Only the 001 is checked on a car; the other rows follow the stock navigation's table.
 
@@ -49,7 +52,29 @@ CarPlay display streams the iPhone offers.
   the iPhone renders a small map 1:1 instead of a full-size map scaled down
   (`60193046`).
 - Stop flooding the iPhone with a HUD `stopUI` every 2 s (`4342503b`).
-- Default placement matches the stock Zeekr navigation (`com.zeekr.automap`), which draws its HUD map in a 753×188 band at (135, 193) of the 1024×576 panel; every mode starts inside that band, and one button resets to it.
+- **HUD like the stock navigation, per model** (default). The stock navigation (`com.zeekr.automap`) draws
+  a map band and covers it with a mask that leaves a small window open; near a turn a wider junction window
+  opens, and in AR-HUD mode (ICarFunction 654443008 = 2) both move. ZeePlay now shows the CarPlay map in the
+  model's map window (its stream sized to the window and its safe area centred on the stock car position)
+  and the CarPlay turn card in the junction window, normal or AR, read live. Presets (HUD display, windows
+  measured from the masks, in display pixels; picked by the HUD display size, and by the vehicle type where
+  models share a size):
+
+  | stock class | HUD | map window | junction window | stock car | AR map window |
+  |---|---|---|---|---|---|
+  | Default (001 `DC1E-A2-BASE`, others) | 1024 × 576 | 667–856, 235–355 | 157–856, 228–361 | 771, 321 | 704–871, 264–366 |
+  | CM2E | 800 × 478 | 557–746, 253–373 | 47–746, 246–379 | 661, 339 | 594–761, 282–384 |
+  | CC1E / CS1E-A1 | 1280 × 640 | 881–1173, 229–428 | 107–1173, 229–432 | 1027, 383 | 932–1181, 273–440 |
+  | CX1E | 1439 × 479 | 953–1233, 76–270 | 196–1233, 76–280 | 1110, 234 | 997–1264, 139–293 |
+  | DC1E8155 | 800 × 480 | 565–778, 234–327 | 65–778, 211–334 | 683, 313 | — |
+  | EF4S | 1280 × 640 | 841–1077, 281–440 | 190–1077, 281–448 | 962, 397 | 880–1090, 317–453 |
+  | BX1E | 800 × 480 | 559–747, 262–360 | 79–747, 246–369 | 653, 339 | — |
+
+  Moving a placement slider switches to a manual placement; *Like the stock navigation* switches back. The
+  report shows `HUD preset: …`. Only the 001 is checked on a car.
+- The ZeePlay-drawn compact arrow is removed: the HUD shows only what the stock navigation shows (its map,
+  or the CarPlay turn card in the junction window); the car's own turn arrow and distance come from the
+  ICarFunction guidance ZeePlay sends. A saved compact-arrow choice reads as the map.
 
 ## Music (wireless CarPlay audio)
 
@@ -93,7 +118,8 @@ hotspot details: [ZEEKR_ADB_PERMISSIONS.md](ZEEKR_ADB_PERMISSIONS.md).
 Only in the `diplay.edition=zeekr` build (standard/BYD defaults are unchanged); settings a driver already
 saved are kept.
 
-- HUD content: compact arrow; cluster map, media integration, HUD and dark HUD on.
+- HUD content: the CarPlay map in the stock HUD window for the model; cluster map like the stock navigation;
+  cluster map, media integration, HUD and dark HUD on.
 - App theme follows the car's day/night (Auto); CarPlay itself already follows the system by default.
 - Car Bluetooth off during wireless CarPlay.
 - The car hotspot is turned on automatically when ZeePlay opens and before a wireless connection.
