@@ -10,6 +10,11 @@
  *
  * ZeePlay shows the CarPlay map in [map] (or [arMap] while the car's HUD is in AR mode) and the CarPlay
  * turn card in [cross] / [arCross], and centres the map stream's safe area on [car] / [arCar].
+ *
+ * The junction window also follows two more HUD states, as the stock HudPresentation picks its cross mask:
+ * the SR mode (ICarFunction 655362304 = 1) and the junction side (671622144: 1 right, 2 left). Right-only is
+ * [srCross] (the map window widened), left-only is [leftCross], and in AR mode on the left [arLeftCross].
+ * The map window does not change with them.
  */
 package com.shilapi.xcertplay.hud.zeekr
 
@@ -27,6 +32,9 @@ data class ZeekrHudPreset(
     val arMap: Rect? = null,
     val arCross: Rect? = null,
     val arCar: Point? = null,
+    val srCross: Rect? = null,
+    val leftCross: Rect? = null,
+    val arLeftCross: Rect? = null,
 ) {
     data class Rect(val left: Int, val top: Int, val right: Int, val bottom: Int) {
         val width get() = right - left
@@ -48,7 +56,17 @@ data class ZeekrHudPreset(
             abs(width - displayWidth) * 100 <= displayWidth * 3 && abs(height - displayHeight) * 100 <= displayHeight * 3
 
     fun mapWindow(ar: Boolean): Rect = if (ar) arMap ?: map else map
-    fun crossWindow(ar: Boolean): Rect = if (ar) arCross ?: cross else cross
+    /**
+     * The junction window as the stock HudPresentation.onHUDARModeChanged picks its cross mask:
+     * AR: left side -> arLeftCross, else arCross; SR: left side -> leftCross, else srCross;
+     * neither: right side -> srCross, else the wide cross.
+     */
+    fun crossWindow(ar: Boolean, sr: Boolean = false, side: Int = SIDE_DEFAULT): Rect = when {
+        ar -> (if (side == SIDE_LEFT) arLeftCross else null) ?: arCross ?: cross
+        sr -> (if (side == SIDE_LEFT) leftCross else srCross) ?: cross
+        side == SIDE_RIGHT -> srCross ?: cross
+        else -> cross
+    }
     fun carPoint(ar: Boolean): Point = if (ar) arCar ?: car else car
 
     /**
@@ -86,26 +104,33 @@ data class ZeekrHudPreset(
 
     companion object {
         private const val MIN_STREAM_HEIGHT = 224
+        const val SIDE_DEFAULT = 0
+        const val SIDE_RIGHT = 1
+        const val SIDE_LEFT = 2
 
         /** DefaultCarParamImpl: the 001 (DC1E-A2-BASE) and the models without their own class. Masks *_s8295. */
         val DEFAULT = ZeekrHudPreset("default", 1024, 576,
             map = Rect(667, 235, 857, 356), cross = Rect(157, 228, 857, 362), car = Point(771, 321),
-            arMap = Rect(704, 264, 872, 367), arCross = Rect(698, 272, 878, 372), arCar = Point(788, 342))
+            arMap = Rect(704, 264, 872, 367), arCross = Rect(698, 272, 878, 372), arCar = Point(788, 342),
+            srCross = Rect(658, 228, 866, 362), leftCross = Rect(157, 228, 365, 362), arLeftCross = Rect(145, 273, 325, 371))
 
-        /** CM2ECarParamImpl: the default band and masks on an 800x478 display. */
+        /** CM2ECarParamImpl: the default band and masks (all variants) on an 800x478 display. */
         val CM2E = ZeekrHudPreset("CM2E", 800, 478,
             map = Rect(557, 253, 747, 374), cross = Rect(47, 246, 747, 380), car = Point(661, 339),
-            arMap = Rect(594, 282, 762, 385), arCross = Rect(588, 290, 768, 390), arCar = Point(678, 360))
+            arMap = Rect(594, 282, 762, 385), arCross = Rect(588, 290, 768, 390), arCar = Point(678, 360),
+            srCross = Rect(548, 246, 756, 380), leftCross = Rect(47, 246, 255, 380), arLeftCross = Rect(35, 291, 215, 389))
 
         /** CCCSA1CarParamImpl (CC1E / CS1E-A1). Masks *_cc1e. */
         val CC1E = ZeekrHudPreset("CC1E", 1280, 640,
             map = Rect(881, 229, 1174, 429), cross = Rect(107, 229, 1174, 433), car = Point(1027, 383),
-            arMap = Rect(932, 273, 1182, 441), arCross = Rect(923, 293, 1191, 448), arCar = Point(1057, 400))
+            arMap = Rect(932, 273, 1182, 441), arCross = Rect(923, 293, 1191, 448), arCar = Point(1057, 400),
+            srCross = Rect(866, 235, 1174, 433), leftCross = Rect(107, 235, 415, 433), arLeftCross = Rect(91, 293, 357, 447))
 
         /** CX1ECarParamImpl. Masks *_cx1e. */
         val CX1E = ZeekrHudPreset("CX1E", 1439, 479,
             map = Rect(953, 76, 1234, 271), cross = Rect(196, 76, 1234, 281), car = Point(1110, 234),
-            arMap = Rect(997, 139, 1265, 294), arCross = Rect(1007, 120, 1255, 287), arCar = Point(1131, 243))
+            arMap = Rect(997, 139, 1265, 294), arCross = Rect(1007, 120, 1255, 287), arCar = Point(1131, 243),
+            srCross = Rect(940, 82, 1248, 280), leftCross = Rect(197, 82, 505, 280), arLeftCross = Rect(181, 139, 447, 293))
 
         /** DC1ECarParamImpl (vehicle type DC1E8155). Masks *_dc1e; no AR variant. */
         val DC1E8155 = ZeekrHudPreset("DC1E8155", 800, 480,
@@ -114,7 +139,8 @@ data class ZeekrHudPreset(
         /** EF4SCarParamImpl. Masks *_ef4s. */
         val EF4S = ZeekrHudPreset("EF4S", 1280, 640,
             map = Rect(841, 281, 1078, 441), cross = Rect(190, 281, 1078, 449), car = Point(962, 397),
-            arMap = Rect(880, 317, 1091, 454), arCross = Rect(872, 328, 1098, 460), arCar = Point(985, 411))
+            arMap = Rect(880, 317, 1091, 454), arCross = Rect(872, 328, 1098, 460), arCar = Point(985, 411),
+            srCross = Rect(829, 281, 1088, 448), leftCross = Rect(191, 281, 450, 448), arLeftCross = Rect(182, 329, 406, 459))
 
         /** BX1ECarParamImpl (vehicle type BX1E_CN). Masks *_bx1e; no AR variant. */
         val BX1E = ZeekrHudPreset("BX1E", 800, 480,

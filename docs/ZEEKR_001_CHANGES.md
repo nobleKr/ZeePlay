@@ -70,8 +70,24 @@ CarPlay display streams the iPhone offers.
   | EF4S | 1280 × 640 | 841–1077, 281–440 | 190–1077, 281–448 | 962, 397 | 880–1090, 317–453 |
   | BX1E | 800 × 480 | 559–747, 262–360 | 79–747, 246–369 | 653, 339 | — |
 
+  The junction window also follows the HUD SR mode (ICarFunction 655362304 = 1) and junction side
+  (671622144: 1 right, 2 left), as the stock cross masks do: right only = the map window widened, left
+  only = the left end of the wide window (and an AR-left one); the map window stays. Default/CM2E/CC1E/
+  CX1E/EF4S have these masks; DC1E8155 and BX1E keep their single junction window.
+
+  | stock class | right only (SR) | left only (SR) | AR, left |
+  |---|---|---|---|
+  | Default | 658–865, 228–361 | 157–364, 228–361 | 145–324, 273–370 |
+  | CM2E | 548–755, 246–379 | 47–254, 246–379 | 35–214, 291–388 |
+  | CC1E / CS1E-A1 | 866–1173, 235–432 | 107–414, 235–432 | 91–356, 293–446 |
+  | CX1E | 940–1247, 82–279 | 197–504, 82–279 | 181–446, 139–292 |
+  | EF4S | 829–1087, 281–447 | 191–449, 281–447 | 182–405, 329–458 |
+
+  Not taken over: the stock HUD map style (mode 1, zoom 15 / 16.5 on BX1E, text scale 0.5) and the cluster
+  map style (3D, pitch 55°, zoom 16, text scale 1.5 / 1.2 on EF): the iPhone draws the CarPlay map.
+
   Moving a placement slider switches to a manual placement; *Like the stock navigation* switches back. The
-  report shows `HUD preset: …`. Only the 001 is checked on a car.
+  report shows `HUD preset: … -> … window (normal|SR|AR[, left|right])`. Only the 001 is checked on a car.
 - The ZeePlay-drawn compact arrow is removed: the HUD shows only what the stock navigation shows (its map,
   or the CarPlay turn card in the junction window); the car's own turn arrow and distance come from the
   ICarFunction guidance ZeePlay sends. A saved compact-arrow choice reads as the map.

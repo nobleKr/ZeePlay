@@ -94,9 +94,9 @@ class ZeekrHudHost(private val activity: Activity, private val sink: AndroidMedi
             preset = ZeekrHudSettings.stockPreset(activity)
         }
         val stock = if (ZeekrHudSettings.stockLayout(activity)) preset ?: ZeekrHudSettings.stockPreset(activity)?.also { preset = it } else null
-        val ar = stock != null && ZeekrHudArMode.active(activity)
-        val window = stock?.let { if (card) it.crossWindow(ar) else it.mapWindow(ar) }
-        val note = "HUD preset: " + (stock?.let { "${it.describe()} -> ${if (card) "junction" else "map"} window${if (ar) " (AR)" else ""}" }
+        val hud = if (stock != null) ZeekrHudArMode.state(activity) else ZeekrHudArMode.State(ar = false, sr = false, side = 0)
+        val window = stock?.let { if (card) it.crossWindow(hud.ar, hud.sr, hud.side) else it.mapWindow(hud.ar) }
+        val note = "HUD preset: " + (stock?.let { "${it.describe()} -> ${if (card) "junction" else "map"} window ($hud)" }
             ?: if (ZeekrHudSettings.stockLayout(activity)) "none for this HUD display (manual placement)" else "off (manual placement)")
         if (note != lastPresetNote) { lastPresetNote = note; WheelKeyLog.note(note) }
         val next = ZeekrHudPresentation.Layout(

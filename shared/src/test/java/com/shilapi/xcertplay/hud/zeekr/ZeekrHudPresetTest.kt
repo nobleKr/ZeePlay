@@ -38,6 +38,20 @@ class ZeekrHudPresetTest {
         assertEquals(preset.car.y.toDouble(), cy, 2.0)
     }
 
+    @Test fun junctionWindowFollowsSrModeAndSideLikeTheStockMasks() {
+        val p = ZeekrHudPreset.DEFAULT
+        val r = ZeekrHudPreset.SIDE_RIGHT
+        val l = ZeekrHudPreset.SIDE_LEFT
+        assertEquals(ZeekrHudPreset.Rect(658, 228, 866, 362), p.crossWindow(ar = false, side = r))
+        assertEquals(p.cross, p.crossWindow(ar = false, side = l))
+        assertEquals(ZeekrHudPreset.Rect(658, 228, 866, 362), p.crossWindow(ar = false, sr = true))
+        assertEquals(ZeekrHudPreset.Rect(157, 228, 365, 362), p.crossWindow(ar = false, sr = true, side = l))
+        assertEquals(p.arCross, p.crossWindow(ar = true, sr = true, side = r))
+        assertEquals(ZeekrHudPreset.Rect(145, 273, 325, 371), p.crossWindow(ar = true, side = l))
+        // Models without these masks keep their own junction window.
+        assertEquals(ZeekrHudPreset.BX1E.cross, ZeekrHudPreset.BX1E.crossWindow(ar = true, sr = true, side = l))
+    }
+
     @Test fun windowsScaleToTheMeasuredDisplay() {
         val r = ZeekrHudPreset.DEFAULT.map.scaled(1024, 576, 2048, 1152)
         assertEquals(ZeekrHudPreset.Rect(1334, 470, 1714, 712), r)
