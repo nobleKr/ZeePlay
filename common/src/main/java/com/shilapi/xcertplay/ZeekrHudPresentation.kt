@@ -9,6 +9,8 @@
  * projector does not light up; ZeePlay draws nothing of its own on the HUD.
  * A black cover over the stream hides it while nothing is to be shown (no route), and briefly after the
  * content changes so the last frame of the other stream is not seen in the new window.
+ * In a stock window the stream's edges fade to black over about the width the stock masks fade over
+ * (12–25 px on the 753 px stock band), drawn here, so the window looks like the stock one.
  */
 package com.shilapi.xcertplay
 
@@ -49,6 +51,7 @@ internal class ZeekrHudPresentation(
     private var root: FrameLayout? = null
     private var view: SurfaceView? = null
     private var cover: android.view.View? = null
+    private val edges = ArrayList<android.view.View>(4)
     private var covered = true
     private val uncover = Runnable { cover?.visibility = android.view.View.GONE }
 
@@ -92,6 +95,7 @@ internal class ZeekrHudPresentation(
         }
         if (placed?.contentEquals(next) == true) return
         placed = next
+        placeEdges(if (l.window != null) next else null, pw)
         // A new window means the other stream: keep the old frame out of sight until the new one arrives.
         if (!covered) setCovered(false)
         surface.layoutParams = FrameLayout.LayoutParams(next[2], next[3]).apply {
@@ -101,6 +105,26 @@ internal class ZeekrHudPresentation(
         }
         Log.i(TAG, "HUD layout ${next[2]}x${next[3]} at ${next[0]},${next[1]} on ${pw}x$ph " +
             "(stream ${l.streamWidth}x${l.streamHeight}${if (l.window != null) " stock window" else " size=${l.sizePercent}%"})")
+    }
+
+    /** Fade the stream's four edges to black inside [rect] (left, top, w, h); hidden without a rect. */
+    private fun placeEdges(rect: IntArray?, panelWidth: Int) {
+        if (edges.isEmpty()) return
+        if (rect == null) { edges.forEach { it.visibility = android.view.View.GONE }; return }
+        val fade = (panelWidth * EDGE_FADE_FRACTION).toInt().coerceIn(2, minOf(rect[2], rect[3]) / 4)
+        val (x, y, w, h) = rect.toList()
+        val boxes = listOf(
+            intArrayOf(x, y, fade, h), intArrayOf(x + w - fade, y, fade, h),
+            intArrayOf(x, y, w, fade), intArrayOf(x, y + h - fade, w, fade))
+        edges.forEachIndexed { i, v ->
+            val b = boxes[i]
+            v.layoutParams = FrameLayout.LayoutParams(b[2], b[3]).apply {
+                gravity = Gravity.TOP or Gravity.START
+                leftMargin = b[0]
+                topMargin = b[1]
+            }
+            v.visibility = android.view.View.VISIBLE
+        }
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -122,6 +146,20 @@ internal class ZeekrHudPresentation(
         val frame = FrameLayout(context).apply { setBackgroundColor(Color.BLACK) }
         frame.addView(surfaceView, FrameLayout.LayoutParams(
             FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))
+        // Edge fades (left, right, top, bottom), black at the border to clear inwards.
+        val orientations = listOf(
+            android.graphics.drawable.GradientDrawable.Orientation.LEFT_RIGHT,
+            android.graphics.drawable.GradientDrawable.Orientation.RIGHT_LEFT,
+            android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM,
+            android.graphics.drawable.GradientDrawable.Orientation.BOTTOM_TOP)
+        for (o in orientations) {
+            val v = android.view.View(context).apply {
+                background = android.graphics.drawable.GradientDrawable(o, intArrayOf(Color.BLACK, Color.TRANSPARENT))
+                visibility = android.view.View.GONE
+            }
+            frame.addView(v, FrameLayout.LayoutParams(1, 1))
+            edges += v
+        }
         // Views drawn after the SurfaceView cover its hole in the window.
         val blank = android.view.View(context).apply {
             setBackgroundColor(Color.BLACK)
@@ -140,5 +178,7 @@ internal class ZeekrHudPresentation(
     companion object {
         const val TAG = "Zeekr-HUD"
         private const val UNCOVER_DELAY_MS = 400L
+        /** Edge fade width as a share of the HUD panel width: 16 px on the 1024 px panel. */
+        private const val EDGE_FADE_FRACTION = 16f / 1024f
     }
 }
