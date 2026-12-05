@@ -1,8 +1,9 @@
 /*
  * DiPlay — Zeekr adaptation. GPLv3 (see LICENSE).
  *
- * Persisted toggles for the Zeekr windshield HUD (CarPlay card/map). Defaults: the CarPlay map,
- * placed where the stock navigation shows its HUD map for this model (ZeekrHudPreset).
+ * Persisted toggles for the Zeekr windshield HUD (CarPlay card/map). Default: like the stock navigation,
+ * the CarPlay map, and the CarPlay turn card near a manoeuvre, each placed where the stock navigation shows
+ * its HUD map / junction view for this model (ZeekrHudPreset); nothing while not guiding.
  */
 package com.shilapi.xcertplay
 
@@ -26,6 +27,12 @@ object ZeekrHudSettings {
     const val MODE_MAP = 0
     /** CarPlay turn card stream (drawn by the iPhone). */
     const val MODE_CARD = 1
+    /**
+     * Like the stock navigation: the map, switching to the turn card near a manoeuvre (the stock junction
+     * view) and back after it. Both HUD streams are offered to the iPhone. Takes the stored value of the
+     * removed compact arrow.
+     */
+    const val MODE_AUTO = 2
 
     /** Stream size on the HUD panel, percent of the largest aspect-correct fit. */
     val layoutSizePercents = (20..150 step 5).toList()
@@ -35,18 +42,27 @@ object ZeekrHudSettings {
     private fun prefs(c: Context) = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 
     /**
-     * The HUD content: the CarPlay map, like the stock navigation, by default. A saved compact-arrow choice
-     * (no longer offered) reads as the map; installs from before the mode setting keep a turn-card choice.
+     * The HUD content: [MODE_AUTO] (like the stock navigation) by default. A saved compact-arrow choice
+     * (no longer offered, same stored value) reads as [MODE_AUTO]; installs from before the mode setting
+     * keep a turn-card choice.
      */
     fun mode(c: Context): Int {
         val p = prefs(c)
-        val saved = if (p.contains(KEY_MODE)) p.getInt(KEY_MODE, MODE_MAP)
-            else if (p.getBoolean(KEY_CARD, false)) MODE_CARD else MODE_MAP
-        return if (saved == MODE_CARD) MODE_CARD else MODE_MAP
+        val saved = if (p.contains(KEY_MODE)) p.getInt(KEY_MODE, MODE_AUTO)
+            else if (p.getBoolean(KEY_CARD, false)) MODE_CARD else MODE_AUTO
+        return if (saved == MODE_MAP || saved == MODE_CARD) saved else MODE_AUTO
     }
-    fun setMode(c: Context, mode: Int) = prefs(c).edit().putInt(KEY_MODE, if (mode == MODE_CARD) MODE_CARD else MODE_MAP).apply()
-    fun mapEnabled(c: Context): Boolean = mode(c) == MODE_MAP && prefs(c).getBoolean(KEY_MAP, true)
-    fun cardEnabled(c: Context): Boolean = mode(c) == MODE_CARD
+    fun setMode(c: Context, mode: Int) = prefs(c).edit()
+        .putInt(KEY_MODE, if (mode == MODE_MAP || mode == MODE_CARD) mode else MODE_AUTO).apply()
+    /** The map stream is offered to the iPhone (map or auto mode). */
+    fun mapEnabled(c: Context): Boolean = mode(c) != MODE_CARD && prefs(c).getBoolean(KEY_MAP, true)
+    /** The turn card stream is offered to the iPhone (card or auto mode). */
+    fun cardEnabled(c: Context): Boolean = mode(c) != MODE_MAP
+    fun autoEnabled(c: Context): Boolean = mode(c) == MODE_AUTO
+
+    /** Auto mode: the turn card opens this close to the manoeuvre and closes past [AUTO_CARD_HIDE_METERS]. */
+    const val AUTO_CARD_SHOW_METERS = 300
+    const val AUTO_CARD_HIDE_METERS = 400
 
     /**
      * Place the HUD content where the stock navigation shows its own (the model's map or junction window,

@@ -1027,7 +1027,8 @@
     <string name="settings_zeekr_hud_content">Contenido del HUD</string>
     <string name="settings_zeekr_hud_content_map">Mapa de CarPlay</string>
     <string name="settings_zeekr_hud_content_card">Tarjeta de giro de CarPlay</string>
-    <string name="settings_zeekr_hud_content_description">Both are drawn by CarPlay; switching needs a reconnect. Like the stock navigation, the map shows in the small window on the right of the HUD and the turn card where the stock junction view appears; in AR-HUD mode both move to the AR window.</string>
+    <string name="settings_zeekr_hud_content_auto">Like the stock navigation (map, turn card near a turn)</string>
+    <string name="settings_zeekr_hud_content_description">Drawn by CarPlay; changing this needs a reconnect. Shown only while CarPlay is guiding. Like the stock navigation: the map in the small window on the right of the HUD, switching to the turn card about 300 m before a manoeuvre, where the stock junction view appears, and back after it. The map or turn card alone can be chosen instead. In AR-HUD mode both move to the AR window.</string>
     <string name="settings_zeekr_cluster_map_description">Shows the iPhone\'s CarPlay map on the instrument-cluster display.</string>
     <string name="settings_fit_screen_shape">Ajustar a la muesca y las esquinas redondeadas</string>
     <string name="settings_fit_screen_shape_description">Para un teléfono o una tableta usados como unidad principal. Aparta los botones y el dock de CarPlay de la muesca de la cámara y de las esquinas redondeadas; los mapas siguen llenando la pantalla. Una zona segura ajustada en el menú de la sesión tiene prioridad. Se aplica en la próxima conexión.</string>

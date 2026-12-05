@@ -88,6 +88,13 @@ CarPlay display streams the iPhone offers.
 
   Moving a placement slider switches to a manual placement; *Like the stock navigation* switches back. The
   report shows `HUD preset: … -> … window (normal|SR|AR[, left|right])`. Only the 001 is checked on a car.
+- **HUD content like the stock navigation** (new default, *Like the stock navigation (map, turn card near a
+  turn)*): both CarPlay HUD streams are offered; the HUD shows the map, switches to the turn card in the
+  junction window from 300 m before a manoeuvre (back past 400 m, i.e. after it), and shows nothing while
+  CarPlay is not guiding (a black cover, unlit on the glass, also hides the old frame for 0.4 s after a
+  switch). The single HUD surface is detached from one stream's decoder before it goes to the other. Map
+  only / turn card only remain as choices. A saved compact-arrow choice now reads as this mode. The report
+  shows `HUD host: show map -> card (turn in … m)`.
 - The ZeePlay-drawn compact arrow is removed: the HUD shows only what the stock navigation shows (its map,
   or the CarPlay turn card in the junction window); the car's own turn arrow and distance come from the
   ICarFunction guidance ZeePlay sends. A saved compact-arrow choice reads as the map.

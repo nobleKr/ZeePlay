@@ -1087,7 +1087,8 @@
     <string name="settings_zeekr_hud_content">抬头显示内容</string>
     <string name="settings_zeekr_hud_content_map">CarPlay 地图</string>
     <string name="settings_zeekr_hud_content_card">CarPlay 转弯卡片</string>
-    <string name="settings_zeekr_hud_content_description">Both are drawn by CarPlay; switching needs a reconnect. Like the stock navigation, the map shows in the small window on the right of the HUD and the turn card where the stock junction view appears; in AR-HUD mode both move to the AR window.</string>
+    <string name="settings_zeekr_hud_content_auto">Like the stock navigation (map, turn card near a turn)</string>
+    <string name="settings_zeekr_hud_content_description">Drawn by CarPlay; changing this needs a reconnect. Shown only while CarPlay is guiding. Like the stock navigation: the map in the small window on the right of the HUD, switching to the turn card about 300 m before a manoeuvre, where the stock junction view appears, and back after it. The map or turn card alone can be chosen instead. In AR-HUD mode both move to the AR window.</string>
     <string name="settings_zeekr_cluster_map_description">Shows the iPhone\'s CarPlay map on the instrument-cluster display.</string>
     <string name="settings_fit_screen_shape">避开刘海和圆角</string>
     <string name="settings_fit_screen_shape_description">适用于用作车机的手机或平板。让 CarPlay 的按钮和程序栏避开摄像头刘海和屏幕圆角，地图仍铺满全屏。在会话菜单中设置的安全区域优先。下次连接时生效。</string>

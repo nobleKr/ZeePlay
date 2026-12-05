@@ -1027,7 +1027,8 @@
     <string name="settings_zeekr_hud_content">Что показывать на лобовом</string>
     <string name="settings_zeekr_hud_content_map">Карта CarPlay</string>
     <string name="settings_zeekr_hud_content_card">Карточка поворота CarPlay</string>
-    <string name="settings_zeekr_hud_content_description">Оба рисует CarPlay, для смены нужно переподключение. Как в штатной навигации: карта в маленьком окне справа на HUD, карточка там, где штатно показывается перекрёсток; в режиме AR-HUD оба переходят в окно AR.</string>
+    <string name="settings_zeekr_hud_content_auto">Как в штатной навигации (карта, у поворота карточка)</string>
+    <string name="settings_zeekr_hud_content_description">Рисует CarPlay, для смены нужно переподключение. Показывается только при ведении по маршруту. Как в штатной навигации: карта в маленьком окне справа на HUD, примерно за 300 м до манёвра — карточка поворота там, где штатно показывается перекрёсток, после манёвра снова карта. Можно выбрать только карту или только карточку. В режиме AR-HUD всё переходит в окно AR.</string>
     <string name="settings_zeekr_cluster_map_description">Показывает карту CarPlay с iPhone на приборной панели.</string>
     <string name="settings_fit_screen_shape">Обходить вырез и скруглённые углы</string>
     <string name="settings_fit_screen_shape_description">Для телефона или планшета в роли головного устройства. Отодвигает кнопки и панель приложений CarPlay от выреза камеры и скруглённых углов; карты по-прежнему занимают весь экран. Безопасная область, заданная в меню во время сеанса, важнее. Применяется со следующего подключения.</string>

@@ -4966,6 +4966,7 @@ class DiPlayActivity : ComponentActivity(), AppAppearanceOwner {
         choice(card, getString(R.string.settings_zeekr_hud_content), listOf(
             getString(R.string.settings_zeekr_hud_content_map),
             getString(R.string.settings_zeekr_hud_content_card),
+            getString(R.string.settings_zeekr_hud_content_auto),
         ), ZeekrHudSettings.mode(this), reconnects = false) {
             ZeekrHudSettings.setMode(this, it)
             markReconnectNeeded()
@@ -4996,7 +4997,7 @@ class DiPlayActivity : ComponentActivity(), AppAppearanceOwner {
             .also {
                 it.onSave = { v -> ZeekrHudSettings.setLayoutSizePercent(this, hudCard, v) }
                 // The map is rendered by the iPhone at the size shown, so a new size needs a reconnect.
-                if (hudCard == ZeekrHudSettings.MODE_MAP) it.onCommit = { markReconnectNeeded() }
+                if (hudCard != ZeekrHudSettings.MODE_CARD) it.onCommit = { markReconnectNeeded() }
             })
         card.addView(overlaySliderRow(
             "${getString(R.string.settings_zeekr_hud_horizontal)} ($hudMode)",

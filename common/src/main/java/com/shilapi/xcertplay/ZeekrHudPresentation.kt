@@ -7,6 +7,8 @@
  * Unlike ClusterMapPresentation this carries no BYD/DiLink layout logic — the
  * HUD panel renders the stream 1:1. The rest of the panel stays black, which the
  * projector does not light up; ZeePlay draws nothing of its own on the HUD.
+ * A black cover over the stream hides it while nothing is to be shown (no route), and briefly after the
+ * content changes so the last frame of the other stream is not seen in the new window.
  */
 package com.shilapi.xcertplay
 
@@ -46,6 +48,18 @@ internal class ZeekrHudPresentation(
 
     private var root: FrameLayout? = null
     private var view: SurfaceView? = null
+    private var cover: android.view.View? = null
+    private var covered = true
+    private val uncover = Runnable { cover?.visibility = android.view.View.GONE }
+
+    /** Main thread. Hide the stream (black, unlit on the glass) or show it after a short settle. */
+    fun setCovered(on: Boolean) {
+        covered = on
+        val c = cover ?: return
+        c.removeCallbacks(uncover)
+        c.visibility = android.view.View.VISIBLE
+        if (!on) c.postDelayed(uncover, UNCOVER_DELAY_MS)
+    }
     private var layout: Layout? = null
     private var placed: IntArray? = null
 
@@ -78,6 +92,8 @@ internal class ZeekrHudPresentation(
         }
         if (placed?.contentEquals(next) == true) return
         placed = next
+        // A new window means the other stream: keep the old frame out of sight until the new one arrives.
+        if (!covered) setCovered(false)
         surface.layoutParams = FrameLayout.LayoutParams(next[2], next[3]).apply {
             gravity = Gravity.TOP or Gravity.START
             leftMargin = next[0]
@@ -106,6 +122,14 @@ internal class ZeekrHudPresentation(
         val frame = FrameLayout(context).apply { setBackgroundColor(Color.BLACK) }
         frame.addView(surfaceView, FrameLayout.LayoutParams(
             FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))
+        // Views drawn after the SurfaceView cover its hole in the window.
+        val blank = android.view.View(context).apply {
+            setBackgroundColor(Color.BLACK)
+            visibility = if (covered) android.view.View.VISIBLE else android.view.View.GONE
+        }
+        frame.addView(blank, FrameLayout.LayoutParams(
+            FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))
+        cover = blank
         frame.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> place() }
         root = frame
         view = surfaceView
@@ -115,5 +139,6 @@ internal class ZeekrHudPresentation(
 
     companion object {
         const val TAG = "Zeekr-HUD"
+        private const val UNCOVER_DELAY_MS = 400L
     }
 }

@@ -7,6 +7,10 @@
  * wanted screen while the phone is actively guiding), and drives the AR-HUD
  * route feed over fdbus. It owns its own pump, so the host only needs start()
  * when a session's sink is ready and stop() when it ends.
+ *
+ * Like the stock navigation: nothing on the HUD while the phone is not guiding; in auto mode the map,
+ * switched to the turn card near a manoeuvre (where the stock HUD opens its junction view) and back.
+ * The single HUD surface moves between the two streams (decoders detached first).
  */
 package com.shilapi.xcertplay
 
@@ -40,7 +44,7 @@ class ZeekrHudHost(private val activity: Activity, private val sink: AndroidMedi
             if (presentation == null) {
                 val p = ZeekrHudPresentation(activity, display) { s -> activity.runOnUiThread { onSurface(s) } }
                 p.setOnDismissListener { if (presentation === p) { presentation = null; onSurface(null) } }
-                runCatching { p.show(); presentation = p; lastLayout = null }
+                runCatching { p.show(); presentation = p; lastLayout = null; p.setCovered(showing == SHOW_NONE) }
                     .onFailure { Log.w(TAG, "HUD presentation failed: ${it.message}") }
             }
         }
@@ -64,6 +68,8 @@ class ZeekrHudHost(private val activity: Activity, private val sink: AndroidMedi
             presentation = null
         }
         CarPlayNavigationState.reset()
+        showing = SHOW_NONE
+        nearTurn = false
     }
 
     private fun tick() {
@@ -85,7 +91,10 @@ class ZeekrHudHost(private val activity: Activity, private val sink: AndroidMedi
      * see ZeekrHudPreset) while "Like the stock navigation" is on, else the manual sliders. No reconnect.
      */
     private fun applyLayout() {
-        val mode = ZeekrHudSettings.mode(activity)
+        val shown = showing
+        val mode = if (shown != SHOW_NONE) shown
+            else if (ZeekrHudSettings.mode(activity) == ZeekrHudSettings.MODE_CARD) ZeekrHudSettings.MODE_CARD
+            else ZeekrHudSettings.MODE_MAP
         val card = mode == ZeekrHudSettings.MODE_CARD
         val stream = if (card) AirPlayInfoPlist.CARD_WIDTH to AirPlayInfoPlist.CARD_HEIGHT
             else ZeekrHudSettings.mapStreamSize(activity)
@@ -117,40 +126,106 @@ class ZeekrHudHost(private val activity: Activity, private val sink: AndroidMedi
     }
 
     private var lastState: String? = null
+    private val surfaceLock = Any()
+    /** What the HUD shows now: [SHOW_NONE], [ZeekrHudSettings.MODE_MAP] or [ZeekrHudSettings.MODE_CARD]. */
+    @Volatile private var showing = SHOW_NONE
+    /** The stream type the HUD surface is attached to, or 0. */
+    private var boundType = 0
+    private var nearTurn = false
+
+    /** The content to show now, from the mode, guidance and (auto) the distance to the manoeuvre. */
+    private fun wantedContent(): Int {
+        if (!CarPlayNavigationState.guiding) { nearTurn = false; return SHOW_NONE }
+        return when (ZeekrHudSettings.mode(activity)) {
+            ZeekrHudSettings.MODE_CARD -> ZeekrHudSettings.MODE_CARD
+            ZeekrHudSettings.MODE_MAP -> if (ZeekrHudSettings.mapEnabled(activity)) ZeekrHudSettings.MODE_MAP else SHOW_NONE
+            else -> {
+                val d = CarPlayNavigationState.turnGuidance?.distanceMeters
+                val limit = if (nearTurn) ZeekrHudSettings.AUTO_CARD_HIDE_METERS else ZeekrHudSettings.AUTO_CARD_SHOW_METERS
+                nearTurn = d != null && d >= 0 && d <= limit
+                if (nearTurn) ZeekrHudSettings.MODE_CARD
+                else if (ZeekrHudSettings.mapEnabled(activity)) ZeekrHudSettings.MODE_MAP else SHOW_NONE
+            }
+        }
+    }
 
     private fun apply() {
         val guiding = CarPlayNavigationState.guiding
-        // One HUD surface and one mode: the CarPlay map or the CarPlay turn card.
-        val card = ZeekrHudSettings.cardEnabled(activity)
-        val map = !card && ZeekrHudSettings.mapEnabled(activity)
-        CarPlayNavigationState.setWanted(HudScreen.CARD, guiding && card)
-        CarPlayNavigationState.setWanted(HudScreen.MAP, guiding && map)
+        val next = wantedContent()
+        val card = next == ZeekrHudSettings.MODE_CARD
+        val map = next == ZeekrHudSettings.MODE_MAP
+        CarPlayNavigationState.setWanted(HudScreen.CARD, card)
+        CarPlayNavigationState.setWanted(HudScreen.MAP, map)
+        if (next != showing) {
+            val before = showing
+            showing = next
+            WheelKeyLog.note("HUD host: show ${contentName(before)} -> ${contentName(next)}" +
+                (CarPlayNavigationState.turnGuidance?.let { " (turn in ${it.distanceMeters} m)" } ?: ""))
+            rebind()
+            activity.runOnUiThread { presentation?.setCovered(next == SHOW_NONE) }
+        }
         val state = "guiding=$guiding owns=${CarPlayNavigationState.phoneOwnsGuidance} " +
-            "route=${CarPlayNavigationState.routeGuidanceActive} card=$card map=$map " +
+            "route=${CarPlayNavigationState.routeGuidanceActive} mode=${ZeekrHudSettings.mode(activity)} " +
+            "show=${contentName(next)} " +
             "sessions(card=${CarPlayNavigationState.hasSession(HudScreen.CARD)} " +
             "map=${CarPlayNavigationState.hasSession(HudScreen.MAP)}) surface=${surface != null}"
         if (state != lastState) { lastState = state; WheelKeyLog.note("HUD host: $state") }
     }
 
     private fun onSurface(s: Surface?) {
-        val prev = surface
-        surface = s
-        if (s != null) {
-            for (type in screenTypes()) sink.setSurface(type, s)
-        } else if (prev != null) {
-            // Release the gone surface from both HUD streams, not only the current mode's: a card/map stream
-            // left holding the destroyed surface kept failing to configure its decoder and requesting keyframes.
-            for (type in ALL_HUD_STREAM_TYPES) sink.clearSurface(type, prev)
+        synchronized(surfaceLock) {
+            val prev = surface
+            surface = s
+            boundType = 0
+            if (s != null) {
+                rebind()
+            } else if (prev != null) {
+                // Release the gone surface from both HUD streams, not only the current one: a card/map stream
+                // left holding the destroyed surface kept failing to configure its decoder and requesting keyframes.
+                for (type in ALL_HUD_STREAM_TYPES) sink.clearSurface(type, prev)
+            }
         }
     }
 
-    private fun screenTypes(): List<Int> = buildList {
-        // Mutually exclusive on the single HUD surface; the turn card has priority over the map.
-        if (ZeekrHudSettings.cardEnabled(activity)) add(AirPlayInfoPlist.STREAM_TYPE_CARD_SCREEN)
-        else if (ZeekrHudSettings.mapEnabled(activity)) add(AirPlayInfoPlist.STREAM_TYPE_MAP_SCREEN)
+    /**
+     * Attach the HUD surface to the stream of what is shown (the preferred one while nothing is). Moving it
+     * from the other stream first waits until that decoder has let go of it, so the two never compete.
+     */
+    private fun rebind() {
+        synchronized(surfaceLock) {
+            val s = surface ?: return
+            val type = streamType()
+            if (type == 0 || type == boundType) return
+            if (boundType != 0) {
+                for (t in ALL_HUD_STREAM_TYPES) sink.clearSurface(t, s)
+                runCatching { sink.beginSurfaceDetach(s, parkMain = false).await() }
+                    .onFailure { Log.w(TAG, "HUD surface detach failed: ${it.message}") }
+            }
+            sink.setSurface(type, s)
+            boundType = type
+            Log.i(TAG, "HUD surface on stream $type")
+        }
+    }
+
+    private fun streamType(): Int {
+        val content = if (showing != SHOW_NONE) showing
+            else if (ZeekrHudSettings.mode(activity) == ZeekrHudSettings.MODE_CARD) ZeekrHudSettings.MODE_CARD
+            else ZeekrHudSettings.MODE_MAP
+        return when {
+            content == ZeekrHudSettings.MODE_CARD && ZeekrHudSettings.cardEnabled(activity) -> AirPlayInfoPlist.STREAM_TYPE_CARD_SCREEN
+            content == ZeekrHudSettings.MODE_MAP && ZeekrHudSettings.mapEnabled(activity) -> AirPlayInfoPlist.STREAM_TYPE_MAP_SCREEN
+            else -> 0
+        }
+    }
+
+    private fun contentName(c: Int) = when (c) {
+        ZeekrHudSettings.MODE_MAP -> "map"
+        ZeekrHudSettings.MODE_CARD -> "card"
+        else -> "nothing"
     }
 
     companion object {
+        private const val SHOW_NONE = -1
         private const val TAG = "Zeekr-HUD"
         private val ALL_HUD_STREAM_TYPES =
             listOf(AirPlayInfoPlist.STREAM_TYPE_CARD_SCREEN, AirPlayInfoPlist.STREAM_TYPE_MAP_SCREEN)
