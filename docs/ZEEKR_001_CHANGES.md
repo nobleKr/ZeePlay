@@ -12,6 +12,20 @@ The existing, working path — the CarPlay map on the centre of the instrument
 cluster. Left untouched by the HUD work below.
 
 - Show the CarPlay map on the instrument cluster (`053499bf`).
+- **Cluster map like the stock navigation** (default on; Settings → Vehicle → Car integration). The stock
+  navigation fills the cluster with its map and leaves a window open with a mask; ZeePlay sends that window to
+  the iPhone as the cluster stream's safe area, so the map and the car land where the car shows them. The window
+  comes from the stock navigation's per-model table, chosen by the vehicle type (`persist.sys.vehicle`, e.g.
+  `DC1E-A2-BASE` on the 001) or else by the measured cluster panel:
+
+  | vehicle type | cluster panel | visible window (px) | stock car position |
+  |---|---|---|---|
+  | DC1E (001), CX1E, CM2E, CC1E/CS1E, others | 2560 × 536 | x 1794–2205, y 161–413 (right) | 78.1 %, 66.8 % |
+  | EF1E / EF1H / EF4S | 1920 × 720 | x 1408–1802, y 233–466 | 83.6 %, 60.1 % |
+  | BX1E | 1920 × 480 | x 1410–1865, y 130–409 (456 × 280 map) | 78.1 %, 66.8 % of the map |
+
+  Off, the manual marker position is used as before. The report shows `Cluster preset: vehicle=… panel=… -> …`.
+  Only the 001 is checked on a car; the other rows follow the stock navigation's table.
 
 ## Windshield head-up display (HUD)
 

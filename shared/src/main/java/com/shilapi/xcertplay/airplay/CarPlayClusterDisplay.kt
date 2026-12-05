@@ -86,6 +86,11 @@ object CarPlayClusterDisplay {
         markerXPercent: Int? = null,
         markerYPercent: Int? = null,
         baseSafeArea: AirPlayInsets = SAFE_AREA_PERCENT,
+        /**
+         * A fixed visible window instead of the marker: given the stream size, the safe area to send
+         * (a car preset such as the Zeekr cluster window). The markers are then not used.
+         */
+        windowSafeArea: ((streamWidth: Int, streamHeight: Int) -> AirPlayInsets)? = null,
     ): AirPlayDisplayConfig {
         // Height rounds to a multiple of 8 and width follows it, so the panel's aspect is kept
         // (83 % of 1920x720 gives exactly 1600x600). The cluster scales the stream to the panel.
@@ -101,7 +106,8 @@ object CarPlayClusterDisplay {
             primaryInputDevice = 0,
             features = 0,
             initialUrl = content.url,
-            safeArea = safeArea(width, height, horizontalStep, verticalStep, markerXPercent, markerYPercent, baseSafeArea),
+            safeArea = windowSafeArea?.invoke(width, height)
+                ?: safeArea(width, height, horizontalStep, verticalStep, markerXPercent, markerYPercent, baseSafeArea),
             safeAreaDrawOutside = true,
         )
     }

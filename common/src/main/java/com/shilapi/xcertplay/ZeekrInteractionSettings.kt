@@ -13,4 +13,12 @@ internal object ZeekrInteractionSettings {
     fun setAutoSelect(context: Context, enabled: Boolean) { preferences(context).edit().putBoolean("auto_select", enabled).apply() }
     fun setControlsEnabled(context: Context, enabled: Boolean) { preferences(context).edit().putBoolean("controls_enabled", enabled).apply() }
     fun setHudEnabled(context: Context, enabled: Boolean) { preferences(context).edit().putBoolean("hud_enabled", enabled).apply() }
+    /**
+     * Place the cluster map where the stock navigation shows its own (the model's cluster window, see
+     * ZeekrClusterPreset) instead of the manual marker position. On by default.
+     */
+    fun clusterStockLayout(context: Context) = preferences(context).getBoolean("cluster_stock_layout", true)
+    fun setClusterStockLayout(context: Context, enabled: Boolean) {
+        preferences(context).edit().putBoolean("cluster_stock_layout", enabled).apply()
+    }
 }

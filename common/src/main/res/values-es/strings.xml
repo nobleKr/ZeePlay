@@ -1037,4 +1037,6 @@
     <string name="settings_wifi_direct_unavailable">No disponible</string>
     <string name="settings_wifi_direct_unsupported_help">En «Configuración de conexión», elige «Punto de acceso integrado del coche» o «Wi-Fi existente / Misma LAN» y reintenta.</string>
     <string name="wired_teardown_pending">La limpieza USB sigue en curso. Desconecta el iPhone, espera y pulsa «%1$s».</string>
+    <string name="settings_zeekr_cluster_stock">Mapa del cuadro como la navegación de serie</string>
+    <string name="settings_zeekr_cluster_stock_description">Puts the map and the car where the car\'s own navigation shows them on the instrument cluster, for your Zeekr model. Off, the map follows the marker position you set. Applies at the next connection.</string>
 </resources>

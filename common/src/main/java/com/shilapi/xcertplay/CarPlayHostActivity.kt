@@ -1642,6 +1642,24 @@ open class CarPlayHostActivity : ComponentActivity() {
         override fun onDisplayChanged(displayId: Int) = Unit
     }
 
+    /**
+     * Zeekr: the stock navigation's cluster window for this model (ZeekrClusterPreset), when the driver keeps
+     * "Like the stock navigation" on and the panel is a Zeekr cluster; null keeps the marker placement.
+     */
+    private fun zeekrClusterPreset(display: android.view.Display, width: Int, height: Int):
+        com.shilapi.xcertplay.hud.zeekr.ZeekrClusterPreset? {
+        if (!BuildConfig.IS_ZEEKR || !ZeekrClusterDisplay.matches(display, width, height)) return null
+        val type = com.shilapi.xcertplay.hud.zeekr.ZeekrClusterPreset.readVehicleType()
+        if (!ZeekrInteractionSettings.clusterStockLayout(this)) {
+            appendLog("Cluster preset: off (manual marker); vehicle=${type ?: "unknown"} panel=${width}x$height")
+            return null
+        }
+        val preset = com.shilapi.xcertplay.hud.zeekr.ZeekrClusterPreset.select(type, width, height)
+        appendLog("Cluster preset: vehicle=${type ?: "unknown"} panel=${width}x$height -> " +
+            (preset?.describe() ?: "none for this panel (manual marker)"))
+        return preset
+    }
+
     private fun clusterDisplayConfig(): AirPlayDisplayConfig? {
         adbClusterConfigured = false
         clusterStreamOnDisplay = false
@@ -1701,6 +1719,7 @@ open class CarPlayHostActivity : ComponentActivity() {
                 val requestedScale = AirPlayPersistence.loadClusterMapScalePercent(this)
                 val smallWindow = smallWindowActive()
                 requestedSmallWindowForStream = smallWindow
+                val zeekrPreset = zeekrClusterPreset(display, size.x, size.y)
                 fun streamAt(scale: Int) = CarPlayClusterDisplay.config(
                     size.x,
                     size.y,
@@ -1712,6 +1731,7 @@ open class CarPlayHostActivity : ComponentActivity() {
                     else AirPlayPersistence.loadClusterMarkerXPercent(this),
                     markerYPercent = if (smallWindow) AirPlayPersistence.loadClusterSmallWindowMarkerYPercent(this)
                     else AirPlayPersistence.loadClusterMarkerYPercent(this),
+                    windowSafeArea = zeekrPreset?.let { it::safeArea },
                 )
                 val requested = streamAt(requestedScale)
                 // The smaller-map preset enlarges the encoded canvas beyond this panel. Probe

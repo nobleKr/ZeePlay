@@ -4950,6 +4950,12 @@ class DiPlayActivity : ComponentActivity(), AppAppearanceOwner {
             AirPlayPersistence.loadClusterMapEnabled(this)) {
             AirPlayPersistence.saveClusterMapEnabled(this, it)
             markReconnectNeeded()
+            render()
+        }
+        toggle(card, getString(R.string.settings_zeekr_cluster_stock), getString(R.string.settings_zeekr_cluster_stock_description),
+            ZeekrInteractionSettings.clusterStockLayout(this), enabled = AirPlayPersistence.loadClusterMapEnabled(this)) {
+            ZeekrInteractionSettings.setClusterStockLayout(this, it)
+            markReconnectNeeded()
         }
         toggle(card, getString(R.string.settings_zeekr_hud), getString(R.string.settings_zeekr_hud_description),
             ZeekrInteractionSettings.hudEnabled(this)) {

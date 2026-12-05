@@ -1049,4 +1049,6 @@
     <string name="settings_wifi_direct_unavailable">Недоступно</string>
     <string name="settings_wifi_direct_unsupported_help">У розділі «Налаштування підключення» виберіть «Вбудована точка доступу автомобіля» або «Наявна Wi-Fi / Одна LAN» і повторіть спробу.</string>
     <string name="wired_teardown_pending">Завершення роботи USB ще триває. Від’єднайте iPhone, зачекайте та натисніть «%1$s».</string>
+    <string name="settings_zeekr_cluster_stock">Карта на панелі приладів як у штатній навігації</string>
+    <string name="settings_zeekr_cluster_stock_description">Карта й автомобіль стають там, де їх показує штатна навігація на панелі приладів, під вашу модель Zeekr. Якщо вимкнено, карта слідує вручну заданій позиції маркера. Застосовується під час наступного підключення.</string>
 </resources>

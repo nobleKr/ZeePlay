@@ -32,9 +32,15 @@ internal object ZeekrClusterDisplay {
         supported() &&
             displayId != Display.DEFAULT_DISPLAY &&
             (flags and Display.FLAG_PRESENTATION) != 0 &&
-            width >= 2000 &&          // 001 cluster panel is 2560 wide
-            height in 440..680 &&     // confirmed 536
-            width >= height * 3       // ultra-wide strip (~4.8:1)
+            (
+                (
+                    width >= 2000 &&          // 001 cluster panel is 2560 wide
+                        height in 440..680 && // confirmed 536
+                        width >= height * 3   // ultra-wide strip (~4.8:1)
+                ) ||
+                    // The other cluster panels the stock navigation knows (EF 1920x720, BX1E 1920x480).
+                    com.shilapi.xcertplay.hud.zeekr.ZeekrClusterPreset.all.any { it.fits(width, height) }
+                )
 
     fun matches(display: Display, width: Int, height: Int): Boolean =
         matches(display.displayId, width, height, display.flags)

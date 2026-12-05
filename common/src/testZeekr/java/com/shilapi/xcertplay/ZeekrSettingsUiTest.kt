@@ -71,9 +71,9 @@ class ZeekrSettingsUiTest {
         ReflectionHelpers.callInstanceMethod<Unit>(screen, "zeekrInteractionControls",
             ReflectionHelpers.ClassParameter.from(LinearLayout::class.java, card))
         val controls = children(card).filterIsInstance<Switch>().toList()
-        // Media center, auto-select, playback controls, cluster map, HUD, car Bluetooth pause, dark HUD:
-        // all on by default in the Zeekr edition.
-        assertEquals(7, controls.size)
+        // Media center, auto-select, playback controls, cluster map, cluster map like the stock navigation, HUD,
+        // car Bluetooth pause, dark HUD: all on by default in the Zeekr edition.
+        assertEquals(8, controls.size)
         assertTrue(controls.filterNot { it.isChecked }.map { it.contentDescription }.toString(), controls.all { it.isChecked })
         val media = listOf(R.string.settings_zeekr_media, R.string.settings_zeekr_auto_select, R.string.settings_zeekr_controls)
             .map(screen::getString)
