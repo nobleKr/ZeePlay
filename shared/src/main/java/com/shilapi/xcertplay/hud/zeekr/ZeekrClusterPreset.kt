@@ -54,9 +54,9 @@ data class ZeekrClusterPreset(
 
     companion object {
         /**
-         * 2560 x 536 cluster: DefaultCarParamImpl, which DC1E (001), CX1E, CM2E, CC1E/CS1E and the models
-         * without their own class use for the cluster. Mask dim_map_mask_*_s8295; projection centre
-         * 0.78125 / 0.668 (the map is on the right of the cluster).
+         * 2560 x 536 cluster: DefaultCarParamImpl (the 001, vehicle type DC1E-A2-BASE, and every model class
+         * that does not override the cluster). Mask dim_map_mask_*_s8295; projection centre 0.78125 / 0.668
+         * (the map is on the right of the cluster).
          */
         val WIDE = ZeekrClusterPreset("wide", 2560, 536, 1794, 161, 2206, 414, 0.78125, 0.668)
 
@@ -73,28 +73,13 @@ data class ZeekrClusterPreset(
 
         val all = listOf(WIDE, EF, BX1E)
 
-        /** The stock navigation's own choice by vehicle type (ECARX Device.getVehicleType()), or null. */
-        fun forVehicleType(vehicleType: String?): ZeekrClusterPreset? {
-            val type = vehicleType?.trim()?.uppercase().orEmpty()
-            return when {
-                type.isEmpty() -> null
-                type.startsWith("EF") -> EF
-                type.startsWith("BX1E") -> BX1E
-                WIDE_TYPES.any { type.startsWith(it) } -> WIDE
-                else -> null
-            }
-        }
-
         /**
-         * The preset for this car: by vehicle type when its panel matches the measured one, else by the
-         * measured panel alone; null keeps the manual marker placement.
+         * The preset for the measured cluster panel, or null (manual marker placement). The three stock
+         * cluster panels differ in size, so the panel alone picks the stock geometry; the vehicle type is
+         * only reported.
          */
-        fun select(vehicleType: String?, panelWidth: Int, panelHeight: Int): ZeekrClusterPreset? {
-            forVehicleType(vehicleType)?.takeIf { it.fits(panelWidth, panelHeight) }?.let { return it }
-            return all.firstOrNull { it.fits(panelWidth, panelHeight) }
-        }
-
-        private val WIDE_TYPES = listOf("DC1E", "CX1E", "CM2E", "CC1E", "CS1E", "EX1E", "EX1H", "DX1H", "02611L")
+        fun select(panelWidth: Int, panelHeight: Int): ZeekrClusterPreset? =
+            all.firstOrNull { it.fits(panelWidth, panelHeight) }
 
         /**
          * The car's vehicle type, read where ECARX's Device.getVehicleType() reads it. On the 001 it is

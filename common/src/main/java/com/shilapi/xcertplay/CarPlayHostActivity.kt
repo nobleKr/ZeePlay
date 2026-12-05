@@ -1654,7 +1654,7 @@ open class CarPlayHostActivity : ComponentActivity() {
             appendLog("Cluster preset: off (manual marker); vehicle=${type ?: "unknown"} panel=${width}x$height")
             return null
         }
-        val preset = com.shilapi.xcertplay.hud.zeekr.ZeekrClusterPreset.select(type, width, height)
+        val preset = com.shilapi.xcertplay.hud.zeekr.ZeekrClusterPreset.select(width, height)
         appendLog("Cluster preset: vehicle=${type ?: "unknown"} panel=${width}x$height -> " +
             (preset?.describe() ?: "none for this panel (manual marker)"))
         return preset

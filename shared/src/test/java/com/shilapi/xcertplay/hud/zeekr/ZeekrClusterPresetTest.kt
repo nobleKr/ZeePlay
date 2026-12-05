@@ -7,7 +7,7 @@ import org.junit.Test
 
 class ZeekrClusterPresetTest {
     @Test fun the001UsesTheWideClusterWindowOnTheRight() {
-        val preset = ZeekrClusterPreset.select("DC1E-A2-BASE", 2560, 536)
+        val preset = ZeekrClusterPreset.select(2560, 536)
         assertSame(ZeekrClusterPreset.WIDE, preset)
         // The full panel as the stream: the safe area is the stock mask's window.
         val insets = preset!!.safeArea(2560, 536)
@@ -26,24 +26,13 @@ class ZeekrClusterPresetTest {
         assertEquals(Math.round(161 * 448.0 / 536).toInt(), insets.top)
     }
 
-    @Test fun eachStockModelClassGetsItsPreset() {
-        for (type in listOf("DC1E", "DC1E-FR", "CX1E-A1", "CS1E", "CC1E", "CM2E-A1", "EX1E")) {
-            assertSame(type, ZeekrClusterPreset.WIDE, ZeekrClusterPreset.forVehicleType(type))
-        }
-        for (type in listOf("EF1E-A1", "EF1H", "EF1E-8155", "EF1E_4S")) {
-            assertSame(type, ZeekrClusterPreset.EF, ZeekrClusterPreset.forVehicleType(type))
-        }
-        assertSame(ZeekrClusterPreset.BX1E, ZeekrClusterPreset.forVehicleType("BX1E_CN"))
-        assertNull(ZeekrClusterPreset.forVehicleType(null))
-        assertNull(ZeekrClusterPreset.forVehicleType("UNKNOWN"))
-    }
-
-    @Test fun theMeasuredPanelDecidesWhenTheTypeIsUnknownOrDoesNotMatch() {
-        assertSame(ZeekrClusterPreset.EF, ZeekrClusterPreset.select(null, 1920, 720))
-        assertSame(ZeekrClusterPreset.BX1E, ZeekrClusterPreset.select("", 1920, 480))
-        // A type whose panel is not the one measured: the panel wins.
-        assertSame(ZeekrClusterPreset.WIDE, ZeekrClusterPreset.select("EF1E-A1", 2560, 536))
+    @Test fun theMeasuredPanelPicksThePreset() {
+        assertSame(ZeekrClusterPreset.WIDE, ZeekrClusterPreset.select(2560, 536))
+        assertSame(ZeekrClusterPreset.EF, ZeekrClusterPreset.select(1920, 720))
+        assertSame(ZeekrClusterPreset.BX1E, ZeekrClusterPreset.select(1920, 480))
+        // Within 5 %: a trimmed panel still matches.
+        assertSame(ZeekrClusterPreset.WIDE, ZeekrClusterPreset.select(2540, 530))
         // No stock preset for this panel: manual placement.
-        assertNull(ZeekrClusterPreset.select("DC1E", 1280, 720))
+        assertNull(ZeekrClusterPreset.select(1280, 720))
     }
 }
