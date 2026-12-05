@@ -1038,4 +1038,6 @@
     <string name="wired_teardown_pending">La limpieza USB sigue en curso. Desconecta el iPhone, espera y pulsa «%1$s».</string>
     <string name="settings_zeekr_cluster_stock">Mapa del cuadro como la navegación de serie</string>
     <string name="settings_zeekr_cluster_stock_description">Puts the map and the car where the car\'s own navigation shows them on the instrument cluster, for your Zeekr model. Off, the map follows the marker position you set. Applies at the next connection.</string>
+    <string name="settings_zeekr_cluster_auto_card">Turn card on the cluster near a turn</string>
+    <string name="settings_zeekr_cluster_auto_card_description">With the CarPlay map on the cluster: about 300 m before a manoeuvre the cluster switches to the CarPlay turn card, where the stock navigation shows its junction view, and back to the map after it. Needs a reconnect.</string>
 </resources>

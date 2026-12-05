@@ -96,6 +96,14 @@ CarPlay display streams the iPhone offers.
   only / turn card only remain as choices. On the first start after the update the saved HUD mode and
   placement sliders are reset once, so every car starts on this mode and its stock preset. The report
   shows `HUD host: show map -> card (turn in … m)`.
+- **Cluster like the stock navigation, live** (`ZeekrClusterAuto`):
+  - With the CarPlay map on the cluster, about 300 m before a manoeuvre the cluster switches to the CarPlay
+    turn card (live `showUI` with the other cluster URL) and back to the map past 400 m, as the stock
+    navigation opens its junction view. *Turn card on the cluster near a turn*, on by default. For it the
+    car-centred map safe area is taken from the larger junction window, so the card is not squeezed.
+  - Day/night of the cluster screen only (per-display `setNightMode`), as the stock cluster map: always
+    night except on the EF family and DC1E8155, which follow the car's cluster theme (ICarFunction
+    687998464 = 538247426 night); night when unreadable. Tied to *Cluster map like the stock navigation*.
 - The ZeePlay-drawn compact arrow is removed: the HUD shows only what the stock navigation shows (its map,
   or the CarPlay turn card in the junction window); the car's own turn arrow and distance come from the
   ICarFunction guidance ZeePlay sends. A saved compact-arrow choice reads as the map.

@@ -1038,4 +1038,6 @@
     <string name="wired_teardown_pending">Завершение работы USB ещё выполняется. Отключите iPhone, подождите и нажмите «%1$s».</string>
     <string name="settings_zeekr_cluster_stock">Карта на приборке как в штатной навигации</string>
     <string name="settings_zeekr_cluster_stock_description">Карта и машинка встают там, где их показывает штатная навигация на приборке, под вашу модель Zeekr. Если выключено, карта следует заданной вручную позиции маркера. Применяется при следующем подключении.</string>
+    <string name="settings_zeekr_cluster_auto_card">Карточка поворота на приборке у манёвра</string>
+    <string name="settings_zeekr_cluster_auto_card_description">Если на приборке карта CarPlay: примерно за 300 м до манёвра приборка переключается на карточку поворота CarPlay, там, где штатная навигация показывает перекрёсток, а после манёвра снова на карту. Нужно переподключение.</string>
 </resources>

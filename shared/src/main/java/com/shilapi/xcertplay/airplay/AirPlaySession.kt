@@ -296,6 +296,7 @@ class AirPlaySession(
                 if (uiSent) clusterContent = current.copy(displayed = null, token = Any())
                 return false
             }
+            if (uiSent) clusterNightSent = null
             if (uiSent) clusterContent = current.copy(displayed = if (sent) url else null,
                 shown = true, token = Any())
             sent
@@ -385,6 +386,7 @@ class AirPlaySession(
     }
 
     private fun beginClusterContent() = synchronized(clusterContentLock) {
+        clusterNightSent = null
         val stream = ++clusterStreamSetups
         val initial = config.cluster?.initialUrl
         clusterContent = ClusterContent(stream, requestedClusterUrl, initial)
@@ -555,6 +557,31 @@ class AirPlaySession(
         }
     }
 
+    /**
+     * Appearance for the cluster screen only (per-display setNightMode for its UUID), e.g. the Zeekr stock
+     * navigation's day/night cluster map; null = the phone-wide appearance. Re-sent after every cluster
+     * setup, URL switch and phone-wide setNightMode.
+     */
+    @Volatile var clusterNightMode: Boolean? = null
+        private set
+    @Volatile private var clusterNightSent: Boolean? = null
+
+    fun setClusterNightMode(night: Boolean?) {
+        clusterNightMode = night
+        sendClusterNightMode()
+    }
+
+    private fun sendClusterNightMode() {
+        val night = clusterNightMode ?: return
+        if (closed.get() || clusterStream <= 0 || clusterNightSent == night) return
+        val sent = sendCommand(
+            linkedMapOf("type" to "setNightMode",
+                "params" to linkedMapOf("nightMode" to night, "displayUUID" to AirPlayInfoPlist.ALT_UUID)),
+        )
+        clusterNightSent = if (sent) night else null
+        debugLog("airplay cluster nightMode=$night sent=$sent")
+    }
+
     fun setNightMode(night: Boolean): Boolean = synchronized(eventWriteLock) {
         pendingNightMode = night
         sendPendingNightModeLocked()
@@ -567,6 +594,9 @@ class AirPlaySession(
         )
         if (sent) {
             pendingNightMode = null
+            // A phone-wide setNightMode also re-themes the cluster; put its own appearance back.
+            clusterNightSent = null
+            sendClusterNightMode()
             // A phone-wide setNightMode also re-themes the HUD screens; put their own appearance back.
             if (CarPlayNavigationState.hudNightMode != null) {
                 for ((screen, state) in hudScreens) if (state.active && state.uiShown) {
@@ -774,6 +804,7 @@ class AirPlaySession(
             Log.w(TAG, "airplay SETUP response callback failed", error)
         }
         reapplyClusterContent()
+        sendClusterNightMode()
         reapplyHudScreens()
     }
 

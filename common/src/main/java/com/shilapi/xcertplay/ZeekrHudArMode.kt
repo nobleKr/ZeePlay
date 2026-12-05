@@ -39,6 +39,9 @@ internal object ZeekrHudArMode {
         side = read(context, FUNCTION_HUD_SRV_STATUS).takeIf { it == 1 || it == 2 } ?: 0,
     )
 
+    /** Any ECARX ICarFunction value, null when the car API cannot be read (see [ZeekrClusterAuto]). */
+    fun value(context: Context, id: Int): Int? = read(context, id)
+
     private fun read(context: Context, id: Int): Int? {
         if (unavailable) return null
         val function = carFunction ?: resolve(context) ?: return null

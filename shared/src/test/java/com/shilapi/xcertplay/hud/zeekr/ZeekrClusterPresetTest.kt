@@ -50,4 +50,16 @@ class ZeekrClusterPresetTest {
         // BX1E has no junction mask: the turn card uses the map window.
         assertEquals(ZeekrClusterPreset.BX1E.safeArea(1920, 480), ZeekrClusterPreset.BX1E.safeArea(1920, 480, turnCard = true))
     }
+
+    @Test fun withTheAutoTurnCardTheCarCentredAreaComesFromTheJunctionWindow() {
+        val area = ZeekrClusterPreset.WIDE.safeArea(2560, 536, turnCard = false, autoCard = true)
+        // Car (2000, 358) inside 1750..2250 x 116..456: 250 px each side, 98 px up and down.
+        assertEquals(1750, area.left)
+        assertEquals(260, area.top)
+        assertEquals(2560 - 2250, area.right)
+        assertEquals(536 - 456, area.bottom)
+        // Without a junction window (BX1E) it stays the map window.
+        assertEquals(ZeekrClusterPreset.BX1E.safeArea(1920, 480, turnCard = false),
+            ZeekrClusterPreset.BX1E.safeArea(1920, 480, turnCard = false, autoCard = true))
+    }
 }

@@ -21,4 +21,12 @@ internal object ZeekrInteractionSettings {
     fun setClusterStockLayout(context: Context, enabled: Boolean) {
         preferences(context).edit().putBoolean("cluster_stock_layout", enabled).apply()
     }
+    /**
+     * With the CarPlay map on the cluster: switch it to the CarPlay turn card near a manoeuvre and back,
+     * as the stock navigation opens its junction view (ZeekrClusterAuto). On by default.
+     */
+    fun clusterAutoTurnCard(context: Context) = preferences(context).getBoolean("cluster_auto_turn_card", true)
+    fun setClusterAutoTurnCard(context: Context, enabled: Boolean) {
+        preferences(context).edit().putBoolean("cluster_auto_turn_card", enabled).apply()
+    }
 }

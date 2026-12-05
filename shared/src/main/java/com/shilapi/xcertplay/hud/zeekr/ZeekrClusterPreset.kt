@@ -46,17 +46,23 @@ data class ZeekrClusterPreset(
     /**
      * The safe area for what the cluster shows: for the map, the part of the map window centred on the stock
      * car position (Apple Maps keeps the car at the safe area's centre, so it lands where the stock car is);
-     * for the turn card, the junction window.
+     * for the turn card, the junction window. With [autoCard] (the map switched to the turn card near a
+     * manoeuvre, as the stock junction view) the car-centred part is taken from the junction window, which
+     * is larger, so the card shown in the same safe area is not squeezed; the car stays where it was.
      */
-    fun safeArea(streamWidth: Int, streamHeight: Int, turnCard: Boolean): AirPlayInsets {
+    fun safeArea(streamWidth: Int, streamHeight: Int, turnCard: Boolean, autoCard: Boolean = false): AirPlayInsets {
         if (turnCard) {
             return insets(streamWidth, streamHeight, crossLeft ?: windowLeft, crossTop ?: windowTop,
                 crossRight ?: windowRight, crossBottom ?: windowBottom)
         }
-        val cx = (arrowXFraction * panelWidth).roundToInt().coerceIn(windowLeft + 1, windowRight - 1)
-        val cy = (arrowYFraction * panelHeight).roundToInt().coerceIn(windowTop + 1, windowBottom - 1)
-        val halfW = minOf(cx - windowLeft, windowRight - cx)
-        val halfH = minOf(cy - windowTop, windowBottom - cy)
+        val left = if (autoCard) crossLeft ?: windowLeft else windowLeft
+        val top = if (autoCard) crossTop ?: windowTop else windowTop
+        val right = if (autoCard) crossRight ?: windowRight else windowRight
+        val bottom = if (autoCard) crossBottom ?: windowBottom else windowBottom
+        val cx = (arrowXFraction * panelWidth).roundToInt().coerceIn(left + 1, right - 1)
+        val cy = (arrowYFraction * panelHeight).roundToInt().coerceIn(top + 1, bottom - 1)
+        val halfW = minOf(cx - left, right - cx)
+        val halfH = minOf(cy - top, bottom - cy)
         return insets(streamWidth, streamHeight, cx - halfW, cy - halfH, cx + halfW, cy + halfH)
     }
 

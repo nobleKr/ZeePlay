@@ -1134,4 +1134,6 @@
     <string name="wired_teardown_pending">USB 정리가 아직 진행 중입니다. iPhone을 분리하고 기다린 후 ‘%1$s’ 버튼을 누르세요.</string>
     <string name="settings_zeekr_cluster_stock">계기판 지도를 순정 내비게이션처럼</string>
     <string name="settings_zeekr_cluster_stock_description">Puts the map and the car where the car\'s own navigation shows them on the instrument cluster, for your Zeekr model. Off, the map follows the marker position you set. Applies at the next connection.</string>
+    <string name="settings_zeekr_cluster_auto_card">Turn card on the cluster near a turn</string>
+    <string name="settings_zeekr_cluster_auto_card_description">With the CarPlay map on the cluster: about 300 m before a manoeuvre the cluster switches to the CarPlay turn card, where the stock navigation shows its junction view, and back to the map after it. Needs a reconnect.</string>
 </resources>

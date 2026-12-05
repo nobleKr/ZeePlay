@@ -481,6 +481,7 @@ open class CarPlayHostActivity : ComponentActivity() {
     private var clusterPresentation: ClusterMapPresentation? = null
     private var clusterSurface: Surface? = null
     private var zeekrHudHost: ZeekrHudHost? = null
+    private var zeekrClusterAuto: ZeekrClusterAuto? = null
     private var clusterMonitor: DiLink51ClusterMonitor? = null
     private var detectedCluster = ClusterActivityState.Snapshot(null, false)
     // Keep one surface per layer alive, including while its map card is hidden.
@@ -1732,8 +1733,11 @@ open class CarPlayHostActivity : ComponentActivity() {
                     markerYPercent = if (smallWindow) AirPlayPersistence.loadClusterSmallWindowMarkerYPercent(this)
                     else AirPlayPersistence.loadClusterMarkerYPercent(this),
                     windowSafeArea = zeekrPreset?.let { preset ->
-                        val turnCard = CarPlayClusterDisplay.usesOfficialTurnCard(AirPlayPersistence.loadClusterContent(this));
-                        { w: Int, h: Int -> preset.safeArea(w, h, turnCard) }
+                        val content = AirPlayPersistence.loadClusterContent(this)
+                        val turnCard = CarPlayClusterDisplay.usesOfficialTurnCard(content)
+                        val autoCard = content == CarPlayClusterDisplay.Content.MAP &&
+                            ZeekrInteractionSettings.clusterAutoTurnCard(this);
+                        { w: Int, h: Int -> preset.safeArea(w, h, turnCard, autoCard) }
                     },
                 )
                 val requested = streamAt(requestedScale)
@@ -5611,6 +5615,8 @@ open class CarPlayHostActivity : ComponentActivity() {
                     clusterSurface?.let { sink?.clearSurface(SCREEN_TYPE_ALT, it) }
                     zeekrHudHost?.stop()
                     zeekrHudHost = null
+                    zeekrClusterAuto?.stop()
+                    zeekrClusterAuto = null
                     clearIphoneCornerMask()
                     CarPlayBackgroundSession.active = false
                     callPopupSessionReady = false
@@ -5897,6 +5903,10 @@ open class CarPlayHostActivity : ComponentActivity() {
         // Zeekr windshield HUD: show the CarPlay card/map stream there, by analogy with the cluster.
         zeekrHudHost?.stop()
         zeekrHudHost = if (zeekrHudDisplayPresent()) ZeekrHudHost(this, renderer).also { runCatching { it.start() } } else null
+        // Zeekr cluster like the stock navigation: day/night and the turn card near a manoeuvre.
+        zeekrClusterAuto?.stop()
+        zeekrClusterAuto = if (com.shilapi.xcertplay.host.BuildConfig.IS_ZEEKR)
+            ZeekrClusterAuto(this) { controller }.also { runCatching { it.start() } } else null
         MapMirrors.reapply()
         val media = createMediaEngine(renderer)
         val pairings = AirPlayPersistence.loadPairings(this) { id, key ->

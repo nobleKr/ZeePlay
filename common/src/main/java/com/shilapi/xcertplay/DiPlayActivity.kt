@@ -4957,6 +4957,11 @@ class DiPlayActivity : ComponentActivity(), AppAppearanceOwner {
             ZeekrInteractionSettings.setClusterStockLayout(this, it)
             markReconnectNeeded()
         }
+        toggle(card, getString(R.string.settings_zeekr_cluster_auto_card), getString(R.string.settings_zeekr_cluster_auto_card_description),
+            ZeekrInteractionSettings.clusterAutoTurnCard(this), enabled = AirPlayPersistence.loadClusterMapEnabled(this)) {
+            ZeekrInteractionSettings.setClusterAutoTurnCard(this, it)
+            markReconnectNeeded()
+        }
         toggle(card, getString(R.string.settings_zeekr_hud), getString(R.string.settings_zeekr_hud_description),
             ZeekrInteractionSettings.hudEnabled(this)) {
             ZeekrInteractionSettings.setHudEnabled(this, it)
