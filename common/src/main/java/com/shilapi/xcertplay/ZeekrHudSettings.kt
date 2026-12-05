@@ -39,7 +39,25 @@ object ZeekrHudSettings {
     /** Stream centre on the HUD panel, percent of the panel; 50 = centre. */
     val layoutPositionPercents = (0..100 step 1).toList()
 
-    private fun prefs(c: Context) = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+    private const val KEY_DEFAULTS = "hud_defaults_version"
+    /**
+     * Bumped when the defaults change for everyone: on the first read after an update the saved HUD mode
+     * and placement are reset to the defaults (auto mode, the car's stock preset), so earlier choices and
+     * slider positions do not keep the HUD away from the stock layout. The driver can change them again.
+     */
+    private const val DEFAULTS_VERSION = 2
+
+    private fun prefs(c: Context) = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).also { p ->
+        if (p.getInt(KEY_DEFAULTS, 0) < DEFAULTS_VERSION) {
+            val edit = p.edit().putInt(KEY_DEFAULTS, DEFAULTS_VERSION)
+                .putInt(KEY_MODE, MODE_AUTO).remove(KEY_CARD).putBoolean(KEY_MAP, true)
+                .putBoolean(KEY_STOCK, true)
+            for (suffix in listOf("_map", "_card")) {
+                edit.remove(KEY_LAYOUT_SIZE + suffix).remove(KEY_LAYOUT_X + suffix).remove(KEY_LAYOUT_Y + suffix)
+            }
+            edit.apply()
+        }
+    }
 
     /**
      * The HUD content: [MODE_AUTO] (like the stock navigation) by default. A saved compact-arrow choice
