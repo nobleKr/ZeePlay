@@ -5912,7 +5912,9 @@ open class CarPlayHostActivity : ComponentActivity() {
         // Zeekr cluster like the stock navigation: day/night and the turn card near a manoeuvre.
         zeekrClusterAuto?.stop()
         zeekrClusterAuto = if (com.shilapi.xcertplay.host.BuildConfig.IS_ZEEKR)
-            ZeekrClusterAuto(this) { controller }.also { runCatching { it.start() } } else null
+            ZeekrClusterAuto(this, { controller }) { dx, dy ->
+                runOnUiThread { clusterPresentation?.setStreamShift(dx, dy) }
+            }.also { runCatching { it.start() } } else null
         MapMirrors.reapply()
         val media = createMediaEngine(renderer)
         val pairings = AirPlayPersistence.loadPairings(this) { id, key ->

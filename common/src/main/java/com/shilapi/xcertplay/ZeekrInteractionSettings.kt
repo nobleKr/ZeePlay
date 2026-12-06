@@ -25,6 +25,19 @@ internal object ZeekrInteractionSettings {
      * With the CarPlay map on the cluster: switch it to the CarPlay turn card near a manoeuvre and back,
      * as the stock navigation opens its junction view (ZeekrClusterAuto). On by default.
      */
+    /**
+     * Which cluster layout the car shows the navigation map in: [CLUSTER_LAYOUT_SIDE] (the map on the right,
+     * the stock layout) or [CLUSTER_LAYOUT_CENTER] (the large map in the middle, the stock "navi theme").
+     * Applied live by moving the cluster stream (ZeekrClusterAuto).
+     */
+    const val CLUSTER_LAYOUT_SIDE = 0
+    const val CLUSTER_LAYOUT_CENTER = 1
+    fun clusterLayout(context: Context) =
+        if (preferences(context).getInt("cluster_layout", CLUSTER_LAYOUT_SIDE) == CLUSTER_LAYOUT_CENTER) CLUSTER_LAYOUT_CENTER
+        else CLUSTER_LAYOUT_SIDE
+    fun setClusterLayout(context: Context, layout: Int) {
+        preferences(context).edit().putInt("cluster_layout", layout).apply()
+    }
     fun clusterAutoTurnCard(context: Context) = preferences(context).getBoolean("cluster_auto_turn_card", true)
     fun setClusterAutoTurnCard(context: Context, enabled: Boolean) {
         preferences(context).edit().putBoolean("cluster_auto_turn_card", enabled).apply()

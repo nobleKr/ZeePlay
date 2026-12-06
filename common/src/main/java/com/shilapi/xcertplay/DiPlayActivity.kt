@@ -4957,6 +4957,14 @@ class DiPlayActivity : ComponentActivity(), AppAppearanceOwner {
             ZeekrInteractionSettings.setClusterStockLayout(this, it)
             markReconnectNeeded()
         }
+        // Live: the cluster stream moves to the chosen layout's window, no reconnect.
+        choice(card, getString(R.string.settings_zeekr_cluster_layout), listOf(
+            getString(R.string.settings_zeekr_cluster_layout_side),
+            getString(R.string.settings_zeekr_cluster_layout_center),
+        ), ZeekrInteractionSettings.clusterLayout(this), reconnects = false) {
+            ZeekrInteractionSettings.setClusterLayout(this, it)
+        }
+        card.addView(choiceNote(getString(R.string.settings_zeekr_cluster_layout_description)))
         toggle(card, getString(R.string.settings_zeekr_cluster_auto_card), getString(R.string.settings_zeekr_cluster_auto_card_description),
             ZeekrInteractionSettings.clusterAutoTurnCard(this), enabled = AirPlayPersistence.loadClusterMapEnabled(this)) {
             ZeekrInteractionSettings.setClusterAutoTurnCard(this, it)

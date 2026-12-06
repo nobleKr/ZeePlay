@@ -27,7 +27,16 @@ import java.util.concurrent.TimeUnit
 internal class ZeekrClusterAuto(
     private val activity: Activity,
     private val controller: () -> CarPlayController?,
+    private val shift: (Int, Int) -> Unit = { _, _ -> },
 ) {
+    private var lastShift: Pair<Int, Int>? = null
+    private var lastSignals: String? = null
+    private var signalTicks = 0
+    private val preset: ZeekrClusterPreset? by lazy {
+        val display = ClusterMapPresentation.findDisplay(activity) ?: return@lazy null
+        val size = ClusterMapPresentation.sizeOf(display)
+        ZeekrClusterPreset.select(size.x, size.y)
+    }
     private var ticker: ScheduledExecutorService? = null
     /** What this session's cluster was last switched to by this class: null = not yet, true = turn card. */
     @Volatile private var cardShown: Boolean? = null
@@ -53,9 +62,13 @@ internal class ZeekrClusterAuto(
         cardShown = null
         nearTurn = false
         lastNight = null
+        lastShift = null
+        lastSignals = null
     }
 
     private fun tick() {
+        applyLayout()
+        if (signalTicks++ % 7 == 0) logLayoutSignals()
         val ctl = controller() ?: return
         val session = ctl.activeAirPlaySession() ?: return
         if (!ZeekrInteractionSettings.clusterStockLayout(activity)) {
@@ -97,6 +110,43 @@ internal class ZeekrClusterAuto(
         }
     }
 
+    /** The centre layout: move the stream so the car and the junction area land in the centre window. */
+    private fun applyLayout() {
+        val p = preset
+        val next = if (p != null && ZeekrInteractionSettings.clusterStockLayout(activity) &&
+            ZeekrInteractionSettings.clusterLayout(activity) == ZeekrInteractionSettings.CLUSTER_LAYOUT_CENTER
+        ) p.centerShift() else 0 to 0
+        if (next != lastShift) {
+            lastShift = next
+            WheelKeyLog.note("Cluster: layout " + (if (next == 0 to 0) "side" else "centre, stream moved ${next.first},${next.second}"))
+        }
+        // Re-sent each tick (a no-op when unchanged) so a recreated cluster presentation gets it too.
+        shift(next.first, next.second)
+    }
+
+    /**
+     * Logs, on change, the car values that may tell the cluster layout (side or centre map), to find which
+     * one follows the driver's choice: the DIM theme/display settings and the DIM display cards.
+     */
+    private fun logLayoutSignals() {
+        val values = LAYOUT_SIGNAL_FUNCTIONS.joinToString(" ") { id -> "f$id=${ZeekrHudArMode.value(activity, id)}" }
+        val cards = runCatching {
+            val dim = Class.forName("com.ecarx.xui.adaptapi.diminteraction.DimInteraction")
+                .getMethod("create", android.content.Context::class.java).invoke(null, activity.applicationContext)
+            val items = dim?.javaClass?.getMethod("getDimDisplayCardItem")?.invoke(dim) as? List<*>
+            items?.joinToString(",", "[", "]") { item ->
+                val type = item?.javaClass?.getMethod("getType")?.invoke(item)
+                val actions = (item?.javaClass?.getMethod("getActions")?.invoke(item) as? IntArray)?.joinToString("/")
+                "$type:$actions"
+            } ?: "null"
+        }.getOrElse { "n/a" }
+        val line = "$values cards=$cards"
+        if (line != lastSignals) {
+            lastSignals = line
+            WheelKeyLog.note("Cluster layout signals: $line")
+        }
+    }
+
     private fun night(): Boolean {
         if (alwaysNight) return true
         val mode = ZeekrHudArMode.value(activity, FUNCTION_DIM_THEME) ?: return true
@@ -108,6 +158,8 @@ internal class ZeekrClusterAuto(
         private const val TAG = "Zeekr-Cluster"
         private const val FUNCTION_DIM_THEME = 687998464
         private const val VALUE_DIM_NIGHT = 538247426
+        /** SETTING_FUNC_THEME_DIM_DISPLAY, SETTING_FUNC_DIT_DIM_THEME_SETTING(_DISP), DIM theme. */
+        private val LAYOUT_SIGNAL_FUNCTIONS = intArrayOf(688001280, 687998976, 687999232, 687998464)
 
         /**
          * The stock list of models whose cluster map is always dark, by vehicle type: every model except the

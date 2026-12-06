@@ -104,6 +104,12 @@ CarPlay display streams the iPhone offers.
   - Day/night of the cluster screen only (per-display `setNightMode`), as the stock cluster map: always
     night except on the EF family and DC1E8155, which follow the car's cluster theme (ICarFunction
     687998464 = 538247426 night); night when unreadable. Tied to *Cluster map like the stock navigation*.
+- **Cluster centre layout** (*Cluster map layout*: map on the right / large map in the centre, live): the
+  car's cluster can show the navigation map in the stock side window or as a large map in the middle (the
+  stock "navi theme", mask dim_map_mask_navi_theme_s8295: x 845–1715, full height, car at 0.5 / 0.65).
+  For the centre layout ZeePlay moves the whole cluster stream by (−720, −10) on the 2560 × 536 panel, so
+  the car, the map around it and the turn card land in the centre window without a new stream setup. The
+  report logs the car values that may tell the layout (`Cluster layout signals: …`) to make it automatic.
 - In a stock HUD window the stream's edges fade to black over 16 px (of 1024), drawn by ZeePlay, like the
   soft edges of the stock masks.
 - The ZeePlay-drawn compact arrow is removed: the HUD shows only what the stock navigation shows (its map,

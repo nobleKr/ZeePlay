@@ -38,7 +38,27 @@ data class ZeekrClusterPreset(
     val crossTop: Int? = null,
     val crossRight: Int? = null,
     val crossBottom: Int? = null,
+    /**
+     * The cluster's centre-map layout (the stock "navi theme": dim_map_mask_navi_theme_*), where the car
+     * shows a large map in the middle of the cluster: its window and the stock car position (projection
+     * centre). Null where the stock navigation has no such layout for this panel.
+     */
+    val centerWindow: IntArray? = null,
+    val centerArrowXFraction: Double = 0.5,
+    val centerArrowYFraction: Double = 0.65,
 ) {
+    /**
+     * How far to move the whole cluster stream on the panel so that its car (placed by the side-layout
+     * safe area at the stock side car position) lands on the stock centre-layout car position, in panel
+     * pixels; (0, 0) without a centre layout. Everything the iPhone draws around the car (map, turn card in
+     * the junction area) moves with it into the centre window, live, without a new stream setup.
+     */
+    fun centerShift(): Pair<Int, Int> {
+        if (centerWindow == null) return 0 to 0
+        return ((centerArrowXFraction - arrowXFraction) * panelWidth).roundToInt() to
+            ((centerArrowYFraction - arrowYFraction) * panelHeight).roundToInt()
+    }
+
     /** The map window as insets of a stream of [streamWidth] x [streamHeight] that shows the whole panel. */
     fun safeArea(streamWidth: Int, streamHeight: Int): AirPlayInsets =
         insets(streamWidth, streamHeight, windowLeft, windowTop, windowRight, windowBottom)
@@ -93,7 +113,9 @@ data class ZeekrClusterPreset(
          * (the map is on the right of the cluster).
          */
         val WIDE = ZeekrClusterPreset("wide", 2560, 536, 1794, 161, 2206, 414, 0.78125, 0.668,
-            crossLeft = 1750, crossTop = 116, crossRight = 2250, crossBottom = 456)
+            crossLeft = 1750, crossTop = 116, crossRight = 2250, crossBottom = 456,
+            // dim_map_mask_navi_theme_s8295: clear from x 845 to 1715 over the full height; centre 0.5 / 0.65.
+            centerWindow = intArrayOf(845, 0, 1715, 536))
 
         /** 1920 x 720 cluster: EF4SCarParamImpl (EF models). Mask dim_map_mask_*_ef4s; centre 0.83645 / 0.601. */
         val EF = ZeekrClusterPreset("EF", 1920, 720, 1408, 233, 1803, 467, 0.83645, 0.601,

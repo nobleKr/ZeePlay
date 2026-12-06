@@ -51,6 +51,12 @@ class ZeekrClusterPresetTest {
         assertEquals(ZeekrClusterPreset.BX1E.safeArea(1920, 480), ZeekrClusterPreset.BX1E.safeArea(1920, 480, turnCard = true))
     }
 
+    @Test fun theCentreLayoutMovesTheStreamFromTheSideCarToTheCentreCar() {
+        // Side car (2000, 358) to the stock navi-theme car (1280, 348).
+        assertEquals(-720 to -10, ZeekrClusterPreset.WIDE.centerShift())
+        assertEquals(0 to 0, ZeekrClusterPreset.EF.centerShift())
+    }
+
     @Test fun withTheAutoTurnCardTheCarCentredAreaComesFromTheJunctionWindow() {
         val area = ZeekrClusterPreset.WIDE.safeArea(2560, 536, turnCard = false, autoCard = true)
         // Car (2000, 358) inside 1750..2250 x 116..456: 250 px each side, 98 px up and down.

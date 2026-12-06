@@ -200,6 +200,24 @@ internal class ClusterMapPresentation(
      * Cross-fades the waiting placeholder over the live map. TextureView can also fade the
      * video; legacy SurfaceView stays visible under the placeholder to preserve its surface.
      */
+    private var streamShift = 0 to 0
+
+    /**
+     * Zeekr: move the whole stream on the panel by [dx], [dy] panel pixels (the cluster's centre layout,
+     * see ZeekrClusterPreset.centerShift). Only for the full-panel SurfaceView; a no-op when unchanged.
+     */
+    fun setStreamShift(dx: Int, dy: Int) {
+        val video = videoView as? SurfaceView ?: return
+        if (streamShift == dx to dy) return
+        streamShift = dx to dy
+        val size = sizeOf(display)
+        video.layoutParams = FrameLayout.LayoutParams(size.x, size.y, Gravity.TOP or Gravity.LEFT).apply {
+            leftMargin = dx
+            topMargin = dy
+        }
+        Log.i(TAG, "cluster stream shift $dx,$dy")
+    }
+
     fun setStreamActive(active: Boolean) {
         if (streamActive == active) return
         // Update before cancelling: a cancelled fade must not hide the newly restored label.

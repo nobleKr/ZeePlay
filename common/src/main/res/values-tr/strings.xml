@@ -1126,6 +1126,10 @@
     <string name="wired_teardown_pending">USB temizliği hâlâ sürüyor. iPhone bağlantısını kesin, bekleyin ve “%1$s” seçeneğine dokunun.</string>
     <string name="settings_zeekr_cluster_stock">Gösterge haritası fabrika navigasyonu gibi</string>
     <string name="settings_zeekr_cluster_stock_description">Puts the map and the car where the car\'s own navigation shows them on the instrument cluster, for your Zeekr model. Off, the map follows the marker position you set. Applies at the next connection.</string>
+    <string name="settings_zeekr_cluster_layout">Cluster map layout</string>
+    <string name="settings_zeekr_cluster_layout_side">Map on the right</string>
+    <string name="settings_zeekr_cluster_layout_center">Large map in the centre</string>
+    <string name="settings_zeekr_cluster_layout_description">Set it like the cluster layout chosen in the car: the map and the car arrow move to that window at once.</string>
     <string name="settings_zeekr_cluster_auto_card">Turn card on the cluster near a turn</string>
     <string name="settings_zeekr_cluster_auto_card_description">With the CarPlay map on the cluster: about 300 m before a manoeuvre the cluster switches to the CarPlay turn card, where the stock navigation shows its junction view, and back to the map after it. Needs a reconnect.</string>
 </resources>
