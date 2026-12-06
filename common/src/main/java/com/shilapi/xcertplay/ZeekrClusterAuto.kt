@@ -37,12 +37,17 @@ internal class ZeekrClusterAuto(
 
     fun start() {
         if (ticker != null) return
+        synchronized(Companion) {
+            live?.takeIf { it !== this }?.stop()
+            live = this
+        }
         ticker = Executors.newSingleThreadScheduledExecutor { r ->
             Thread(r, "zeekr-cluster").apply { isDaemon = true }
         }.also { it.scheduleWithFixedDelay({ runCatching { tick() } }, 1000, 700, TimeUnit.MILLISECONDS) }
     }
 
     fun stop() {
+        synchronized(Companion) { if (live === this) live = null }
         ticker?.shutdownNow()
         ticker = null
         cardShown = null
@@ -73,8 +78,9 @@ internal class ZeekrClusterAuto(
         val guidance = BydNavigationOutputs.turnGuidanceNow()
         val d = guidance?.distanceMeters
         val guiding = guidance != null || CarPlayNavigationState.guiding
-        val limit = if (nearTurn) ZeekrHudSettings.AUTO_CARD_HIDE_METERS else ZeekrHudSettings.AUTO_CARD_SHOW_METERS
-        nearTurn = enabled && guiding && d != null && d >= 0 && d <= limit
+        // As on the HUD: 0 m before the first distance update is unknown, so it only keeps an open card.
+        nearTurn = enabled && guiding && d != null && (if (nearTurn) d in 0..ZeekrHudSettings.AUTO_CARD_HIDE_METERS
+            else d in 1..ZeekrHudSettings.AUTO_CARD_SHOW_METERS)
         // Only switch back what this class switched; with the feature off leave the cluster alone.
         val want = nearTurn
         if (!enabled && cardShown != true) return
@@ -98,6 +104,7 @@ internal class ZeekrClusterAuto(
     }
 
     companion object {
+        @Volatile private var live: ZeekrClusterAuto? = null
         private const val TAG = "Zeekr-Cluster"
         private const val FUNCTION_DIM_THEME = 687998464
         private const val VALUE_DIM_NIGHT = 538247426

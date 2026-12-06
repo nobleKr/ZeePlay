@@ -36,6 +36,11 @@ class ZeekrHudHost(private val activity: Activity, private val sink: AndroidMedi
 
     /** Show the HUD presentation and start the pump; no-op without a HUD display. */
     fun start() {
+        // One HUD host at a time: a host left from an earlier screen or session is stopped first.
+        synchronized(Companion) {
+            live?.takeIf { it !== this }?.stop()
+            live = this
+        }
         val display = ZeekrDisplayRouter.hudDisplay(activity) ?: run {
             Log.i(TAG, "no HUD display; HUD host idle")
             return
@@ -59,6 +64,7 @@ class ZeekrHudHost(private val activity: Activity, private val sink: AndroidMedi
     fun setArRoute(route: ZeekrArHudRoute?) = arHud.setRoute(route)
 
     fun stop() {
+        synchronized(Companion) { if (live === this) live = null }
         ticker?.shutdownNow()
         ticker = null
         runCatching { arHud.clear() }
@@ -104,7 +110,7 @@ class ZeekrHudHost(private val activity: Activity, private val sink: AndroidMedi
         }
         val stock = if (ZeekrHudSettings.stockLayout(activity)) preset ?: ZeekrHudSettings.stockPreset(activity)?.also { preset = it } else null
         val hud = if (stock != null) ZeekrHudArMode.state(activity) else ZeekrHudArMode.State(ar = false, sr = false, side = 0)
-        val window = stock?.let { if (card) it.crossWindow(hud.ar, hud.sr, hud.side) else it.mapWindow(hud.ar) }
+        val window = stock?.let { if (card) cardWindow(it, hud, stream) else it.mapWindow(hud.ar) }
         val note = "HUD preset: " + (stock?.let { "${it.describe()} -> ${if (card) "junction" else "map"} window ($hud)" }
             ?: if (ZeekrHudSettings.stockLayout(activity)) "none for this HUD display (manual placement)" else "off (manual placement)")
         if (note != lastPresetNote) { lastPresetNote = note; WheelKeyLog.note(note) }
@@ -125,6 +131,19 @@ class ZeekrHudHost(private val activity: Activity, private val sink: AndroidMedi
         activity.runOnUiThread { presentation?.applyLayout(next) }
     }
 
+    /**
+     * The junction window for the turn card, as the stock navigation picks it, unless that window (the
+     * right-only SR window, the small AR one) would shrink the wide CarPlay card to under 3/4 of its size in
+     * the wide junction window: the card is unreadable there, so it takes the wide window instead.
+     */
+    private fun cardWindow(preset: com.shilapi.xcertplay.hud.zeekr.ZeekrHudPreset, hud: ZeekrHudArMode.State,
+                           stream: Pair<Int, Int>): com.shilapi.xcertplay.hud.zeekr.ZeekrHudPreset.Rect {
+        val stock = preset.crossWindow(hud.ar, hud.sr, hud.side)
+        fun fit(r: com.shilapi.xcertplay.hud.zeekr.ZeekrHudPreset.Rect) =
+            minOf(r.width.toDouble() / stream.first, r.height.toDouble() / stream.second)
+        return if (fit(stock) < 0.75 * fit(preset.cross)) preset.cross else stock
+    }
+
     private var lastState: String? = null
     private val surfaceLock = Any()
     /** What the HUD shows now: [SHOW_NONE], [ZeekrHudSettings.MODE_MAP] or [ZeekrHudSettings.MODE_CARD]. */
@@ -141,8 +160,10 @@ class ZeekrHudHost(private val activity: Activity, private val sink: AndroidMedi
             ZeekrHudSettings.MODE_MAP -> if (ZeekrHudSettings.mapEnabled(activity)) ZeekrHudSettings.MODE_MAP else SHOW_NONE
             else -> {
                 val d = CarPlayNavigationState.turnGuidance?.distanceMeters
-                val limit = if (nearTurn) ZeekrHudSettings.AUTO_CARD_HIDE_METERS else ZeekrHudSettings.AUTO_CARD_SHOW_METERS
-                nearTurn = d != null && d >= 0 && d <= limit
+                // Opens for 0 < d <= 300 (0 before the first distance update is "unknown", seen at route
+                // start); once open it stays down to 0 at the manoeuvre and up to 400 m.
+                nearTurn = d != null && (if (nearTurn) d in 0..ZeekrHudSettings.AUTO_CARD_HIDE_METERS
+                    else d in 1..ZeekrHudSettings.AUTO_CARD_SHOW_METERS)
                 if (nearTurn) ZeekrHudSettings.MODE_CARD
                 else if (ZeekrHudSettings.mapEnabled(activity)) ZeekrHudSettings.MODE_MAP else SHOW_NONE
             }
@@ -225,6 +246,7 @@ class ZeekrHudHost(private val activity: Activity, private val sink: AndroidMedi
     }
 
     companion object {
+        @Volatile private var live: ZeekrHudHost? = null
         private const val SHOW_NONE = -1
         private const val TAG = "Zeekr-HUD"
         private val ALL_HUD_STREAM_TYPES =

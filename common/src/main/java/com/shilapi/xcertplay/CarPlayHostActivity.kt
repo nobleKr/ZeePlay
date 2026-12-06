@@ -2116,6 +2116,12 @@ open class CarPlayHostActivity : ComponentActivity() {
         if (MapMirrors.onChanged === mirrorsChanged) MapMirrors.onChanged = null
         stopPlayerSettings?.invoke(); stopPlayerSettings = null
         dismissClusterPresentation()
+        // Their tickers and HUD presentation outlive the activity otherwise: an old, dead HUD presentation
+        // on top of the new one blanked the HUD after reconnects.
+        zeekrHudHost?.stop()
+        zeekrHudHost = null
+        zeekrClusterAuto?.stop()
+        zeekrClusterAuto = null
         mainHandler.removeCallbacks(applyDisplaySize)
         mainHandler.removeCallbacks(recheckSizeAfterVideoPlayer)
         videoPlayerSettling = false
