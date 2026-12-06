@@ -22,6 +22,11 @@
     <!-- The centre card also follows whichever launcher is the default home. -->
     <queries>
         <package android:name="com.byd.carsettings" />
+        <!-- Zeekr: the stock navigation's version, for the diagnostic report. -->
+        <package android:name="com.zeekr.automap" />
+        <package android:name="com.zeekr.naviservice" />
+        <package android:name="com.zeekr.sr.map" />
+        <package android:name="com.zeekr.commute.map" />
         <intent>
             <action android:name="android.intent.action.VIEW" />
             <data android:scheme="content" android:mimeType="application/vnd.android.package-archive" />

@@ -32,6 +32,7 @@ internal class ZeekrClusterAuto(
     private var lastShift: Pair<Int, Int>? = null
     private var lastSignals: String? = null
     private var signalTicks = 0
+    private var stockLogged = false
     private val preset: ZeekrClusterPreset? by lazy {
         val display = ClusterMapPresentation.findDisplay(activity) ?: return@lazy null
         val size = ClusterMapPresentation.sizeOf(display)
@@ -129,6 +130,18 @@ internal class ZeekrClusterAuto(
      * one follows the driver's choice: the DIM theme/display settings and the DIM display cards.
      */
     private fun logLayoutSignals() {
+        if (!stockLogged) {
+            stockLogged = true
+            // Which stock navigation the car runs, to compare with the build the presets were taken from
+            // (com.zeekr.automap ZMAP0ACNRE0407V215).
+            val pm = activity.packageManager
+            val maps = STOCK_NAVIGATION_PACKAGES.joinToString(", ") { name ->
+                @Suppress("DEPRECATION")
+                val info = runCatching { pm.getPackageInfo(name, 0) }.getOrNull()
+                if (info == null) "$name absent" else "$name ${info.versionName} (${info.versionCode})"
+            }
+            WheelKeyLog.note("Stock navigation: $maps")
+        }
         val values = LAYOUT_SIGNAL_FUNCTIONS.joinToString(" ") { id -> "f$id=${ZeekrHudArMode.value(activity, id)}" }
         val cards = runCatching {
             val dim = Class.forName("com.ecarx.xui.adaptapi.diminteraction.DimInteraction")
@@ -159,6 +172,9 @@ internal class ZeekrClusterAuto(
         private const val FUNCTION_DIM_THEME = 687998464
         private const val VALUE_DIM_NIGHT = 538247426
         /** SETTING_FUNC_THEME_DIM_DISPLAY, SETTING_FUNC_DIT_DIM_THEME_SETTING(_DISP), DIM theme. */
+        /** Stock navigation packages seen in com.zeekr.automap (also listed in the manifest's <queries>). */
+        private val STOCK_NAVIGATION_PACKAGES =
+            listOf("com.zeekr.automap", "com.zeekr.naviservice", "com.zeekr.sr.map", "com.zeekr.commute.map")
         private val LAYOUT_SIGNAL_FUNCTIONS = intArrayOf(688001280, 687998976, 687999232, 687998464)
 
         /**
