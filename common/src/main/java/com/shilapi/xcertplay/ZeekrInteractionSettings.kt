@@ -32,9 +32,13 @@ internal object ZeekrInteractionSettings {
      */
     const val CLUSTER_LAYOUT_SIDE = 0
     const val CLUSTER_LAYOUT_CENTER = 1
+    /** The side layout with a calibration grid over the cluster (ZeekrClusterGridView), for photos. */
+    const val CLUSTER_LAYOUT_GRID = 2
     fun clusterLayout(context: Context) =
-        if (preferences(context).getInt("cluster_layout", CLUSTER_LAYOUT_SIDE) == CLUSTER_LAYOUT_CENTER) CLUSTER_LAYOUT_CENTER
-        else CLUSTER_LAYOUT_SIDE
+        when (val v = preferences(context).getInt("cluster_layout", CLUSTER_LAYOUT_SIDE)) {
+            CLUSTER_LAYOUT_CENTER, CLUSTER_LAYOUT_GRID -> v
+            else -> CLUSTER_LAYOUT_SIDE
+        }
     fun setClusterLayout(context: Context, layout: Int) {
         preferences(context).edit().putInt("cluster_layout", layout).apply()
     }

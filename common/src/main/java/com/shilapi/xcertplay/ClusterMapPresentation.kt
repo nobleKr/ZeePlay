@@ -153,6 +153,7 @@ internal class ClusterMapPresentation(
         root.addView(turnCardView, FrameLayout.LayoutParams(-1, -1))
         root.addView(ClusterMusicView(context), FrameLayout.LayoutParams(videoParams))
         root.addView(ClusterSpeedometerView(context), FrameLayout.LayoutParams(-1, -1))
+        calibrationRoot = root
         // Start with the placeholder visible; SurfaceView would otherwise cover the light
         // backdrop with an empty black surface before the first stream notification.
         // SurfaceView ignores fractional alpha before API 34. Keep its decoder surface
@@ -201,6 +202,21 @@ internal class ClusterMapPresentation(
      * video; legacy SurfaceView stays visible under the placeholder to preserve its surface.
      */
     private var streamShift = 0 to 0
+    private var calibrationRoot: FrameLayout? = null
+    private var calibrationGrid: View? = null
+
+    /** Zeekr: show or hide the calibration grid (ZeekrClusterGridView) over the stream. */
+    fun setCalibrationGrid(on: Boolean, preset: com.shilapi.xcertplay.hud.zeekr.ZeekrClusterPreset?) {
+        val root = calibrationRoot ?: return
+        if (on == (calibrationGrid != null)) return
+        if (on) {
+            calibrationGrid = ZeekrClusterGridView(context, preset).also { root.addView(it, FrameLayout.LayoutParams(-1, -1)) }
+        } else {
+            calibrationGrid?.let(root::removeView)
+            calibrationGrid = null
+        }
+        Log.i(TAG, "cluster calibration grid $on")
+    }
 
     /**
      * Zeekr: move the whole stream on the panel by [dx], [dy] panel pixels (the cluster's centre layout,

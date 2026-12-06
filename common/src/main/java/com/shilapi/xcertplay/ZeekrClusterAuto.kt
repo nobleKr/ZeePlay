@@ -27,7 +27,7 @@ import java.util.concurrent.TimeUnit
 internal class ZeekrClusterAuto(
     private val activity: Activity,
     private val controller: () -> CarPlayController?,
-    private val shift: (Int, Int) -> Unit = { _, _ -> },
+    private val shift: (Int, Int, Boolean, ZeekrClusterPreset?) -> Unit = { _, _, _, _ -> },
 ) {
     private var lastShift: Pair<Int, Int>? = null
     private var lastSignals: String? = null
@@ -121,8 +121,9 @@ internal class ZeekrClusterAuto(
             lastShift = next
             WheelKeyLog.note("Cluster: layout " + (if (next == 0 to 0) "side" else "centre, stream moved ${next.first},${next.second}"))
         }
+        val grid = ZeekrInteractionSettings.clusterLayout(activity) == ZeekrInteractionSettings.CLUSTER_LAYOUT_GRID
         // Re-sent each tick (a no-op when unchanged) so a recreated cluster presentation gets it too.
-        shift(next.first, next.second)
+        shift(next.first, next.second, grid, p)
     }
 
     /**

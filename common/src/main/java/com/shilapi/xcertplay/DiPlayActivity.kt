@@ -4961,6 +4961,7 @@ class DiPlayActivity : ComponentActivity(), AppAppearanceOwner {
         choice(card, getString(R.string.settings_zeekr_cluster_layout), listOf(
             getString(R.string.settings_zeekr_cluster_layout_side),
             getString(R.string.settings_zeekr_cluster_layout_center),
+            getString(R.string.settings_zeekr_cluster_layout_grid),
         ), ZeekrInteractionSettings.clusterLayout(this), reconnects = false) {
             ZeekrInteractionSettings.setClusterLayout(this, it)
         }

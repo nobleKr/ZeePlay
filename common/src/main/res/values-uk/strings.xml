@@ -1053,6 +1053,7 @@
     <string name="settings_zeekr_cluster_layout">Розкладка мапи на панелі приладів</string>
     <string name="settings_zeekr_cluster_layout_side">Мапа праворуч</string>
     <string name="settings_zeekr_cluster_layout_center">Велика мапа по центру</string>
+    <string name="settings_zeekr_cluster_layout_grid">Калібрувальна сітка (для фото)</string>
     <string name="settings_zeekr_cluster_layout_description">Виберіть так само, як розкладку панелі приладів в авто: мапа і стрілка одразу переходять у це вікно.</string>
     <string name="settings_zeekr_cluster_auto_card">Картка повороту на панелі приладів біля маневру</string>
     <string name="settings_zeekr_cluster_auto_card_description">Якщо на панелі приладів мапа CarPlay: приблизно за 300 м до маневру панель перемикається на картку повороту CarPlay, там, де штатна навігація показує перехрестя, а після маневру знову на мапу. Потрібне перепідключення.</string>
