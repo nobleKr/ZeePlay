@@ -117,6 +117,10 @@ CarPlay display streams the iPhone offers.
   automatic: the car allows the side map only while the HUD shows no navigation, so with the ZeePlay HUD
   on it is the centre, otherwise the side. The report logs car values that may tell the layout directly
   (`Cluster layout signals: …`).
+- **Junction-view flag to the car** (`ZeekrDimProjection`): as the stock navigation's
+  ProjectionStatusCommunicator, ZeePlay calls ECARX `dimProjectionScreenRequest` with action 2 (cluster) or
+  65282 (HUD) and item 1 while the CarPlay turn card is shown, 0 with the map. Stop/recovery are never
+  sent. The stock navigation sends no position or size: the car picks the visible part itself.
 - In a stock HUD window the stream's edges fade to black over 16 px (of 1024), drawn by ZeePlay, like the
   soft edges of the stock masks.
 - The ZeePlay-drawn compact arrow is removed: the HUD shows only what the stock navigation shows (its map,

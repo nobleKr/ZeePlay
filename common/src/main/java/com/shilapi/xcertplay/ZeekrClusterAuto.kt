@@ -102,6 +102,8 @@ internal class ZeekrClusterAuto(
         if (cardShown == null && !want) { cardShown = false; return }
         val url = if (want) CarPlayClusterDisplay.Content.TURN_CARD.url else CarPlayClusterDisplay.Content.MAP.url
         cardShown = want
+        // As the stock navigation: tell the car whether its junction view is up, so the cluster can show it.
+        ZeekrDimProjection.notify(activity, ZeekrDimProjection.ACTION_CLUSTER, want)
         WheelKeyLog.note("Cluster: ${if (want) "turn card" else "map"}" + (d?.let { " (turn in $it m)" } ?: ""))
         ctl.showDashboardContent(url) { sent ->
             if (!sent) {

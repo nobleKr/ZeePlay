@@ -184,6 +184,10 @@ class ZeekrHudHost(private val activity: Activity, private val sink: AndroidMedi
                 (CarPlayNavigationState.turnGuidance?.let { " (turn in ${it.distanceMeters} m)" } ?: ""))
             rebind()
             activity.runOnUiThread { presentation?.setCovered(next == SHOW_NONE) }
+            // As the stock navigation: projecting on the HUD, with or without the junction view.
+            if (next != SHOW_NONE) {
+                ZeekrDimProjection.notify(activity, ZeekrDimProjection.ACTION_HUD, next == ZeekrHudSettings.MODE_CARD)
+            }
         }
         val state = "guiding=$guiding owns=${CarPlayNavigationState.phoneOwnsGuidance} " +
             "route=${CarPlayNavigationState.routeGuidanceActive} mode=${ZeekrHudSettings.mode(activity)} " +
