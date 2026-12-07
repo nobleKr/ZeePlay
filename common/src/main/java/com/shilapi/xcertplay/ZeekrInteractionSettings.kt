@@ -23,26 +23,30 @@ internal object ZeekrInteractionSettings {
     }
     /**
      * With the CarPlay map on the cluster: switch it to the CarPlay turn card near a manoeuvre and back,
-     * as the stock navigation opens its junction view (ZeekrClusterAuto). On by default.
+     * as the stock navigation opens its junction view (ZeekrClusterAuto). Off by default.
      */
     /**
      * Which cluster layout the car shows the navigation map in: [CLUSTER_LAYOUT_SIDE] (the map on the right,
-     * the stock layout) or [CLUSTER_LAYOUT_CENTER] (the large map in the middle, the stock "navi theme").
-     * Applied live by moving the cluster stream (ZeekrClusterAuto).
+     * the stock layout) or [CLUSTER_LAYOUT_CENTER] (the large map in the middle, the stock "navi theme"), or
+     * [CLUSTER_LAYOUT_AUTO] (the default): the car allows the side map only while the HUD shows no
+     * navigation, so with the ZeePlay HUD on it is the centre, otherwise the side. Applied live by moving
+     * the cluster stream (ZeekrClusterAuto). Measured on the 001 with [CLUSTER_LAYOUT_GRID].
      */
-    const val CLUSTER_LAYOUT_SIDE = 0
-    const val CLUSTER_LAYOUT_CENTER = 1
-    /** The side layout with a calibration grid over the cluster (ZeekrClusterGridView), for photos. */
-    const val CLUSTER_LAYOUT_GRID = 2
+    const val CLUSTER_LAYOUT_AUTO = 0
+    const val CLUSTER_LAYOUT_SIDE = 1
+    const val CLUSTER_LAYOUT_CENTER = 2
+    /** No shift, with a calibration grid over the cluster (ZeekrClusterGridView), for photos. */
+    const val CLUSTER_LAYOUT_GRID = 3
     fun clusterLayout(context: Context) =
-        when (val v = preferences(context).getInt("cluster_layout", CLUSTER_LAYOUT_SIDE)) {
-            CLUSTER_LAYOUT_CENTER, CLUSTER_LAYOUT_GRID -> v
-            else -> CLUSTER_LAYOUT_SIDE
+        when (val v = preferences(context).getInt("cluster_layout_mode", CLUSTER_LAYOUT_AUTO)) {
+            CLUSTER_LAYOUT_SIDE, CLUSTER_LAYOUT_CENTER, CLUSTER_LAYOUT_GRID -> v
+            else -> CLUSTER_LAYOUT_AUTO
         }
     fun setClusterLayout(context: Context, layout: Int) {
-        preferences(context).edit().putInt("cluster_layout", layout).apply()
+        preferences(context).edit().putInt("cluster_layout_mode", layout).apply()
     }
-    fun clusterAutoTurnCard(context: Context) = preferences(context).getBoolean("cluster_auto_turn_card", true)
+    // Off by default: on the 001 the CarPlay turn card left the cluster's side window dark.
+    fun clusterAutoTurnCard(context: Context) = preferences(context).getBoolean("cluster_auto_turn_card", false)
     fun setClusterAutoTurnCard(context: Context, enabled: Boolean) {
         preferences(context).edit().putBoolean("cluster_auto_turn_card", enabled).apply()
     }

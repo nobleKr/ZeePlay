@@ -99,7 +99,8 @@ CarPlay display streams the iPhone offers.
 - **Cluster like the stock navigation, live** (`ZeekrClusterAuto`):
   - With the CarPlay map on the cluster, about 300 m before a manoeuvre the cluster switches to the CarPlay
     turn card (live `showUI` with the other cluster URL) and back to the map past 400 m, as the stock
-    navigation opens its junction view. *Turn card on the cluster near a turn*, on by default. For it the
+    navigation opens its junction view. *Turn card on the cluster near a turn*, off by default (on the 001
+    the CarPlay turn card left the side window dark). For it the
     car-centred map safe area is taken from the larger junction window, so the card is not squeezed.
   - Day/night of the cluster screen only (per-display `setNightMode`), as the stock cluster map: always
     night except on the EF family and DC1E8155, which follow the car's cluster theme (ICarFunction
@@ -108,8 +109,12 @@ CarPlay display streams the iPhone offers.
   car's cluster can show the navigation map in the stock side window or as a large map in the middle (the
   stock "navi theme", mask dim_map_mask_navi_theme_s8295: x 845–1715, full height, car at 0.5 / 0.65).
   For the centre layout ZeePlay moves the whole cluster stream by (−720, −10) on the 2560 × 536 panel, so
-  the car, the map around it and the turn card land in the centre window without a new stream setup. The
-  report logs the car values that may tell the layout (`Cluster layout signals: …`) to make it automatic.
+  the car, the map around it and the turn card land in the centre window without a new stream setup.
+  Confirmed on the 001 with the calibration grid (the fourth choice): the side layout shows about
+  x 1700–2250, the centre layout x 800–1760 over the full height, matching the stock masks. The default is
+  automatic: the car allows the side map only while the HUD shows no navigation, so with the ZeePlay HUD
+  on it is the centre, otherwise the side. The report logs car values that may tell the layout directly
+  (`Cluster layout signals: …`).
 - In a stock HUD window the stream's edges fade to black over 16 px (of 1024), drawn by ZeePlay, like the
   soft edges of the stock masks.
 - The ZeePlay-drawn compact arrow is removed: the HUD shows only what the stock navigation shows (its map,

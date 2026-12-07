@@ -114,9 +114,12 @@ internal class ZeekrClusterAuto(
     /** The centre layout: move the stream so the car and the junction area land in the centre window. */
     private fun applyLayout() {
         val p = preset
-        val next = if (p != null && ZeekrInteractionSettings.clusterStockLayout(activity) &&
-            ZeekrInteractionSettings.clusterLayout(activity) == ZeekrInteractionSettings.CLUSTER_LAYOUT_CENTER
-        ) p.centerShift() else 0 to 0
+        val centre = when (ZeekrInteractionSettings.clusterLayout(activity)) {
+            ZeekrInteractionSettings.CLUSTER_LAYOUT_CENTER -> true
+            ZeekrInteractionSettings.CLUSTER_LAYOUT_AUTO -> hudShowsNavigation()
+            else -> false
+        }
+        val next = if (p != null && centre && ZeekrInteractionSettings.clusterStockLayout(activity)) p.centerShift() else 0 to 0
         if (next != lastShift) {
             lastShift = next
             WheelKeyLog.note("Cluster: layout " + (if (next == 0 to 0) "side" else "centre, stream moved ${next.first},${next.second}"))
@@ -125,6 +128,14 @@ internal class ZeekrClusterAuto(
         // Re-sent each tick (a no-op when unchanged) so a recreated cluster presentation gets it too.
         shift(next.first, next.second, grid, p)
     }
+
+    /**
+     * The car allows the side map on the cluster only while the HUD shows no navigation; with the ZeePlay
+     * HUD on (and a HUD display there) the cluster map is in the centre.
+     */
+    private fun hudShowsNavigation(): Boolean =
+        ZeekrInteractionSettings.hudEnabled(activity) &&
+            com.shilapi.xcertplay.hud.zeekr.ZeekrDisplayRouter.hudDisplay(activity) != null
 
     /**
      * Logs, on change, the car values that may tell the cluster layout (side or centre map), to find which

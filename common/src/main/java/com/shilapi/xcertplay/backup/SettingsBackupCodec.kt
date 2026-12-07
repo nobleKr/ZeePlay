@@ -113,7 +113,7 @@ object SettingsBackupCodec {
     private val PICTURE_KEYS = CarPlayPicture.keys.toSet()
     // The driver's choices only. "ignore_off_report" records what one car's firmware reports, so it stays out.
     private val CAR_HOTSPOT_KEYS = setOf("auto_enable", "config_write")
-    private val ZEEKR_INTERACTION_KEYS = setOf("media_enabled", "auto_select", "controls_enabled", "cluster_stock_layout", "cluster_auto_turn_card", "cluster_layout")
+    private val ZEEKR_INTERACTION_KEYS = setOf("media_enabled", "auto_select", "controls_enabled", "cluster_stock_layout", "cluster_auto_turn_card", "cluster_layout_mode")
     private val FILES = mapOf(
         "xcertplay_airplay" to Policy.Allow(AIRPLAY_KEYS, AIRPLAY_PREFIXES, types = AIRPLAY_TYPES),
         "diplay" to Policy.Allow(DIPLAY_KEYS, types = DIPLAY_TYPES),

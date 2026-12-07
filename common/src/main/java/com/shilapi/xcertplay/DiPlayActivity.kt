@@ -4959,6 +4959,7 @@ class DiPlayActivity : ComponentActivity(), AppAppearanceOwner {
         }
         // Live: the cluster stream moves to the chosen layout's window, no reconnect.
         choice(card, getString(R.string.settings_zeekr_cluster_layout), listOf(
+            getString(R.string.settings_zeekr_cluster_layout_auto),
             getString(R.string.settings_zeekr_cluster_layout_side),
             getString(R.string.settings_zeekr_cluster_layout_center),
             getString(R.string.settings_zeekr_cluster_layout_grid),
