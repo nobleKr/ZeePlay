@@ -2,8 +2,9 @@
  * DiPlay — Zeekr adaptation. GPLv3 (see LICENSE).
  *
  * Persisted toggles for the Zeekr windshield HUD (CarPlay card/map). Default: like the stock navigation,
- * the CarPlay map, and the CarPlay turn card near a manoeuvre, each placed where the stock navigation shows
- * its HUD map / junction view for this model (ZeekrHudPreset); nothing while not guiding.
+ * the CarPlay map in the stock HUD map window for this model (ZeekrHudPreset), nothing while not guiding;
+ * the car draws its own turn arrow and distance from ZeePlay's guidance. The CarPlay turn card (alone, or
+ * near a manoeuvre in auto mode) is a choice: on the 001 its text was too small to read on the HUD.
  */
 package com.shilapi.xcertplay
 
@@ -45,12 +46,13 @@ object ZeekrHudSettings {
      * and placement are reset to the defaults (auto mode, the car's stock preset), so earlier choices and
      * slider positions do not keep the HUD away from the stock layout. The driver can change them again.
      */
-    private const val DEFAULTS_VERSION = 2
+    // 2: auto mode and the stock preset; 3: the map only (the turn card was unreadable on the 001's HUD).
+    private const val DEFAULTS_VERSION = 3
 
     private fun prefs(c: Context) = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).also { p ->
         if (p.getInt(KEY_DEFAULTS, 0) < DEFAULTS_VERSION) {
             val edit = p.edit().putInt(KEY_DEFAULTS, DEFAULTS_VERSION)
-                .putInt(KEY_MODE, MODE_AUTO).remove(KEY_CARD).putBoolean(KEY_MAP, true)
+                .putInt(KEY_MODE, MODE_MAP).remove(KEY_CARD).putBoolean(KEY_MAP, true)
                 .putBoolean(KEY_STOCK, true)
             for (suffix in listOf("_map", "_card")) {
                 edit.remove(KEY_LAYOUT_SIZE + suffix).remove(KEY_LAYOUT_X + suffix).remove(KEY_LAYOUT_Y + suffix)
@@ -60,15 +62,14 @@ object ZeekrHudSettings {
     }
 
     /**
-     * The HUD content: [MODE_AUTO] (like the stock navigation) by default. A saved compact-arrow choice
-     * (no longer offered, same stored value) reads as [MODE_AUTO]; installs from before the mode setting
-     * keep a turn-card choice.
+     * The HUD content: [MODE_MAP] (like the stock navigation) by default; installs from before the mode
+     * setting keep a turn-card choice.
      */
     fun mode(c: Context): Int {
         val p = prefs(c)
-        val saved = if (p.contains(KEY_MODE)) p.getInt(KEY_MODE, MODE_AUTO)
-            else if (p.getBoolean(KEY_CARD, false)) MODE_CARD else MODE_AUTO
-        return if (saved == MODE_MAP || saved == MODE_CARD) saved else MODE_AUTO
+        val saved = if (p.contains(KEY_MODE)) p.getInt(KEY_MODE, MODE_MAP)
+            else if (p.getBoolean(KEY_CARD, false)) MODE_CARD else MODE_MAP
+        return if (saved == MODE_CARD || saved == MODE_AUTO) saved else MODE_MAP
     }
     fun setMode(c: Context, mode: Int) = prefs(c).edit()
         .putInt(KEY_MODE, if (mode == MODE_MAP || mode == MODE_CARD) mode else MODE_AUTO).apply()

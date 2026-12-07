@@ -1039,8 +1039,8 @@
     <string name="settings_zeekr_hud_content">Що показувати на лобовому</string>
     <string name="settings_zeekr_hud_content_map">Мапа CarPlay</string>
     <string name="settings_zeekr_hud_content_card">Картка повороту CarPlay</string>
-    <string name="settings_zeekr_hud_content_auto">Як у штатній навігації (мапа, біля повороту картка)</string>
-    <string name="settings_zeekr_hud_content_description">Малює CarPlay, для зміни потрібне перепідключення. Показується лише під час ведення маршрутом. Як у штатній навігації: мапа в невеликому вікні праворуч на HUD, приблизно за 300 м до маневру — картка повороту там, де штатно показується перехрестя, після маневру знову мапа. Можна вибрати лише мапу або лише картку. У режимі AR-HUD усе переходить у вікно AR.</string>
+    <string name="settings_zeekr_hud_content_auto">Мапа, біля повороту картка</string>
+    <string name="settings_zeekr_hud_content_description">Малює CarPlay, для зміни потрібне перепідключення. Показується лише під час ведення маршрутом. Типово як у штатній навігації: мапа в невеликому вікні праворуч на HUD, стрілку й відстань до маневру автомобіль малює сам. Можна вибрати лише картку повороту або мапу з перемиканням на картку приблизно за 300 м до маневру; текст картки буває дрібним. У режимі AR-HUD усе переходить у вікно AR.</string>
     <string name="settings_zeekr_cluster_map_description">Показує карту CarPlay з iPhone на панелі приладів.</string>
     <string name="settings_fit_screen_shape">Обходити виріз і заокруглені кути</string>
     <string name="settings_fit_screen_shape_description">Для телефона чи планшета в ролі головного пристрою. Відсуває кнопки й панель програм CarPlay від вирізу камери та заокруглених кутів; карти й далі займають увесь екран. Безпечна область, задана в меню під час сесії, має перевагу. Застосовується з наступного підключення.</string>

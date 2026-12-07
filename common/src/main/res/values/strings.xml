@@ -1130,8 +1130,8 @@
     <string name="settings_zeekr_hud_content">Windshield HUD content</string>
     <string name="settings_zeekr_hud_content_map">CarPlay map</string>
     <string name="settings_zeekr_hud_content_card">CarPlay turn card</string>
-    <string name="settings_zeekr_hud_content_auto">Like the stock navigation (map, turn card near a turn)</string>
-    <string name="settings_zeekr_hud_content_description">Drawn by CarPlay; changing this needs a reconnect. Shown only while CarPlay is guiding. Like the stock navigation: the map in the small window on the right of the HUD, switching to the turn card about 300 m before a manoeuvre, where the stock junction view appears, and back after it. The map or turn card alone can be chosen instead. In AR-HUD mode both move to the AR window.</string>
+    <string name="settings_zeekr_hud_content_auto">Map, turn card near a turn</string>
+    <string name="settings_zeekr_hud_content_description">Drawn by CarPlay; changing this needs a reconnect. Shown only while CarPlay is guiding. By default, like the stock navigation: the map in the small window on the right of the HUD; the car shows its own turn arrow and distance. The turn card alone, or the map switching to the turn card about 300 m before a manoeuvre, can be chosen instead; its text can be small. In AR-HUD mode everything moves to the AR window.</string>
     <string name="settings_zeekr_cluster_map_description">Shows the iPhone\'s CarPlay map on the instrument-cluster display.</string>
     <string name="settings_fit_screen_shape">Fit around notch and rounded corners</string>
     <string name="settings_fit_screen_shape_description">For a phone or tablet used as a head unit. Keeps CarPlay\'s buttons and dock clear of the camera notch and the rounded corners; maps still fill the screen. A safe area set in the in-session menu takes priority. Applies at the next connection.</string>
