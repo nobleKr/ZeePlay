@@ -165,7 +165,11 @@ internal class ZeekrClusterAuto(
                 "$type:$actions"
             } ?: "null"
         }.getOrElse { "n/a" }
-        val line = "$values cards=$cards"
+        // The car setting the stock navigation watches for "navigation on the HUD" (DC1E8155 path).
+        val hudNavi = runCatching {
+            android.provider.Settings.System.getString(activity.contentResolver, "key_car_settings_hud_navigation")
+        }.getOrNull()
+        val line = "$values cards=$cards hudNavi=$hudNavi"
         if (line != lastSignals) {
             lastSignals = line
             WheelKeyLog.note("Cluster layout signals: $line")
