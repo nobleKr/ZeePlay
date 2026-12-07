@@ -187,7 +187,7 @@ internal class ZeekrClusterAuto(
         /** Stock navigation packages seen in com.zeekr.automap (also listed in the manifest's <queries>). */
         private val STOCK_NAVIGATION_PACKAGES =
             listOf("com.zeekr.automap", "com.zeekr.naviservice", "com.zeekr.sr.map", "com.zeekr.commute.map")
-        private val LAYOUT_SIGNAL_FUNCTIONS = intArrayOf(688001280, 687998976, 687999232, 687998464)
+        private val LAYOUT_SIGNAL_FUNCTIONS = intArrayOf(688001280, 688001024, 687998976, 687999232, 687998464)
 
         /**
          * The stock list of models whose cluster map is always dark, by vehicle type: every model except the
