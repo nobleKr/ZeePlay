@@ -4990,40 +4990,7 @@ class DiPlayActivity : ComponentActivity(), AppAppearanceOwner {
             ZeekrHudSettings.setRoadsOnly(this, it)
             markReconnectNeeded()
         }
-        // Live: the HUD host re-reads these every tick, so the driver can tune them while looking at the glass.
-        // They edit the placement of the mode shown now (turn card or map); each mode keeps its own.
-        val hudCard = ZeekrHudSettings.mode(this)
-        val hudMode = getString(R.string.settings_zeekr_hud_mode_map)
-        card.addView(overlaySliderRow(
-            "${getString(R.string.settings_zeekr_hud_size)} ($hudMode)",
-            ZeekrHudSettings.layoutSizePercents,
-            ZeekrHudSettings.layoutSizePercent(this, hudCard),
-        ) { it -> getString(R.string.turn_card_overlay_size_option, it) }
-            .also {
-                it.onSave = { v -> ZeekrHudSettings.setLayoutSizePercent(this, hudCard, v) }
-                // The map is rendered by the iPhone at the size shown, so a new size needs a reconnect.
-                if (hudCard != ZeekrHudSettings.MODE_CARD) it.onCommit = { markReconnectNeeded() }
-            })
-        card.addView(overlaySliderRow(
-            "${getString(R.string.settings_zeekr_hud_horizontal)} ($hudMode)",
-            ZeekrHudSettings.layoutPositionPercents,
-            ZeekrHudSettings.layoutXPercent(this, hudCard),
-        ) { it -> overlayOffsetLabel(it, getString(R.string.marker_left), getString(R.string.marker_right), 50) }
-            .also { it.onSave = { v -> ZeekrHudSettings.setLayoutXPercent(this, hudCard, v) } })
-        card.addView(overlaySliderRow(
-            "${getString(R.string.settings_zeekr_hud_vertical)} ($hudMode)",
-            ZeekrHudSettings.layoutPositionPercents,
-            ZeekrHudSettings.layoutYPercent(this, hudCard),
-        ) { it -> overlayOffsetLabel(it, getString(R.string.marker_up), getString(R.string.marker_down), 50) }
-            .also { it.onSave = { v -> ZeekrHudSettings.setLayoutYPercent(this, hudCard, v) } })
-        // One tap back to the stock navigation's placement for this model (all modes); the map's stream size
-        // follows the stock window, so it needs a reconnect.
-        card.addView(button(getString(R.string.settings_zeekr_hud_layout_stock), false) {
-            ZeekrHudSettings.resetLayoutToStock(this)
-            markReconnectNeeded()
-            render()
-        }, matchButton(12, 60))
-        card.addView(choiceNote(getString(R.string.settings_zeekr_hud_layout_stock_description)))
+        // HUD placement is always the stock navigation's for this model (ZeekrHudPreset); no manual sliders.
     }
 
     private fun nativeVehicleDataSettings(card: LinearLayout) {

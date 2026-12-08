@@ -1019,12 +1019,6 @@
     <string name="settings_zeekr_hud_dark_description">Просит CarPlay рисовать карту и карточку поворота для лобового стекла в тёмной теме, чтобы светились только дороги, стрелка и текст. Применяется после переподключения CarPlay.</string>
     <string name="settings_zeekr_hud_roads_only">Карта на HUD: только дороги</string>
     <string name="settings_zeekr_hud_roads_only_description">Как у штатного HUD: тёмная подложка карты убирается в чёрный, который проектор не светит, остаются только дороги, подписи и маршрут. Применяется при следующем подключении.</string>
-    <string name="settings_zeekr_hud_size">HUD на лобовом · размер</string>
-    <string name="settings_zeekr_hud_horizontal">HUD на лобовом · влево / вправо</string>
-    <string name="settings_zeekr_hud_vertical">HUD на лобовом · вверх / вниз</string>
-    <string name="settings_zeekr_hud_layout_stock">Как у штатного навигатора</string>
-    <string name="settings_zeekr_hud_layout_stock_description">Возвращает карту или карточку туда, где штатная навигация Zeekr показывает HUD-карту для вашей модели (окно карты, окно перекрёстка, окно AR). Движение ползунка переключает на вашу собственную позицию.</string>
-    <string name="settings_zeekr_hud_mode_map">карта</string>
     <string name="settings_zeekr_hud_content_description">На HUD карта CarPlay (рисует iPhone) только во время ведения по маршруту, в окне карты штатной навигации; стрелку и расстояние до манёвра машина рисует сама по данным ZeePlay. В режиме AR-HUD карта переходит в окно AR.</string>
     <string name="settings_zeekr_cluster_map_description">Показывает карту CarPlay с iPhone на приборной панели.</string>
     <string name="settings_fit_screen_shape">Обходить вырез и скруглённые углы</string>

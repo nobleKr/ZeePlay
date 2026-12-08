@@ -48,7 +48,8 @@ object ZeekrHudSettings {
      * slider positions do not keep the HUD away from the stock layout. The driver can change them again.
      */
     // 2: auto mode and the stock preset; 3: the map only (the turn card was unreadable on the 001's HUD).
-    private const val DEFAULTS_VERSION = 3
+    // 4: the placement sliders removed, saved positions dropped.
+    private const val DEFAULTS_VERSION = 4
 
     private fun prefs(c: Context) = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).also { p ->
         if (p.getInt(KEY_DEFAULTS, 0) < DEFAULTS_VERSION) {
@@ -87,7 +88,10 @@ object ZeekrHudSettings {
      * normal or AR; see ZeekrHudPreset). On by default; moving a placement slider turns it off, and
      * "Like the stock navigation" turns it back on.
      */
-    fun stockLayout(c: Context): Boolean = prefs(c).getBoolean(KEY_STOCK, true)
+    // Always: the manual placement sliders are gone; a HUD display without a stock preset keeps the default
+    // size and centre (ZeekrHudPresentation's manual path).
+    @Suppress("UNUSED_PARAMETER")
+    fun stockLayout(c: Context): Boolean = true
     fun setStockLayout(c: Context, on: Boolean) = prefs(c).edit().putBoolean(KEY_STOCK, on).apply()
 
     /** The stock preset for this car's HUD display while [stockLayout] is on, else null. */

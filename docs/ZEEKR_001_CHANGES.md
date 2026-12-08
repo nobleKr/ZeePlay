@@ -88,7 +88,8 @@ CarPlay display streams the iPhone offers.
   Not taken over: the stock HUD map style (mode 1, zoom 15 / 16.5 on BX1E, text scale 0.5) and the cluster
   map style (3D, pitch 55°, zoom 16, text scale 1.5 / 1.2 on EF): the iPhone draws the CarPlay map.
 
-  Moving a placement slider switches to a manual placement; *Like the stock navigation* switches back. The
+  The manual placement sliders were later removed: the HUD always uses the stock preset (a HUD display
+  without one keeps a default size, centred). The
   report shows `HUD preset: … -> … window (normal|SR|AR[, left|right])`. Only the 001 is checked on a car.
 - **No CarPlay turn card on the HUD or the cluster** (later): the car's own turn arrow (TBT, drawn from
   ZeePlay's guidance) appeared on the HUD once ZeePlay reported the HUD projection to the car (action
