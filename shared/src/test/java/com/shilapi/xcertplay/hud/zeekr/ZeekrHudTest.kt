@@ -51,4 +51,15 @@ class ZeekrHudTest {
         assertEquals(true, r.contains("com.zeekr.automap"))
         assertEquals(true, r.contains("com.ecarx.navi"))
     }
+
+    @org.junit.Test fun ourManeuversAreSentInTheAmapVocabularyNotMirrored() {
+        // BydManeuverCodes LEFT = 1, RIGHT = 2; AMap 2 = left, 3 = right; ECARX 102 left, 103 right.
+        assertEquals(2, ZeekrHudTurnId.amapIcon(1))
+        assertEquals(3, ZeekrHudTurnId.amapIcon(2))
+        assertEquals(102, ZeekrHudTurnId.from(ZeekrHudTurnId.amapIcon(1), 0))
+        assertEquals(103, ZeekrHudTurnId.from(ZeekrHudTurnId.amapIcon(2), 0))
+        assertEquals(106, ZeekrHudTurnId.from(ZeekrHudTurnId.amapIcon(7), 0))   // sharp left
+        assertEquals(123, ZeekrHudTurnId.from(ZeekrHudTurnId.amapIcon(27), 3))  // right-hand roundabout exit 3
+        assertEquals(133, ZeekrHudTurnId.from(ZeekrHudTurnId.amapIcon(37), 3))  // left-hand roundabout exit 3
+    }
 }
