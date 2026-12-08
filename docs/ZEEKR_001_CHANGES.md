@@ -114,9 +114,10 @@ CarPlay display streams the iPhone offers.
   the car, the map around it and the turn card land in the centre window without a new stream setup.
   Confirmed on the 001 with the calibration grid (the fourth choice): the side layout shows about
   x 1700–2250, the centre layout x 800–1760 over the full height, matching the stock masks. The default is
-  automatic: the car allows the side map only while the HUD shows no navigation, so with the ZeePlay HUD
-  on it is the centre, otherwise the side. The report logs car values that may tell the layout directly
-  (`Cluster layout signals: …`).
+  automatic, read as the stock navigation V1230 reads it (DynamicStyleUtil.dimIsNaviTheme):
+  ICarFunction 688001280 (SETTING_FUNC_THEME_DIM_DISPLAY) == 1 is the centre ("navi theme"), 2 the card
+  layout with the map on the side, others no map. In the centre layout the junction-view flag is not sent:
+  the car then also opens the area right of the centre window, which the moved stream does not cover.
 - **Junction-view flag to the car** (`ZeekrDimProjection`): as the stock navigation's
   ProjectionStatusCommunicator, ZeePlay calls ECARX `dimProjectionScreenRequest` with action 2 (cluster) or
   65282 (HUD) and item 1 while the CarPlay turn card is shown, 0 with the map. Stop/recovery are never

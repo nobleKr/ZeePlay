@@ -1039,11 +1039,11 @@
     <string name="settings_zeekr_cluster_stock">Карта на приборке как в штатной навигации</string>
     <string name="settings_zeekr_cluster_stock_description">Карта и машинка встают там, где их показывает штатная навигация на приборке, под вашу модель Zeekr. Если выключено, карта следует заданной вручную позиции маркера. Применяется при следующем подключении.</string>
     <string name="settings_zeekr_cluster_layout">Раскладка карты на приборке</string>
-    <string name="settings_zeekr_cluster_layout_auto">Авто: по центру, когда навигация на HUD, иначе справа</string>
+    <string name="settings_zeekr_cluster_layout_auto">Авто: как выбрано в машине</string>
     <string name="settings_zeekr_cluster_layout_side">Карта справа</string>
     <string name="settings_zeekr_cluster_layout_center">Большая карта по центру</string>
     <string name="settings_zeekr_cluster_layout_grid">Калибровочная сетка (для фото)</string>
-    <string name="settings_zeekr_cluster_layout_description">Как раскладка приборки в машине: карта и стрелка сразу переходят в это окно. Машина разрешает карту справа только когда на HUD нет навигации, поэтому «Авто» выбирает центр, пока включён HUD ZeePlay.</string>
+    <string name="settings_zeekr_cluster_layout_description">«Авто» берёт раскладку приборки, выбранную в машине, так же как штатная навигация. Можно задать «справа» или «по центру» вручную; карта и стрелка сразу переходят в это окно.</string>
     <string name="settings_zeekr_cluster_auto_card">Карточка поворота на приборке у манёвра</string>
     <string name="settings_zeekr_cluster_auto_card_description">Если на приборке карта CarPlay: примерно за 300 м до манёвра приборка переключается на карточку поворота CarPlay, там, где штатная навигация показывает перекрёсток, а после манёвра снова на карту. Нужно переподключение.</string>
 </resources>

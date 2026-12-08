@@ -28,8 +28,8 @@ internal object ZeekrInteractionSettings {
     /**
      * Which cluster layout the car shows the navigation map in: [CLUSTER_LAYOUT_SIDE] (the map on the right,
      * the stock layout) or [CLUSTER_LAYOUT_CENTER] (the large map in the middle, the stock "navi theme"), or
-     * [CLUSTER_LAYOUT_AUTO] (the default): the car allows the side map only while the HUD shows no
-     * navigation, so with the ZeePlay HUD on it is the centre, otherwise the side. Applied live by moving
+     * [CLUSTER_LAYOUT_AUTO] (the default): the layout the driver chose in the car, read as the stock
+     * navigation reads it (ICarFunction 688001280, 1 = centre). Applied live by moving
      * the cluster stream (ZeekrClusterAuto). Measured on the 001 with [CLUSTER_LAYOUT_GRID].
      */
     const val CLUSTER_LAYOUT_AUTO = 0

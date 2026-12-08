@@ -1142,11 +1142,11 @@
     <string name="settings_zeekr_cluster_stock">Bản đồ bảng đồng hồ như điều hướng gốc</string>
     <string name="settings_zeekr_cluster_stock_description">Puts the map and the car where the car\'s own navigation shows them on the instrument cluster, for your Zeekr model. Off, the map follows the marker position you set. Applies at the next connection.</string>
     <string name="settings_zeekr_cluster_layout">Cluster map layout</string>
-    <string name="settings_zeekr_cluster_layout_auto">Automatic: centre while the HUD shows navigation, otherwise right</string>
+    <string name="settings_zeekr_cluster_layout_auto">Automatic: as chosen in the car</string>
     <string name="settings_zeekr_cluster_layout_side">Map on the right</string>
     <string name="settings_zeekr_cluster_layout_center">Large map in the centre</string>
     <string name="settings_zeekr_cluster_layout_grid">Calibration grid (for photos)</string>
-    <string name="settings_zeekr_cluster_layout_description">Set it like the cluster layout chosen in the car: the map and the car arrow move to that window at once. The car allows the map on the right only while the HUD shows no navigation, so automatic picks the centre while the ZeePlay HUD is on.</string>
+    <string name="settings_zeekr_cluster_layout_description">Automatic follows the cluster layout chosen in the car, as the stock navigation does. Right or centre can be forced; the map and the car arrow move to that window at once.</string>
     <string name="settings_zeekr_cluster_auto_card">Turn card on the cluster near a turn</string>
     <string name="settings_zeekr_cluster_auto_card_description">With the CarPlay map on the cluster: about 300 m before a manoeuvre the cluster switches to the CarPlay turn card, where the stock navigation shows its junction view, and back to the map after it. Needs a reconnect.</string>
 </resources>

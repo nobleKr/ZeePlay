@@ -1051,11 +1051,11 @@
     <string name="settings_zeekr_cluster_stock">Карта на панелі приладів як у штатній навігації</string>
     <string name="settings_zeekr_cluster_stock_description">Карта й автомобіль стають там, де їх показує штатна навігація на панелі приладів, під вашу модель Zeekr. Якщо вимкнено, карта слідує вручну заданій позиції маркера. Застосовується під час наступного підключення.</string>
     <string name="settings_zeekr_cluster_layout">Розкладка мапи на панелі приладів</string>
-    <string name="settings_zeekr_cluster_layout_auto">Авто: по центру, коли навігація на HUD, інакше праворуч</string>
+    <string name="settings_zeekr_cluster_layout_auto">Авто: як вибрано в авто</string>
     <string name="settings_zeekr_cluster_layout_side">Мапа праворуч</string>
     <string name="settings_zeekr_cluster_layout_center">Велика мапа по центру</string>
     <string name="settings_zeekr_cluster_layout_grid">Калібрувальна сітка (для фото)</string>
-    <string name="settings_zeekr_cluster_layout_description">Як розкладка панелі приладів в авто: мапа і стрілка одразу переходять у це вікно. Автомобіль дозволяє мапу праворуч лише коли на HUD немає навігації, тому «Авто» вибирає центр, поки ввімкнено HUD ZeePlay.</string>
+    <string name="settings_zeekr_cluster_layout_description">«Авто» бере розкладку панелі приладів, вибрану в автомобілі, так само як штатна навігація. Можна задати «праворуч» або «по центру» вручну; мапа і стрілка одразу переходять у це вікно.</string>
     <string name="settings_zeekr_cluster_auto_card">Картка повороту на панелі приладів біля маневру</string>
     <string name="settings_zeekr_cluster_auto_card_description">Якщо на панелі приладів мапа CarPlay: приблизно за 300 м до маневру панель перемикається на картку повороту CarPlay, там, де штатна навігація показує перехрестя, а після маневру знову на мапу. Потрібне перепідключення.</string>
 </resources>

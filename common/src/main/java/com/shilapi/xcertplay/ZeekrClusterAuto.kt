@@ -103,7 +103,9 @@ internal class ZeekrClusterAuto(
         val url = if (want) CarPlayClusterDisplay.Content.TURN_CARD.url else CarPlayClusterDisplay.Content.MAP.url
         cardShown = want
         // As the stock navigation: tell the car whether its junction view is up, so the cluster can show it.
-        ZeekrDimProjection.notify(activity, ZeekrDimProjection.ACTION_CLUSTER, want)
+        // Not in the centre layout: there the car then also opens the part of the panel right of the centre
+        // window (the stock navi-theme junction area), which our moved stream does not cover.
+        ZeekrDimProjection.notify(activity, ZeekrDimProjection.ACTION_CLUSTER, want && !isCentre())
         WheelKeyLog.note("Cluster: ${if (want) "turn card" else "map"}" + (d?.let { " (turn in $it m)" } ?: ""))
         ctl.showDashboardContent(url) { sent ->
             if (!sent) {
@@ -116,11 +118,7 @@ internal class ZeekrClusterAuto(
     /** The centre layout: move the stream so the car and the junction area land in the centre window. */
     private fun applyLayout() {
         val p = preset
-        val centre = when (ZeekrInteractionSettings.clusterLayout(activity)) {
-            ZeekrInteractionSettings.CLUSTER_LAYOUT_CENTER -> true
-            ZeekrInteractionSettings.CLUSTER_LAYOUT_AUTO -> hudShowsNavigation()
-            else -> false
-        }
+        val centre = isCentre()
         val next = if (p != null && centre && ZeekrInteractionSettings.clusterStockLayout(activity)) p.centerShift() else 0 to 0
         if (next != lastShift) {
             lastShift = next
@@ -131,13 +129,19 @@ internal class ZeekrClusterAuto(
         shift(next.first, next.second, grid, p)
     }
 
+    private fun isCentre(): Boolean = when (ZeekrInteractionSettings.clusterLayout(activity)) {
+        ZeekrInteractionSettings.CLUSTER_LAYOUT_CENTER -> true
+        ZeekrInteractionSettings.CLUSTER_LAYOUT_AUTO -> carLayoutIsCentre()
+        else -> false
+    }
+
     /**
-     * The car allows the side map on the cluster only while the HUD shows no navigation; with the ZeePlay
-     * HUD on (and a HUD display there) the cluster map is in the centre.
+     * The cluster layout the driver chose in the car, read as the stock navigation (V1230
+     * DynamicStyleUtil.dimIsNaviTheme) reads it: SETTING_FUNC_THEME_DIM_DISPLAY 688001280 == 1 is the
+     * "navi theme", the large map in the centre; 2 is the card layout (the map on the side while the
+     * navigation card is chosen); others show no map. Unreadable: the side layout.
      */
-    private fun hudShowsNavigation(): Boolean =
-        ZeekrInteractionSettings.hudEnabled(activity) &&
-            com.shilapi.xcertplay.hud.zeekr.ZeekrDisplayRouter.hudDisplay(activity) != null
+    private fun carLayoutIsCentre(): Boolean = ZeekrHudArMode.value(activity, FUNCTION_DIM_THEME_DISPLAY) == DIM_THEME_NAVI
 
     /**
      * Logs, on change, the car values that may tell the cluster layout (side or centre map), to find which
@@ -189,6 +193,8 @@ internal class ZeekrClusterAuto(
         private const val TAG = "Zeekr-Cluster"
         private const val FUNCTION_DIM_THEME = 687998464
         private const val VALUE_DIM_NIGHT = 538247426
+        private const val FUNCTION_DIM_THEME_DISPLAY = 688001280
+        private const val DIM_THEME_NAVI = 1
         /** SETTING_FUNC_THEME_DIM_DISPLAY, SETTING_FUNC_DIT_DIM_THEME_SETTING(_DISP), DIM theme. */
         /** Stock navigation packages seen in com.zeekr.automap (also listed in the manifest's <queries>). */
         private val STOCK_NAVIGATION_PACKAGES =
