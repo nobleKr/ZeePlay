@@ -65,12 +65,10 @@ object ZeekrHudSettings {
      * The HUD content: [MODE_MAP] (like the stock navigation) by default; installs from before the mode
      * setting keep a turn-card choice.
      */
-    fun mode(c: Context): Int {
-        val p = prefs(c)
-        val saved = if (p.contains(KEY_MODE)) p.getInt(KEY_MODE, MODE_MAP)
-            else if (p.getBoolean(KEY_CARD, false)) MODE_CARD else MODE_MAP
-        return if (saved == MODE_CARD || saved == MODE_AUTO) saved else MODE_MAP
-    }
+    // The CarPlay turn card is no longer offered on the HUD: the car draws its own turn arrow (TBT) from
+    // ZeePlay's guidance, as with the stock navigation, which shows no turn card. Always the map.
+    @Suppress("UNUSED_PARAMETER")
+    fun mode(c: Context): Int = MODE_MAP
     fun setMode(c: Context, mode: Int) = prefs(c).edit()
         .putInt(KEY_MODE, if (mode == MODE_MAP || mode == MODE_CARD) mode else MODE_AUTO).apply()
     /** The map stream is offered to the iPhone (map or auto mode). */

@@ -88,6 +88,11 @@ CarPlay display streams the iPhone offers.
 
   Moving a placement slider switches to a manual placement; *Like the stock navigation* switches back. The
   report shows `HUD preset: … -> … window (normal|SR|AR[, left|right])`. Only the 001 is checked on a car.
+- **No CarPlay turn card on the HUD or the cluster** (later): the car's own turn arrow (TBT, drawn from
+  ZeePlay's guidance) appeared on the HUD once ZeePlay reported the HUD projection to the car (action
+  65282, see below), so as with the stock navigation the HUD shows only the CarPlay map and the turn-card
+  choices and the cluster's automatic turn card were removed. The cluster reports its projection once per
+  session (action 2, no junction view), as the stock navigation does when its cluster map is up.
 - **HUD map only by default** (since the first car test the CarPlay turn card, e.g. Google Maps' long sign
   list, was unreadable at the stock junction window's size): the HUD shows the CarPlay map only while
   guiding and the car draws its own turn arrow and distance; a one-time reset moves saved choices to it.

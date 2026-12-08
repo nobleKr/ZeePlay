@@ -1022,13 +1022,8 @@
     <string name="settings_zeekr_hud_vertical">HUD на лобовом · вверх / вниз</string>
     <string name="settings_zeekr_hud_layout_stock">Как у штатного навигатора</string>
     <string name="settings_zeekr_hud_layout_stock_description">Возвращает карту или карточку туда, где штатная навигация Zeekr показывает HUD-карту для вашей модели (окно карты, окно перекрёстка, окно AR). Движение ползунка переключает на вашу собственную позицию.</string>
-    <string name="settings_zeekr_hud_mode_card">карточка поворота</string>
     <string name="settings_zeekr_hud_mode_map">карта</string>
-    <string name="settings_zeekr_hud_content">Что показывать на лобовом</string>
-    <string name="settings_zeekr_hud_content_map">Карта CarPlay</string>
-    <string name="settings_zeekr_hud_content_card">Карточка поворота CarPlay</string>
-    <string name="settings_zeekr_hud_content_auto">Карта, у поворота карточка</string>
-    <string name="settings_zeekr_hud_content_description">Рисует CarPlay, для смены нужно переподключение. Показывается только при ведении по маршруту. По умолчанию как в штатной навигации: карта в маленьком окне справа на HUD, стрелку и расстояние до манёвра машина рисует сама. Можно выбрать только карточку поворота или карту с переключением на карточку примерно за 300 м до манёвра; текст карточки бывает мелким. В режиме AR-HUD всё переходит в окно AR.</string>
+    <string name="settings_zeekr_hud_content_description">На HUD карта CarPlay (рисует iPhone) только во время ведения по маршруту, в окне карты штатной навигации; стрелку и расстояние до манёвра машина рисует сама по данным ZeePlay. В режиме AR-HUD карта переходит в окно AR.</string>
     <string name="settings_zeekr_cluster_map_description">Показывает карту CarPlay с iPhone на приборной панели.</string>
     <string name="settings_fit_screen_shape">Обходить вырез и скруглённые углы</string>
     <string name="settings_fit_screen_shape_description">Для телефона или планшета в роли головного устройства. Отодвигает кнопки и панель приложений CarPlay от выреза камеры и скруглённых углов; карты по-прежнему занимают весь экран. Безопасная область, заданная в меню во время сеанса, важнее. Применяется со следующего подключения.</string>
@@ -1044,6 +1039,4 @@
     <string name="settings_zeekr_cluster_layout_center">Большая карта по центру</string>
     <string name="settings_zeekr_cluster_layout_grid">Калибровочная сетка (для фото)</string>
     <string name="settings_zeekr_cluster_layout_description">«Авто» берёт раскладку приборки, выбранную в машине, так же как штатная навигация. Можно задать «справа» или «по центру» вручную; карта и стрелка сразу переходят в это окно.</string>
-    <string name="settings_zeekr_cluster_auto_card">Карточка поворота на приборке у манёвра</string>
-    <string name="settings_zeekr_cluster_auto_card_description">Если на приборке карта CarPlay: примерно за 300 м до манёвра приборка переключается на карточку поворота CarPlay, там, где штатная навигация показывает перекрёсток, а после манёвра снова на карту. Нужно переподключение.</string>
 </resources>

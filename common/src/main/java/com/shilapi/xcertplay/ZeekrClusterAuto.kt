@@ -3,10 +3,10 @@
  *
  * Two things the stock navigation (com.zeekr.automap, DimPresentationController) does on the cluster that
  * the CarPlay cluster screen does not do by itself:
- *  - Near a manoeuvre it opens its junction ("cross") view in the junction window and closes it after.
- *    With the CarPlay map chosen for the cluster, ZeePlay switches the cluster to the CarPlay turn card at
- *    the same distance as on the HUD (ZeekrHudSettings.AUTO_CARD_*) and back to the map, live (showUI with
- *    the other cluster URL, no reconnect). The chosen content itself is not changed.
+ *  - It follows the cluster layout chosen in the car (side map or centre "navi theme") and tells the car
+ *    it projects the cluster map (ZeekrDimProjection). ZeePlay moves the CarPlay stream to the layout's
+ *    car position and sends the same projection status; the car draws its own turn arrow (TBT) from the
+ *    guidance ZeePlay sends, so no CarPlay turn card is shown, as the stock navigation shows none.
  *  - Its cluster map is dark on most models (DynamicStyleUtil.isDimNightMode: CS, A2 (the 001), CX, CM and
  *    others fixed to night); elsewhere it follows the car's cluster theme (ICarFunction 687998464 equal to
  *    538247426), and night when that cannot be read. ZeePlay sends the cluster screen its own day/night.
@@ -14,10 +14,6 @@
 package com.shilapi.xcertplay
 
 import android.app.Activity
-import android.util.Log
-import com.shilapi.xcertplay.airplay.CarPlayClusterDisplay
-import com.shilapi.xcertplay.airplay.CarPlayNavigationState
-import com.shilapi.xcertplay.hud.BydNavigationOutputs
 import com.shilapi.xcertplay.hud.zeekr.ZeekrClusterPreset
 import com.shilapi.xcertplay.orchestration.CarPlayController
 import java.util.concurrent.Executors
@@ -39,9 +35,7 @@ internal class ZeekrClusterAuto(
         ZeekrClusterPreset.select(size.x, size.y)
     }
     private var ticker: ScheduledExecutorService? = null
-    /** What this session's cluster was last switched to by this class: null = not yet, true = turn card. */
-    @Volatile private var cardShown: Boolean? = null
-    private var nearTurn = false
+    private var projectionAnnounced = false
     private var lastNight: Boolean? = null
     private val alwaysNight: Boolean by lazy { alwaysNightModel(ZeekrClusterPreset.readVehicleType()) }
 
@@ -60,8 +54,7 @@ internal class ZeekrClusterAuto(
         synchronized(Companion) { if (live === this) live = null }
         ticker?.shutdownNow()
         ticker = null
-        cardShown = null
-        nearTurn = false
+        projectionAnnounced = false
         lastNight = null
         lastShift = null
         lastSignals = null
@@ -82,37 +75,16 @@ internal class ZeekrClusterAuto(
             }
             session.setClusterNightMode(night)
         }
-        autoCard(ctl)
+        announceClusterProjection()
     }
 
-    private fun autoCard(ctl: CarPlayController) {
-        val enabled = ZeekrInteractionSettings.clusterAutoTurnCard(activity) &&
-            AirPlayPersistence.loadClusterMapEnabled(activity) &&
-            AirPlayPersistence.loadClusterContent(activity) == CarPlayClusterDisplay.Content.MAP
-        val guidance = BydNavigationOutputs.turnGuidanceNow()
-        val d = guidance?.distanceMeters
-        val guiding = guidance != null || CarPlayNavigationState.guiding
-        // As on the HUD: 0 m before the first distance update is unknown, so it only keeps an open card.
-        nearTurn = enabled && guiding && d != null && (if (nearTurn) d in 0..ZeekrHudSettings.AUTO_CARD_HIDE_METERS
-            else d in 1..ZeekrHudSettings.AUTO_CARD_SHOW_METERS)
-        // Only switch back what this class switched; with the feature off leave the cluster alone.
-        val want = nearTurn
-        if (!enabled && cardShown != true) return
-        if (cardShown == want) return
-        if (cardShown == null && !want) { cardShown = false; return }
-        val url = if (want) CarPlayClusterDisplay.Content.TURN_CARD.url else CarPlayClusterDisplay.Content.MAP.url
-        cardShown = want
-        // As the stock navigation: tell the car whether its junction view is up, so the cluster can show it.
-        // Not in the centre layout: there the car then also opens the part of the panel right of the centre
-        // window (the stock navi-theme junction area), which our moved stream does not cover.
-        ZeekrDimProjection.notify(activity, ZeekrDimProjection.ACTION_CLUSTER, want && !isCentre())
-        WheelKeyLog.note("Cluster: ${if (want) "turn card" else "map"}" + (d?.let { " (turn in $it m)" } ?: ""))
-        ctl.showDashboardContent(url) { sent ->
-            if (!sent) {
-                Log.w(TAG, "cluster switch to $url not delivered")
-                cardShown = null
-            }
-        }
+    /**
+     * As the stock navigation once its cluster map is up (notifyProjectionStatus(2, false)): tell the car
+     * the cluster is being projected, without a junction view. Once per session, while the cluster map is on.
+     */
+    private fun announceClusterProjection() {
+        if (projectionAnnounced || !AirPlayPersistence.loadClusterMapEnabled(activity)) return
+        projectionAnnounced = ZeekrDimProjection.notify(activity, ZeekrDimProjection.ACTION_CLUSTER, false)
     }
 
     /** The centre layout: move the stream so the car and the junction area land in the centre window. */

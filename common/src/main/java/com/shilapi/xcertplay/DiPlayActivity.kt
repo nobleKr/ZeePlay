@@ -4967,26 +4967,12 @@ class DiPlayActivity : ComponentActivity(), AppAppearanceOwner {
             ZeekrInteractionSettings.setClusterLayout(this, it)
         }
         card.addView(choiceNote(getString(R.string.settings_zeekr_cluster_layout_description)))
-        toggle(card, getString(R.string.settings_zeekr_cluster_auto_card), getString(R.string.settings_zeekr_cluster_auto_card_description),
-            ZeekrInteractionSettings.clusterAutoTurnCard(this), enabled = AirPlayPersistence.loadClusterMapEnabled(this)) {
-            ZeekrInteractionSettings.setClusterAutoTurnCard(this, it)
-            markReconnectNeeded()
-        }
         toggle(card, getString(R.string.settings_zeekr_hud), getString(R.string.settings_zeekr_hud_description),
             ZeekrInteractionSettings.hudEnabled(this)) {
             ZeekrInteractionSettings.setHudEnabled(this, it)
             markReconnectNeeded()
         }
-        // Map / turn card are CarPlay streams (reconnect to change). ZeePlay draws nothing of its own on the HUD.
-        choice(card, getString(R.string.settings_zeekr_hud_content), listOf(
-            getString(R.string.settings_zeekr_hud_content_map),
-            getString(R.string.settings_zeekr_hud_content_card),
-            getString(R.string.settings_zeekr_hud_content_auto),
-        ), ZeekrHudSettings.mode(this), reconnects = false) {
-            ZeekrHudSettings.setMode(this, it)
-            markReconnectNeeded()
-            render() // the placement sliders below switch to the chosen mode
-        }
+        // The HUD shows the CarPlay map only, as the stock navigation; the car draws its own turn arrow (TBT).
         card.addView(choiceNote(getString(R.string.settings_zeekr_hud_content_description)))
         // Same persistence as the BYD ADB control (that card is not shown in the zeekr edition).
         toggle(card, getString(R.string.settings_zeekr_bt_pause), getString(R.string.settings_zeekr_bt_pause_description),
@@ -5002,8 +4988,7 @@ class DiPlayActivity : ComponentActivity(), AppAppearanceOwner {
         // Live: the HUD host re-reads these every tick, so the driver can tune them while looking at the glass.
         // They edit the placement of the mode shown now (turn card or map); each mode keeps its own.
         val hudCard = ZeekrHudSettings.mode(this)
-        val hudMode = getString(if (hudCard == ZeekrHudSettings.MODE_CARD) R.string.settings_zeekr_hud_mode_card
-            else R.string.settings_zeekr_hud_mode_map)
+        val hudMode = getString(R.string.settings_zeekr_hud_mode_map)
         card.addView(overlaySliderRow(
             "${getString(R.string.settings_zeekr_hud_size)} ($hudMode)",
             ZeekrHudSettings.layoutSizePercents,

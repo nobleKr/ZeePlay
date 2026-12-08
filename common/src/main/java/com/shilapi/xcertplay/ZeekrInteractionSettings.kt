@@ -45,9 +45,4 @@ internal object ZeekrInteractionSettings {
     fun setClusterLayout(context: Context, layout: Int) {
         preferences(context).edit().putInt("cluster_layout_mode", layout).apply()
     }
-    // Off by default: on the 001 the CarPlay turn card left the cluster's side window dark.
-    fun clusterAutoTurnCard(context: Context) = preferences(context).getBoolean("cluster_auto_turn_card", false)
-    fun setClusterAutoTurnCard(context: Context, enabled: Boolean) {
-        preferences(context).edit().putBoolean("cluster_auto_turn_card", enabled).apply()
-    }
 }

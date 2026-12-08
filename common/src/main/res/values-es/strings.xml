@@ -1022,13 +1022,8 @@
     <string name="settings_zeekr_hud_vertical">Windshield HUD · up / down</string>
     <string name="settings_zeekr_hud_layout_stock">Like the stock navigation</string>
     <string name="settings_zeekr_hud_layout_stock_description">Puts the map or turn card back where the stock Zeekr navigation shows its HUD map for your model (map window, junction window, AR window). Moving a slider switches to your own placement.</string>
-    <string name="settings_zeekr_hud_mode_card">tarjeta de giro</string>
     <string name="settings_zeekr_hud_mode_map">mapa</string>
-    <string name="settings_zeekr_hud_content">Contenido del HUD</string>
-    <string name="settings_zeekr_hud_content_map">Mapa de CarPlay</string>
-    <string name="settings_zeekr_hud_content_card">Tarjeta de giro de CarPlay</string>
-    <string name="settings_zeekr_hud_content_auto">Map, turn card near a turn</string>
-    <string name="settings_zeekr_hud_content_description">Drawn by CarPlay; changing this needs a reconnect. Shown only while CarPlay is guiding. By default, like the stock navigation: the map in the small window on the right of the HUD; the car shows its own turn arrow and distance. The turn card alone, or the map switching to the turn card about 300 m before a manoeuvre, can be chosen instead; its text can be small. In AR-HUD mode everything moves to the AR window.</string>
+    <string name="settings_zeekr_hud_content_description">The HUD shows the CarPlay map (drawn by the iPhone) only while CarPlay is guiding, in the stock navigation\'s map window; the car draws its own turn arrow and distance from ZeePlay\'s guidance. In AR-HUD mode the map moves to the AR window.</string>
     <string name="settings_zeekr_cluster_map_description">Shows the iPhone\'s CarPlay map on the instrument-cluster display.</string>
     <string name="settings_fit_screen_shape">Ajustar a la muesca y las esquinas redondeadas</string>
     <string name="settings_fit_screen_shape_description">Para un teléfono o una tableta usados como unidad principal. Aparta los botones y el dock de CarPlay de la muesca de la cámara y de las esquinas redondeadas; los mapas siguen llenando la pantalla. Una zona segura ajustada en el menú de la sesión tiene prioridad. Se aplica en la próxima conexión.</string>
@@ -1044,6 +1039,4 @@
     <string name="settings_zeekr_cluster_layout_center">Large map in the centre</string>
     <string name="settings_zeekr_cluster_layout_grid">Calibration grid (for photos)</string>
     <string name="settings_zeekr_cluster_layout_description">Automatic follows the cluster layout chosen in the car, as the stock navigation does. Right or centre can be forced; the map and the car arrow move to that window at once.</string>
-    <string name="settings_zeekr_cluster_auto_card">Turn card on the cluster near a turn</string>
-    <string name="settings_zeekr_cluster_auto_card_description">With the CarPlay map on the cluster: about 300 m before a manoeuvre the cluster switches to the CarPlay turn card, where the stock navigation shows its junction view, and back to the map after it. Needs a reconnect.</string>
 </resources>

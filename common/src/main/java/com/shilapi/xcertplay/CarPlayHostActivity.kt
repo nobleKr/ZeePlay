@@ -1733,11 +1733,8 @@ open class CarPlayHostActivity : ComponentActivity() {
                     markerYPercent = if (smallWindow) AirPlayPersistence.loadClusterSmallWindowMarkerYPercent(this)
                     else AirPlayPersistence.loadClusterMarkerYPercent(this),
                     windowSafeArea = zeekrPreset?.let { preset ->
-                        val content = AirPlayPersistence.loadClusterContent(this)
-                        val turnCard = CarPlayClusterDisplay.usesOfficialTurnCard(content)
-                        val autoCard = content == CarPlayClusterDisplay.Content.MAP &&
-                            ZeekrInteractionSettings.clusterAutoTurnCard(this);
-                        { w: Int, h: Int -> preset.safeArea(w, h, turnCard, autoCard) }
+                        val turnCard = CarPlayClusterDisplay.usesOfficialTurnCard(AirPlayPersistence.loadClusterContent(this));
+                        { w: Int, h: Int -> preset.safeArea(w, h, turnCard) }
                     },
                 )
                 val requested = streamAt(requestedScale)
