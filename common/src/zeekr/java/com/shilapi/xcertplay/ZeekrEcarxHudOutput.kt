@@ -85,10 +85,13 @@ internal class ZeekrEcarxHudOutput(private val context: Context) : WindshieldHud
             guidanceStatus.setActive(true)   // ICarFunction guidance-status announce (HUD/ZID navi-active gate)
         }
         val turnId = ZeekrEcarxTurnId.of(guidance)
-        val info = buildInfo(turnId, guidance.distanceMeters.toLong(), guidance.road)
+        val remainSeconds = guidance.remainingSeconds?.coerceAtLeast(0) ?: 0L
+        val remainMeters = guidance.remainingMeters?.coerceAtLeast(0) ?: 0L
+        val info = buildInfo(turnId, guidance.distanceMeters.toLong(), guidance.road, remainSeconds, remainMeters)
         safe("navInfo") { mUpdateNavInfo?.invoke(n, info) }
         // Windshield HUD: push the turn arrow + distance over ICarFunction (separate from the DIM).
-        guidanceStatus.updateTurn(ZeekrEcarxTurnId.tla(guidance), guidance.distanceMeters, guidance.road)
+        guidanceStatus.updateTurn(ZeekrEcarxTurnId.tla(guidance), guidance.distanceMeters, guidance.road,
+            remainSeconds, remainMeters)
         // Heartbeat log: on maneuver change or every ~3s, so the report shows whether guidance
         // actually keeps flowing (dist changing) or stalls, plus the raw icon vs mapped turnId.
         val now = android.os.SystemClock.uptimeMillis()
@@ -156,7 +159,9 @@ internal class ZeekrEcarxHudOutput(private val context: Context) : WindshieldHud
     }
 
     /** INavigationInfo via reflection Proxy: the vendor impl reads it through getters only. */
-    private fun buildInfo(turnId: Int, distMeters: Long, road: String): Any {
+    // getETA / getDistanceToDestination: the route's remaining seconds and meters, as the stock navigation
+    // fills them (NaviInfoToDim.mETA = routeRemain.time, mDistanceToDest = routeRemain.dist).
+    private fun buildInfo(turnId: Int, distMeters: Long, road: String, remainSeconds: Long, remainMeters: Long): Any {
         val cls = naviInfoCls!!
         return Proxy.newProxyInstance(cls.classLoader, arrayOf(cls)) { proxy, method, args ->
             if (method.declaringClass == Any::class.java) {
@@ -173,6 +178,8 @@ internal class ZeekrEcarxHudOutput(private val context: Context) : WindshieldHud
                 "getNextGuidancePointName" -> road
                 "getDistanceToNextGuidancePoint" -> distMeters
                 "getNavigationStatus" -> 0          // stock leaves naviStatus at 0
+                "getETA" -> remainSeconds
+                "getDistanceToDestination" -> remainMeters
                 else -> defaultFor(method.returnType)
             }
         }
