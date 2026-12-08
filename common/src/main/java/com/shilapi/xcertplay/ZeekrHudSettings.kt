@@ -21,6 +21,7 @@ object ZeekrHudSettings {
     private const val KEY_LAYOUT_X = "hud_layout_x_percent"
     private const val KEY_LAYOUT_Y = "hud_layout_y_percent"
     private const val KEY_DARK = "hud_dark_enabled"
+    private const val KEY_ROADS_ONLY = "hud_roads_only"
     private const val KEY_MODE = "hud_mode"
     private const val KEY_STOCK = "hud_stock_layout"
 
@@ -145,6 +146,9 @@ object ZeekrHudSettings {
         return r16(640 * pct / 100).coerceAtLeast(240) to r16(576 * pct / 100).coerceAtLeast(208)
     }
     fun darkEnabled(c: Context): Boolean = prefs(c).getBoolean(KEY_DARK, true)
+    /** Roads only on the HUD map, like the stock HUD: the dark map background dropped to black. On by default. */
+    fun roadsOnly(c: Context): Boolean = prefs(c).getBoolean(KEY_ROADS_ONLY, true)
+    fun setRoadsOnly(c: Context, on: Boolean) = prefs(c).edit().putBoolean(KEY_ROADS_ONLY, on).apply()
 
     fun setMapEnabled(c: Context, on: Boolean) = prefs(c).edit().putBoolean(KEY_MAP, on).apply()
     fun setCardEnabled(c: Context, on: Boolean) = setMode(c, if (on) MODE_CARD else MODE_MAP)

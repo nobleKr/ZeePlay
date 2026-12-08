@@ -129,6 +129,10 @@ CarPlay display streams the iPhone offers.
   ProjectionStatusCommunicator, ZeePlay calls ECARX `dimProjectionScreenRequest` with action 2 (cluster) or
   65282 (HUD) and item 1 while the CarPlay turn card is shown, 0 with the map. Stop/recovery are never
   sent. The stock navigation sends no position or size: the car picks the visible part itself.
+- **HUD map: roads only** (on by default, next connection): the stock HUD map draws only roads on black.
+  The HUD stream now goes through a TextureView whose layer paint is a levels colour matrix (black point 60
+  of 255): CarPlay's dark land, water and parks go black, which the projector does not light, and roads,
+  labels and the route line stay. Off: the plain SurfaceView as before.
 - In a stock HUD window the stream's edges fade to black over 16 px (of 1024), drawn by ZeePlay, like the
   soft edges of the stock masks.
 - The ZeePlay-drawn compact arrow is removed: the HUD shows only what the stock navigation shows (its map,

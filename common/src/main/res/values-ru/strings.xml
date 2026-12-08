@@ -1017,6 +1017,8 @@
     <string name="settings_zeekr_bt_pause_description">Музыкальный Bluetooth-плеер машины ставит iPhone на паузу, как только тот играет через CarPlay. Пока работает беспроводной CarPlay, Bluetooth машины выключается примерно через 10 с после подключения и включается, когда CarPlay завершается или перед следующим подключением. Другие Bluetooth-устройства на это время отключаются; звонки через CarPlay работают. Сопряжение не трогается. Применяется со следующего подключения.</string>
     <string name="settings_zeekr_hud_dark">Тёмный HUD на лобовом (экспериментально)</string>
     <string name="settings_zeekr_hud_dark_description">Просит CarPlay рисовать карту и карточку поворота для лобового стекла в тёмной теме, чтобы светились только дороги, стрелка и текст. Применяется после переподключения CarPlay.</string>
+    <string name="settings_zeekr_hud_roads_only">Карта на HUD: только дороги</string>
+    <string name="settings_zeekr_hud_roads_only_description">Как у штатного HUD: тёмная подложка карты убирается в чёрный, который проектор не светит, остаются только дороги, подписи и маршрут. Применяется при следующем подключении.</string>
     <string name="settings_zeekr_hud_size">HUD на лобовом · размер</string>
     <string name="settings_zeekr_hud_horizontal">HUD на лобовом · влево / вправо</string>
     <string name="settings_zeekr_hud_vertical">HUD на лобовом · вверх / вниз</string>

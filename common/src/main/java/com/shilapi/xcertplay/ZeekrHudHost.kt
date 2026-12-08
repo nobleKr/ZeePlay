@@ -47,7 +47,7 @@ class ZeekrHudHost(private val activity: Activity, private val sink: AndroidMedi
         }
         activity.runOnUiThread {
             if (presentation == null) {
-                val p = ZeekrHudPresentation(activity, display) { s -> activity.runOnUiThread { onSurface(s) } }
+                val p = ZeekrHudPresentation(activity, display, ZeekrHudSettings.roadsOnly(activity)) { s -> activity.runOnUiThread { onSurface(s) } }
                 p.setOnDismissListener { if (presentation === p) { presentation = null; onSurface(null) } }
                 runCatching { p.show(); presentation = p; lastLayout = null; p.setCovered(showing == SHOW_NONE) }
                     .onFailure { Log.w(TAG, "HUD presentation failed: ${it.message}") }

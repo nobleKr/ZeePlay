@@ -4985,6 +4985,11 @@ class DiPlayActivity : ComponentActivity(), AppAppearanceOwner {
             ZeekrHudSettings.setDarkEnabled(this, it)
             markReconnectNeeded()
         }
+        toggle(card, getString(R.string.settings_zeekr_hud_roads_only), getString(R.string.settings_zeekr_hud_roads_only_description),
+            ZeekrHudSettings.roadsOnly(this)) {
+            ZeekrHudSettings.setRoadsOnly(this, it)
+            markReconnectNeeded()
+        }
         // Live: the HUD host re-reads these every tick, so the driver can tune them while looking at the glass.
         // They edit the placement of the mode shown now (turn card or map); each mode keeps its own.
         val hudCard = ZeekrHudSettings.mode(this)

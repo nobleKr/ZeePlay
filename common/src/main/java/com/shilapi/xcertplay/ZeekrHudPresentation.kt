@@ -30,6 +30,11 @@ import com.shilapi.xcertplay.hud.zeekr.ZeekrHudPreset
 internal class ZeekrHudPresentation(
     context: Context,
     display: Display,
+    /**
+     * Roads only, like the stock HUD map: the stream goes through a TextureView whose layer paint drops the
+     * dark map background to black (unlit on the projector) and keeps roads, labels and the route.
+     */
+    private val roadsOnly: Boolean = false,
     private val onSurface: (Surface?) -> Unit,
 ) : Presentation(context, display) {
     /**
@@ -49,7 +54,7 @@ internal class ZeekrHudPresentation(
     )
 
     private var root: FrameLayout? = null
-    private var view: SurfaceView? = null
+    private var view: android.view.View? = null
     private var cover: android.view.View? = null
     private val edges = ArrayList<android.view.View>(4)
     private var covered = true
@@ -127,22 +132,62 @@ internal class ZeekrHudPresentation(
         }
     }
 
+    private var textureSurface: Surface? = null
+
+    /**
+     * A TextureView drawn through a "levels" colour matrix: every channel below [ROADS_ONLY_BLACK] of 255
+     * becomes 0 and the rest is stretched back to full range. CarPlay's dark map background (land, water,
+     * parks) is below it and goes black, which the projector does not light; roads, labels and the route
+     * line are brighter and stay. The decoder renders into the SurfaceTexture as into a SurfaceView.
+     */
+    private fun roadsOnlyView(): android.view.View {
+        val tv = android.view.TextureView(context)
+        val k = 255f / (255f - ROADS_ONLY_BLACK)
+        val off = -ROADS_ONLY_BLACK * k
+        val matrix = android.graphics.ColorMatrix(floatArrayOf(
+            k, 0f, 0f, 0f, off,
+            0f, k, 0f, 0f, off,
+            0f, 0f, k, 0f, off,
+            0f, 0f, 0f, 1f, 0f,
+        ))
+        tv.setLayerPaint(android.graphics.Paint().apply { colorFilter = android.graphics.ColorMatrixColorFilter(matrix) })
+        tv.surfaceTextureListener = object : android.view.TextureView.SurfaceTextureListener {
+            override fun onSurfaceTextureAvailable(texture: android.graphics.SurfaceTexture, width: Int, height: Int) {
+                Log.i(TAG, "HUD texture created (roads only)")
+                textureSurface = Surface(texture).also(onSurface)
+            }
+            override fun onSurfaceTextureSizeChanged(texture: android.graphics.SurfaceTexture, width: Int, height: Int) {
+                Log.i(TAG, "HUD texture ${width}x$height")
+            }
+            override fun onSurfaceTextureDestroyed(texture: android.graphics.SurfaceTexture): Boolean {
+                Log.i(TAG, "HUD texture destroyed")
+                onSurface(null)
+                textureSurface?.release()
+                textureSurface = null
+                return true
+            }
+            override fun onSurfaceTextureUpdated(texture: android.graphics.SurfaceTexture) = Unit
+        }
+        return tv
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        val surfaceView = SurfaceView(context)
-        surfaceView.holder.addCallback(object : SurfaceHolder.Callback {
-            override fun surfaceCreated(holder: SurfaceHolder) {
-                Log.i(TAG, "HUD surface created")
-                onSurface(holder.surface)
-            }
-            override fun surfaceChanged(holder: SurfaceHolder, format: Int, width: Int, height: Int) {
-                Log.i(TAG, "HUD surface ${width}x$height")
-            }
-            override fun surfaceDestroyed(holder: SurfaceHolder) {
-                Log.i(TAG, "HUD surface destroyed")
-                onSurface(null)
-            }
-        })
+        val surfaceView: android.view.View = if (roadsOnly) roadsOnlyView() else SurfaceView(context).also { sv ->
+            sv.holder.addCallback(object : SurfaceHolder.Callback {
+                override fun surfaceCreated(holder: SurfaceHolder) {
+                    Log.i(TAG, "HUD surface created")
+                    onSurface(holder.surface)
+                }
+                override fun surfaceChanged(holder: SurfaceHolder, format: Int, width: Int, height: Int) {
+                    Log.i(TAG, "HUD surface ${width}x$height")
+                }
+                override fun surfaceDestroyed(holder: SurfaceHolder) {
+                    Log.i(TAG, "HUD surface destroyed")
+                    onSurface(null)
+                }
+            })
+        }
         val frame = FrameLayout(context).apply { setBackgroundColor(Color.BLACK) }
         frame.addView(surfaceView, FrameLayout.LayoutParams(
             FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))
@@ -178,6 +223,8 @@ internal class ZeekrHudPresentation(
     companion object {
         const val TAG = "Zeekr-HUD"
         private const val UNCOVER_DELAY_MS = 400L
+        /** Levels black point for the roads-only HUD map, of 255 (CarPlay's dark land/water sit below it). */
+        private const val ROADS_ONLY_BLACK = 60f
         /** Edge fade width as a share of the HUD panel width: 16 px on the 1024 px panel. */
         private const val EDGE_FADE_FRACTION = 16f / 1024f
     }

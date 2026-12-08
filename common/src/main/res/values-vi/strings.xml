@@ -1126,6 +1126,8 @@
     <string name="settings_zeekr_bt_pause_description">The car Bluetooth music player pauses the iPhone whenever it plays through CarPlay. While wireless CarPlay runs, turn the car Bluetooth off about 10 s after connecting and back on when CarPlay ends or before the next connection. Other Bluetooth devices disconnect meanwhile; CarPlay calls keep working. Pairing is not touched. Applies at the next connection.</string>
     <string name="settings_zeekr_hud_dark">HUD kính chắn gió tối (thử nghiệm)</string>
     <string name="settings_zeekr_hud_dark_description">Asks CarPlay to draw the windshield map and turn card in dark mode, so only the roads, arrow and text light up. Reconnect CarPlay to apply.</string>
+    <string name="settings_zeekr_hud_roads_only">HUD map: roads only</string>
+    <string name="settings_zeekr_hud_roads_only_description">Like the stock HUD: the dark map background is dropped to black, which the projector does not light, so only roads, labels and the route show. Applied at the next connection.</string>
     <string name="settings_zeekr_hud_size">HUD kính chắn gió · kích thước</string>
     <string name="settings_zeekr_hud_horizontal">HUD kính chắn gió · trái / phải</string>
     <string name="settings_zeekr_hud_vertical">HUD kính chắn gió · lên / xuống</string>
