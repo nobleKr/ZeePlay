@@ -21,6 +21,10 @@ class ZeekrHudPresetTest {
         assertSame(ZeekrHudPreset.CM2E, ZeekrHudPreset.select("CM2E-A1", 800, 478))
         assertSame(ZeekrHudPreset.EF4S, ZeekrHudPreset.select("EF1E_4S", 1280, 640))
         assertSame(ZeekrHudPreset.CC1E, ZeekrHudPreset.select("CC1E", 1280, 640))
+        // V1230's EXCarParamImpl: the HMI 5.0 cars share 1280 x 640 with EF4S and CC1E.
+        assertSame(ZeekrHudPreset.EX, ZeekrHudPreset.select("EX1H", 1280, 640))
+        assertSame(ZeekrHudPreset.EX, ZeekrHudPreset.select("DC1E-A3-FR", 1280, 640))
+        assertSame(ZeekrHudPreset.EX_DUAL, ZeekrHudPreset.select(null, 1920, 960))
         assertSame(ZeekrHudPreset.CX1E, ZeekrHudPreset.select(null, 1439, 479))
         assertNull(ZeekrHudPreset.select(null, 1280, 360))
     }

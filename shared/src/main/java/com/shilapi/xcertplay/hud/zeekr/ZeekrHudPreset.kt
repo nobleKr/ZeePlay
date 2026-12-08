@@ -146,7 +146,21 @@ data class ZeekrHudPreset(
         val BX1E = ZeekrHudPreset("BX1E", 800, 480,
             map = Rect(559, 262, 748, 361), cross = Rect(79, 246, 748, 370), car = Point(653, 339))
 
-        val all = listOf(DEFAULT, CM2E, CC1E, CX1E, DC1E8155, EF4S, BX1E)
+        /**
+         * EXCarParamImpl (stock navigation V1230; vehicle types EX1H, DX1H, DC1E-A3, the HMI 5.0 cars), single
+         * lens HUD: a 1162 x 306 band at (59, 153), the car at 0.5 / 0.64 of it, and the HMI 5.0 masks
+         * hud_map_mask_navi_theme / hud_map_cross_mask_navi_theme(_srv). No AR variant of its own.
+         */
+        val EX = ZeekrHudPreset("EX", 1280, 640,
+            map = Rect(466, 235, 814, 378), cross = Rect(466, 184, 1211, 428), car = Point(640, 349),
+            srCross = Rect(463, 184, 817, 428))
+
+        /** EXCarParamImpl, dual-lens HUD (car config 158 = 128): a 1885 x 321 band at (17, 357), hud_double_* masks. */
+        val EX_DUAL = ZeekrHudPreset("EX dual", 1920, 960,
+            map = Rect(716, 428, 1204, 607), cross = Rect(716, 358, 1902, 677), car = Point(960, 562),
+            srCross = Rect(729, 358, 1191, 677))
+
+        val all = listOf(DEFAULT, CM2E, CC1E, CX1E, DC1E8155, EF4S, BX1E, EX, EX_DUAL)
 
         /**
          * The preset for this HUD display. Where several presets share a display size (800x478/480,
@@ -162,6 +176,7 @@ data class ZeekrHudPreset(
                 type.startsWith("DC1E8155") -> DC1E8155
                 type.startsWith("CM2E") -> CM2E
                 type.startsWith("CC1E") || type.startsWith("CS1E") -> CC1E
+                type.startsWith("EX1H") || type.startsWith("DX1H") || type.startsWith("DC1E-A3") -> EX
                 type.startsWith("EF") -> EF4S
                 else -> null
             }

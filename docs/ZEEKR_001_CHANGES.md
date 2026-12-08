@@ -69,6 +69,8 @@ CarPlay display streams the iPhone offers.
   | DC1E8155 | 800 × 480 | 565–778, 234–327 | 65–778, 211–334 | 683, 313 | — |
   | EF4S | 1280 × 640 | 841–1077, 281–440 | 190–1077, 281–448 | 962, 397 | 880–1090, 317–453 |
   | BX1E | 800 × 480 | 559–747, 262–360 | 79–747, 246–369 | 653, 339 | — |
+  | EX (EX1H, DX1H, DC1E-A3; stock navigation V1230) | 1280 × 640 | 466–813, 235–377 | 466–1210, 184–427 | 640, 349 | — |
+  | EX dual-lens HUD | 1920 × 960 | 716–1203, 428–606 | 716–1901, 358–676 | 960, 562 | — |
 
   The junction window also follows the HUD SR mode (ICarFunction 655362304 = 1) and junction side
   (671622144: 1 right, 2 left), as the stock cross masks do: right only = the map window widened, left
