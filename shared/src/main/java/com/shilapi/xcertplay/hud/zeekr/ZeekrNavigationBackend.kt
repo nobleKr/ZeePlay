@@ -51,7 +51,7 @@ object ZeekrNavigationBackend : NavigationHudBackend {
             val apple = route.currentApple()
             val guidance = ZeekrHudGuidance(
                 // AMap NEW_ICON vocabulary, not ours (one apart: unconverted, left and right were swapped).
-                icon = ZeekrHudTurnId.amapIcon(g.gaode),
+                icon = ZeekrHudTurnId.amapIcon(ZeekrTurnSide.mirror(g.gaode)),
                 roundaboutExit = roundaboutExitOf(g.gaode),
                 distanceMeters = g.distanceMeters,
                 road = g.road,

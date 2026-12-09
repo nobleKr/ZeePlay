@@ -22,14 +22,64 @@ internal object ZeekrDimProjection {
 
     @Volatile private var dim: Any? = null
     @Volatile private var unavailable = false
+    @Volatile private var callback: Any? = null
+
+    /**
+     * What the car last said about navigation on the HUD, as the stock navigation reads it
+     * (ProjectionStatusCommunicator.onProjectionScreenStateChange): 65281/65282 allowed, other HUD states
+     * (65280 reject, 65283 force stop) not; null until the car has said anything. The car's "HUD navigation
+     * info" setting drives it.
+     */
+    @Volatile var hudAllowed: Boolean? = null
+        private set
+    /** The same for the cluster map: states 1/2 projecting, 0/3 not; null until known. */
+    @Volatile var clusterAllowed: Boolean? = null
+        private set
+
+    /** Register for the car's projection states (once; reflection, nothing without the ECARX API). */
+    fun watch(context: Context) {
+        if (unavailable || callback != null) return
+        runCatching {
+            val instance = dimInstance(context) ?: return
+            val cbCls = Class.forName("com.ecarx.xui.adaptapi.diminteraction.DimInteraction\$IDimProjectionScreenCallback")
+            val cb = Proxy.newProxyInstance(cbCls.classLoader, arrayOf(cbCls)) { proxy, method, args ->
+                when (method.name) {
+                    "onProjectionScreenStateChange" -> { onState((args?.getOrNull(0) as? Int) ?: -1); null }
+                    "hashCode" -> System.identityHashCode(proxy)
+                    "equals" -> proxy === args?.getOrNull(0)
+                    "toString" -> "ZeePlayProjectionStateWatcher"
+                    else -> null
+                }
+            }
+            val ok = instance.javaClass.getMethod("registerProjectionScreenEventCallback", cbCls).invoke(instance, cb)
+            callback = cb
+            WheelKeyLog.note("DIM projection: watching car states (registered=$ok)")
+        }.onFailure { if (it is ClassNotFoundException || it is NoSuchMethodException) unavailable = true }
+    }
+
+    private fun onState(state: Int) {
+        when (state) {
+            1, 2 -> clusterAllowed = true
+            0, 3 -> clusterAllowed = false
+            HUD_IDLE, HUD_IN_PROGRESS -> hudAllowed = true
+            HUD_REJECT, HUD_FORCE_STOP -> hudAllowed = false
+        }
+        WheelKeyLog.note("DIM projection: car state $state (hud=$hudAllowed cluster=$clusterAllowed)")
+    }
+
+    private fun dimInstance(context: Context): Any? = dim ?: Class.forName("com.ecarx.xui.adaptapi.diminteraction.DimInteraction")
+        .getMethod("create", Context::class.java).invoke(null, context.applicationContext)?.also { dim = it }
+
+    private const val HUD_REJECT = 65280
+    private const val HUD_IDLE = 65281
+    private const val HUD_IN_PROGRESS = 65282
+    private const val HUD_FORCE_STOP = 65283
 
     /** Report projecting with ([crossShown]) or without the junction view; true when the call went out. */
     fun notify(context: Context, action: Int, crossShown: Boolean): Boolean {
         if (unavailable) return false
         return runCatching {
-            val instance = dim ?: Class.forName("com.ecarx.xui.adaptapi.diminteraction.DimInteraction")
-                .getMethod("create", Context::class.java).invoke(null, context.applicationContext)
-                ?.also { dim = it } ?: return false
+            val instance = dimInstance(context) ?: return false
             val infoCls = Class.forName("com.ecarx.xui.adaptapi.diminteraction.DimInteraction\$IProjectScreenInfo")
             val item = if (crossShown) 1 else 0
             val info = Proxy.newProxyInstance(infoCls.classLoader, arrayOf(infoCls)) { proxy, method, args ->

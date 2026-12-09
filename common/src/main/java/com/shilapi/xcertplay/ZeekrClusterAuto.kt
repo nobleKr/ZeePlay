@@ -23,7 +23,7 @@ import java.util.concurrent.TimeUnit
 internal class ZeekrClusterAuto(
     private val activity: Activity,
     private val controller: () -> CarPlayController?,
-    private val shift: (Int, Int, Boolean, ZeekrClusterPreset?) -> Unit = { _, _, _, _ -> },
+    private val shift: (Int, Int, Boolean, ZeekrClusterPreset?, ZeekrClusterPreset.Fade?) -> Unit = { _, _, _, _, _ -> },
 ) {
     private var lastShift: Pair<Int, Int>? = null
     private var lastSignals: String? = null
@@ -98,7 +98,10 @@ internal class ZeekrClusterAuto(
         }
         val grid = ZeekrInteractionSettings.clusterLayout(activity) == ZeekrInteractionSettings.CLUSTER_LAYOUT_GRID
         // Re-sent each tick (a no-op when unchanged) so a recreated cluster presentation gets it too.
-        shift(next.first, next.second, grid, p)
+        // Soft window edges like the stock masks, for the layout shown (none with the grid or no preset).
+        val fade = if (p == null || grid || !ZeekrInteractionSettings.clusterStockLayout(activity)) null
+            else if (centre) p.centerFade else p.sideFade
+        shift(next.first, next.second, grid, p, fade)
     }
 
     private fun isCentre(): Boolean = when (ZeekrInteractionSettings.clusterLayout(activity)) {

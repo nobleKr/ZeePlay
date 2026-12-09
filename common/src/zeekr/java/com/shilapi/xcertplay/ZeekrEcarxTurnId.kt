@@ -15,7 +15,8 @@ import com.shilapi.xcertplay.hud.ClusterTurnGuidance
  */
 internal object ZeekrEcarxTurnId {
 
-    fun of(guidance: ClusterTurnGuidance): Int = when (val icon = guidance.icon) {
+    // The side is swapped back first (ZeekrTurnSide): on the car the arrows came out mirrored.
+    fun of(guidance: ClusterTurnGuidance): Int = when (val icon = com.shilapi.xcertplay.hud.zeekr.ZeekrTurnSide.mirror(guidance.icon)) {
         0 -> 0                                   // NONE -> no arrow
         1 -> 102                                 // LEFT
         2 -> 103                                 // RIGHT
@@ -39,7 +40,7 @@ internal object ZeekrEcarxTurnId {
      * HUD reads (IdtTLAMainAction.vFirstTurn). Different code space from [of]: 2 TurnLeft, 3 TurnRight,
      * 4/5 Slight, 6/7 Hard, 8 UTurn, 9 Continue, 11 EntryRing, 12 LeaveRing, 15 ArriveDestination.
      */
-    fun tla(guidance: ClusterTurnGuidance): Int = when (val icon = guidance.icon) {
+    fun tla(guidance: ClusterTurnGuidance): Int = when (val icon = com.shilapi.xcertplay.hud.zeekr.ZeekrTurnSide.mirror(guidance.icon)) {
         1 -> 2             // LEFT -> TurnLeft
         2 -> 3             // RIGHT -> TurnRight
         3 -> 4             // SLIGHT_LEFT -> SlightLeft

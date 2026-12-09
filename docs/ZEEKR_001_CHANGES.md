@@ -134,6 +134,15 @@ CarPlay display streams the iPhone offers.
   The HUD stream now goes through a TextureView whose layer paint is a levels colour matrix (black point 60
   of 255): CarPlay's dark land, water and parks go black, which the projector does not light, and roads,
   labels and the route line stay. Off: the plain SurfaceView as before.
+- **Car arrows mirrored back** (`ZeekrTurnSide`): on the 001 the car's own TBT arrows came out left for
+  right with Google Maps and Apple Maps although the codes match the stock navigation; the side is swapped
+  back before every Zeekr mapping (ECARX turn id, TLA, AMap broadcast). BYD outputs are unchanged.
+- **HUD only when the car allows it**: ZeePlay watches the car's projection states as the stock navigation
+  (IDimProjectionScreenCallback: 65281/65282 HUD navigation allowed, 65280/65283 not), so with the car's
+  *HUD navigation info* off the HUD stays empty; while refused it asks again every 30 s during a route.
+- **Cluster edges**: soft edges like the stock masks (V1230: side 1784→1858 … 2174→2245 × 125→198 …
+  392→465; centre 843→909 and 1651→1717), and black instead of the light placeholder where the moved
+  centre stream leaves the panel uncovered (the white strip under the centre map).
 - In a stock HUD window the stream's edges fade to black over 16 px (of 1024), drawn by ZeePlay, like the
   soft edges of the stock masks.
 - The ZeePlay-drawn compact arrow is removed: the HUD shows only what the stock navigation shows (its map,

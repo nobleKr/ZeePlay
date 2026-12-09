@@ -36,6 +36,7 @@ class ZeekrHudHost(private val activity: Activity, private val sink: AndroidMedi
 
     /** Show the HUD presentation and start the pump; no-op without a HUD display. */
     fun start() {
+        ZeekrDimProjection.watch(activity)
         // One HUD host at a time: a host left from an earlier screen or session is stopped first.
         synchronized(Companion) {
             live?.takeIf { it !== this }?.stop()
@@ -155,6 +156,9 @@ class ZeekrHudHost(private val activity: Activity, private val sink: AndroidMedi
     /** The content to show now, from the mode, guidance and (auto) the distance to the manoeuvre. */
     private fun wantedContent(): Int {
         if (!CarPlayNavigationState.guiding) { nearTurn = false; return SHOW_NONE }
+        // The car's "HUD navigation info" setting off: the car rejects/stops HUD projection, as for the
+        // stock navigation, which then shows nothing on the HUD.
+        if (ZeekrDimProjection.hudAllowed == false) return SHOW_NONE
         return when (ZeekrHudSettings.mode(activity)) {
             ZeekrHudSettings.MODE_CARD -> ZeekrHudSettings.MODE_CARD
             ZeekrHudSettings.MODE_MAP -> if (ZeekrHudSettings.mapEnabled(activity)) ZeekrHudSettings.MODE_MAP else SHOW_NONE
@@ -170,8 +174,19 @@ class ZeekrHudHost(private val activity: Activity, private val sink: AndroidMedi
         }
     }
 
+    private var lastHudAskMs = 0L
+
     private fun apply() {
         val guiding = CarPlayNavigationState.guiding
+        // While the car refuses HUD navigation, ask again now and then during a route, so turning the car's
+        // setting back on brings the map back without a reconnect.
+        if (guiding && ZeekrDimProjection.hudAllowed == false) {
+            val now = android.os.SystemClock.uptimeMillis()
+            if (now - lastHudAskMs > HUD_ASK_AGAIN_MS) {
+                lastHudAskMs = now
+                ZeekrDimProjection.notify(activity, ZeekrDimProjection.ACTION_HUD, false)
+            }
+        }
         val next = wantedContent()
         val card = next == ZeekrHudSettings.MODE_CARD
         val map = next == ZeekrHudSettings.MODE_MAP
@@ -252,6 +267,7 @@ class ZeekrHudHost(private val activity: Activity, private val sink: AndroidMedi
     companion object {
         @Volatile private var live: ZeekrHudHost? = null
         private const val SHOW_NONE = -1
+        private const val HUD_ASK_AGAIN_MS = 30_000L
         private const val TAG = "Zeekr-HUD"
         private val ALL_HUD_STREAM_TYPES =
             listOf(AirPlayInfoPlist.STREAM_TYPE_CARD_SCREEN, AirPlayInfoPlist.STREAM_TYPE_MAP_SCREEN)

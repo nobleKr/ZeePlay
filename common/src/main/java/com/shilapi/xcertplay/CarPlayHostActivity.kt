@@ -5909,10 +5909,11 @@ open class CarPlayHostActivity : ComponentActivity() {
         // Zeekr cluster like the stock navigation: day/night and the turn card near a manoeuvre.
         zeekrClusterAuto?.stop()
         zeekrClusterAuto = if (com.shilapi.xcertplay.host.BuildConfig.IS_ZEEKR)
-            ZeekrClusterAuto(this, { controller }) { dx, dy, grid, preset ->
+            ZeekrClusterAuto(this, { controller }) { dx, dy, grid, preset, fade ->
                 runOnUiThread {
                     clusterPresentation?.setStreamShift(dx, dy)
                     clusterPresentation?.setCalibrationGrid(grid, preset)
+                    clusterPresentation?.setWindowFade(fade?.outer, fade?.inner)
                 }
             }.also { runCatching { it.start() } } else null
         MapMirrors.reapply()

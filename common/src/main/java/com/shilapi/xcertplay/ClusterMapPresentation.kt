@@ -204,6 +204,40 @@ internal class ClusterMapPresentation(
     private var streamShift = 0 to 0
     private var calibrationRoot: FrameLayout? = null
     private var calibrationGrid: View? = null
+    private var fadeViews: List<View> = emptyList()
+    private var fadeKey: String? = null
+
+    /**
+     * Zeekr: soft edges like the stock mask's, from [outer] (black) to [inner] (clear), in panel pixels;
+     * null removes them. Drawn over the stream on the panel (not moved with it).
+     */
+    fun setWindowFade(outer: IntArray?, inner: IntArray?) {
+        val root = calibrationRoot ?: return
+        val key = if (outer == null || inner == null) null else outer.joinToString() + "|" + inner.joinToString()
+        if (key == fadeKey) return
+        fadeKey = key
+        fadeViews.forEach(root::removeView)
+        fadeViews = emptyList()
+        if (outer == null || inner == null) return
+        val black = android.graphics.Color.BLACK
+        val clear = android.graphics.Color.TRANSPARENT
+        fun band(l: Int, t: Int, r: Int, b: Int, o: android.graphics.drawable.GradientDrawable.Orientation): View? {
+            if (r - l <= 0 || b - t <= 0) return null
+            return View(context).apply {
+                background = android.graphics.drawable.GradientDrawable(o, intArrayOf(black, clear))
+                root.addView(this, FrameLayout.LayoutParams(r - l, b - t, Gravity.TOP or Gravity.LEFT).apply {
+                    leftMargin = l; topMargin = t
+                })
+            }
+        }
+        fadeViews = listOfNotNull(
+            band(outer[0], outer[1], inner[0], outer[3], android.graphics.drawable.GradientDrawable.Orientation.LEFT_RIGHT),
+            band(inner[2], outer[1], outer[2], outer[3], android.graphics.drawable.GradientDrawable.Orientation.RIGHT_LEFT),
+            band(inner[0], outer[1], inner[2], inner[1], android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM),
+            band(inner[0], inner[3], inner[2], outer[3], android.graphics.drawable.GradientDrawable.Orientation.BOTTOM_TOP),
+        )
+        Log.i(TAG, "cluster window fade $key")
+    }
 
     /** Zeekr: show or hide the calibration grid (ZeekrClusterGridView) over the stream. */
     fun setCalibrationGrid(on: Boolean, preset: com.shilapi.xcertplay.hud.zeekr.ZeekrClusterPreset?) {
@@ -226,6 +260,9 @@ internal class ClusterMapPresentation(
         val video = videoView as? SurfaceView ?: return
         if (streamShift == dx to dy) return
         streamShift = dx to dy
+        // The panel area the moved stream leaves uncovered must be black (unlit), not the light placeholder:
+        // it showed as a white strip under the centre map.
+        (video.parent as? View)?.setBackgroundColor(android.graphics.Color.BLACK)
         val size = sizeOf(display)
         video.layoutParams = FrameLayout.LayoutParams(size.x, size.y, Gravity.TOP or Gravity.LEFT).apply {
             leftMargin = dx

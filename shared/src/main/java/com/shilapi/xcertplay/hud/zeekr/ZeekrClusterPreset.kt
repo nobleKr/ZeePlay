@@ -46,7 +46,16 @@ data class ZeekrClusterPreset(
     val centerWindow: IntArray? = null,
     val centerArrowXFraction: Double = 0.5,
     val centerArrowYFraction: Double = 0.65,
+    /**
+     * The stock mask's soft edge for each layout, in panel pixels: [outer] is where the mask starts to let
+     * the map through, [inner] where it is fully clear (left, top, right, bottom). Measured from the stock
+     * navigation V1230 masks (dim_map_mask_night_s8295 at 2x, dim_map_mask_navi_theme_night).
+     */
+    val sideFade: Fade? = null,
+    val centerFade: Fade? = null,
 ) {
+    data class Fade(val outer: IntArray, val inner: IntArray)
+
     /**
      * How far to move the whole cluster stream on the panel so that its car (placed by the side-layout
      * safe area at the stock side car position) lands on the stock centre-layout car position, in panel
@@ -115,7 +124,9 @@ data class ZeekrClusterPreset(
         val WIDE = ZeekrClusterPreset("wide", 2560, 536, 1794, 161, 2206, 414, 0.78125, 0.668,
             crossLeft = 1750, crossTop = 116, crossRight = 2250, crossBottom = 456,
             // dim_map_mask_navi_theme_s8295: clear from x 845 to 1715 over the full height; centre 0.5 / 0.65.
-            centerWindow = intArrayOf(845, 0, 1715, 536))
+            centerWindow = intArrayOf(845, 0, 1715, 536),
+            sideFade = Fade(intArrayOf(1784, 125, 2245, 465), intArrayOf(1858, 198, 2174, 392)),
+            centerFade = Fade(intArrayOf(843, 0, 1717, 536), intArrayOf(909, 0, 1651, 536)))
 
         /** 1920 x 720 cluster: EF4SCarParamImpl (EF models). Mask dim_map_mask_*_ef4s; centre 0.83645 / 0.601. */
         val EF = ZeekrClusterPreset("EF", 1920, 720, 1408, 233, 1803, 467, 0.83645, 0.601,
