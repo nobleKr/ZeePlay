@@ -57,6 +57,7 @@
     <string name="settings_ambient_behavior_idle_car">15 秒沒有音樂：燈光恢復為車輛自己的設定，音樂開始後 ZeePlay 會再次接管。</string>
     <string name="settings_ambient_car_rhythm_description">播放 CarPlay 音樂時，啟用車輛原廠的氛圍燈音樂律動，顏色與效果使用車輛氛圍燈選單中的設定（需在其中開啟音樂律動）。期間 ZeePlay 不直接控制燈光。開啟時會檢查。僅當車機不允許 ZeePlay 自行啟動律動時，才需要車機網路 ADB。</string>
     <string name="settings_ambient_car_rhythm_unavailable">車輛音樂律動無法使用：ZeePlay 無法自行啟動律動，並且沒有網路 ADB 權限或車機音訊服務不支援所需呼叫。未儲存任何設定。</string>
+    <string name="settings_ask_which_iphone_description">適合多位駕駛共用的車輛：配對了多部 iPhone 時，ZeePlay 會在啟動無線 CarPlay 前詢問要連線哪一部。只有一部 iPhone 連著車輛藍牙時直接連線，不再詢問；否則 8\u00A0秒後連線上次使用的 iPhone。下次 ZeePlay 連線時生效。</string>
     <string name="settings_auto_car_hotspot_system_description">開啟 ZeePlay 時及無線連線前開啟已儲存的車輛熱點。ZeePlay 需要 Android 的「修改系統設定」權限；不需要 ADB。若要在完全重新啟動後也有熱點，請同時開啟「車輛啟動後開啟 ZeePlay」。熱點不會自動關閉。</string>
     <string name="settings_auto_car_hotspot_vehicle_description">開啟或返回 ZeePlay 時，以及無線連線前，嘗試透過原廠服務開啟車機熱點。此服務不需 ADB 或「修改系統設定」權限，支援情況取決於車機韌體。不會自動關閉熱點。</string>
     <string name="settings_background_update_checks_description">ZeePlay 每天會在 GitHub 上檢查一次新版本，並顯示在主畫面上。未經你點選，絕不會下載。</string>

@@ -56,6 +56,7 @@
     <string name="settings_ambient_behavior_idle_car">音楽が15秒ないとき：ライトは車本来の設定に戻り、音楽が始まるとZeePlayが再び制御します。</string>
     <string name="settings_ambient_car_rhythm_description">CarPlay の音楽再生中は、車両純正のアンビエントライト音楽リズムが動作し、色と効果は車両のアンビエントライトメニューの設定に従います（そこで音楽リズムをオンにしてください）。その間、ZeePlay はライトを制御しません。オンにするときに確認します。車両のネットワーク ADB は、ヘッドユニットが ZeePlay 自身によるリズムの開始を許可しない場合にのみ必要です。</string>
     <string name="settings_ambient_car_rhythm_unavailable">車両の音楽リズムは使用できません。ZeePlay 自身では開始できず、さらに ZeePlay のネットワーク ADB アクセス、またはヘッドユニットのオーディオサービス呼び出しがありません。何も保存されていません。</string>
+    <string name="settings_ask_which_iphone_description">複数のドライバーで共有する車向け：複数のiPhoneがペアリングされているとき、ワイヤレスCarPlayを開始する前に接続するiPhoneを確認します。車のBluetoothに接続中のiPhoneが1台だけなら確認せずに接続し、それ以外は8\u00A0秒後に前回使ったiPhoneに接続します。次回ZeePlayが接続するときから適用されます。</string>
     <string name="settings_auto_car_hotspot_system_description">ZeePlay を開いたときとワイヤレス接続の前に、保存済みの車のホットスポットをオンにします。Android の「システム設定の変更」へのアクセスが必要です。ADB は不要です。完全に再起動した後もホットスポットを使うには、車の起動後に ZeePlay を開く設定もオンにしてください。ホットスポットは自動ではオフになりません。</string>
     <string name="settings_auto_car_hotspot_vehicle_description">ZeePlay を開いたときや戻ったとき、無線接続の前に、車載サービスでホットスポットの起動を試みます。このサービスには ADB やシステム設定の変更権限は不要です。対応状況は車載機のファームウェアによって異なります。ホットスポットは自動でオフになりません。</string>
     <string name="settings_car_bluetooth_audio_description">ZeePlayがiPhoneにCarPlay音声の出力先を提供しないことで、音楽・ナビ・通話を車とiPhoneのBluetooth接続で再生します。iPhoneを車とペアリングしたまま、車の音声入力をBluetoothにしてください。音がiPhone本体から出る場合はオフにしてください。セッション中にこの変更を適用すると、CarPlayを再接続します。</string>

@@ -1,6 +1,6 @@
 # CarPlay · 极氪 OS 7.2.5 定制版
 
-[English](README.md) · [简体中文](README.zh-CN.md) · [繁體中文](README.zh-TW.md)
+[English](README.md) · [简体中文](README.zh-CN.md) · [繁體中文](README.zh-TW.md) · [日本語](README.ja.md)
 
 **面向 Zeekr OS 7.2.5 车机适配的 CarPlay 应用**，支持有线与无线连接，重点优化极氪车机上的界面体验、媒体中心联动、热点连接和原生车辆数据接入。
 
