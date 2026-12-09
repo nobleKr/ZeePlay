@@ -140,6 +140,8 @@ CarPlay display streams the iPhone offers.
 - **HUD only when the car allows it**: ZeePlay watches the car's projection states as the stock navigation
   (IDimProjectionScreenCallback: 65281/65282 HUD navigation allowed, 65280/65283 not), so with the car's
   *HUD navigation info* off the HUD stays empty; while refused it asks again every 30 s during a route.
+  Until the car has answered, nothing is shown: ZeePlay asks first and waits up to 3 s (then shows the map
+  anyway, for a car that never reports), so nothing flashes on the HUD when the answer is no.
 - **Cluster edges**: soft edges like the stock masks (V1230: side 1784→1858 … 2174→2245 × 125→198 …
   392→465; centre 843→909 and 1651→1717), and black instead of the light placeholder where the moved
   centre stream leaves the panel uncovered (the white strip under the centre map).

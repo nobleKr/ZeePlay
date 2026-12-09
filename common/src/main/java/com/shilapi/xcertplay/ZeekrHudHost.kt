@@ -154,11 +154,29 @@ class ZeekrHudHost(private val activity: Activity, private val sink: AndroidMedi
     private var nearTurn = false
 
     /** The content to show now, from the mode, guidance and (auto) the distance to the manoeuvre. */
+    private var hudAskedAtMs = 0L
+    private var hudNoAnswerLogged = false
+
     private fun wantedContent(): Int {
-        if (!CarPlayNavigationState.guiding) { nearTurn = false; return SHOW_NONE }
+        if (!CarPlayNavigationState.guiding) { nearTurn = false; hudAskedAtMs = 0L; return SHOW_NONE }
         // The car's "HUD navigation info" setting off: the car rejects/stops HUD projection, as for the
         // stock navigation, which then shows nothing on the HUD.
         if (ZeekrDimProjection.hudAllowed == false) return SHOW_NONE
+        // Not known yet: ask the car first (projection start on the HUD, as the stock navigation sends it)
+        // and show nothing until it answers, so nothing flashes on the HUD when it says no. Without an answer
+        // within HUD_ANSWER_WAIT_MS (a car that never reports) the map is shown anyway.
+        if (ZeekrDimProjection.hudAllowed == null) {
+            val now = android.os.SystemClock.uptimeMillis()
+            if (hudAskedAtMs == 0L) {
+                hudAskedAtMs = now
+                ZeekrDimProjection.notify(activity, ZeekrDimProjection.ACTION_HUD, false)
+            }
+            if (now - hudAskedAtMs < HUD_ANSWER_WAIT_MS) return SHOW_NONE
+            if (!hudNoAnswerLogged) {
+                hudNoAnswerLogged = true
+                WheelKeyLog.note("HUD host: no HUD projection answer from the car in ${HUD_ANSWER_WAIT_MS} ms; showing the map")
+            }
+        }
         return when (ZeekrHudSettings.mode(activity)) {
             ZeekrHudSettings.MODE_CARD -> ZeekrHudSettings.MODE_CARD
             ZeekrHudSettings.MODE_MAP -> if (ZeekrHudSettings.mapEnabled(activity)) ZeekrHudSettings.MODE_MAP else SHOW_NONE
@@ -268,6 +286,7 @@ class ZeekrHudHost(private val activity: Activity, private val sink: AndroidMedi
         @Volatile private var live: ZeekrHudHost? = null
         private const val SHOW_NONE = -1
         private const val HUD_ASK_AGAIN_MS = 30_000L
+        private const val HUD_ANSWER_WAIT_MS = 3_000L
         private const val TAG = "Zeekr-HUD"
         private val ALL_HUD_STREAM_TYPES =
             listOf(AirPlayInfoPlist.STREAM_TYPE_CARD_SCREEN, AirPlayInfoPlist.STREAM_TYPE_MAP_SCREEN)
