@@ -99,8 +99,9 @@ internal class ZeekrClusterAuto(
         val grid = ZeekrInteractionSettings.clusterLayout(activity) == ZeekrInteractionSettings.CLUSTER_LAYOUT_GRID
         // Re-sent each tick (a no-op when unchanged) so a recreated cluster presentation gets it too.
         // Soft window edges like the stock masks, for the layout shown (none with the grid or no preset).
-        val fade = if (p == null || grid || !ZeekrInteractionSettings.clusterStockLayout(activity)) null
-            else if (centre) p.centerFade else p.sideFade
+        // No mask of our own: the car's DIM already masks the projected map on both layouts (ours doubled it
+        // on the side and skewed the centre). The presets keep the mask numbers for reference.
+        val fade: ZeekrClusterPreset.Fade? = null
         shift(next.first, next.second, grid, p, fade)
     }
 

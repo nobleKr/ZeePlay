@@ -54,7 +54,26 @@ internal class ZeekrEcarxHudOutput(private val context: Context) : WindshieldHud
     override fun update(guidance: ClusterTurnGuidance?) {
         if (released) return
         if (!announced) { announced = true; WheelKeyLog.note("Ecarx HUD: guidance wired (guidance=${guidance != null})") }
-        handler.post { render(guidance) }
+        handler.post { lastGuidance = guidance; render(guidance) }
+    }
+
+    // The iPhone sends the route's time left only now and then: re-send the last guidance on a timer so the
+    // time left (counted from the arrival time) keeps going down on the cluster and the HUD.
+    private var lastGuidance: ClusterTurnGuidance? = null
+    private val refresh = object : Runnable {
+        override fun run() {
+            if (released) return
+            lastGuidance?.let { render(it) }
+            handler.postDelayed(this, REFRESH_MS)
+        }
+    }
+    init { handler.postDelayed(refresh, REFRESH_MS) }
+
+    /** Route time left in seconds: from the iPhone's arrival time when it sent one, else its last time left. */
+    private fun remainingSeconds(g: ClusterTurnGuidance): Long {
+        val arrival = g.arrivalEpochSeconds
+        if (arrival != null && arrival > 0) return (arrival - System.currentTimeMillis() / 1000L).coerceAtLeast(0)
+        return g.remainingSeconds?.coerceAtLeast(0) ?: 0L
     }
 
     override fun release() {
@@ -85,7 +104,7 @@ internal class ZeekrEcarxHudOutput(private val context: Context) : WindshieldHud
             guidanceStatus.setActive(true)   // ICarFunction guidance-status announce (HUD/ZID navi-active gate)
         }
         val turnId = ZeekrEcarxTurnId.of(guidance)
-        val remainSeconds = guidance.remainingSeconds?.coerceAtLeast(0) ?: 0L
+        val remainSeconds = remainingSeconds(guidance)
         val remainMeters = guidance.remainingMeters?.coerceAtLeast(0) ?: 0L
         val info = buildInfo(turnId, guidance.distanceMeters.toLong(), guidance.road, remainSeconds, remainMeters)
         safe("navInfo") { mUpdateNavInfo?.invoke(n, info) }
@@ -97,7 +116,8 @@ internal class ZeekrEcarxHudOutput(private val context: Context) : WindshieldHud
         val now = android.os.SystemClock.uptimeMillis()
         if (turnId != lastTurnId || now - lastLogMs > 3000L) {
             lastTurnId = turnId; lastLogMs = now
-            WheelKeyLog.note("Ecarx HUD: push icon=${guidance.icon} turnId=$turnId dist=${guidance.distanceMeters} road=${guidance.road}")
+            WheelKeyLog.note("Ecarx HUD: push icon=${guidance.icon} turnId=$turnId dist=${guidance.distanceMeters} road=${guidance.road} " +
+                "remain=${remainSeconds}s/${remainMeters}m arrival=${guidance.arrivalEpochSeconds} phoneRemain=${guidance.remainingSeconds}")
         }
     }
 
@@ -204,5 +224,6 @@ internal class ZeekrEcarxHudOutput(private val context: Context) : WindshieldHud
 
     private companion object {
         private const val TAG = "Zeekr-EcarxHUD"
+        private const val REFRESH_MS = 10_000L
     }
 }

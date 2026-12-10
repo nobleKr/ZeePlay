@@ -139,12 +139,17 @@ CarPlay display streams the iPhone offers.
   back before every Zeekr mapping (ECARX turn id, TLA, AMap broadcast). BYD outputs are unchanged.
 - **HUD only when the car allows it**: ZeePlay watches the car's projection states as the stock navigation
   (IDimProjectionScreenCallback: 65281/65282 HUD navigation allowed, 65280/65283 not), so with the car's
-  *HUD navigation info* off the HUD stays empty; while refused it asks again every 30 s during a route.
-  Until the car has answered, nothing is shown: ZeePlay asks first and waits up to 3 s (then shows the map
-  anyway, for a car that never reports), so nothing flashes on the HUD when the answer is no.
-- **Cluster edges**: soft edges like the stock masks (V1230: side 1784→1858 … 2174→2245 × 125→198 …
-  392→465; centre 843→909 and 1651→1717), and black instead of the light placeholder where the moved
-  centre stream leaves the panel uncovered (the white strip under the centre map).
+  *HUD navigation info* off the HUD stays empty. The callback only reports changes, so at start ZeePlay
+  reads that setting directly, as the stock navigation's isHUDNaviEnable() does (ICarFunction 654508800,
+  SETTING_FUNC_HUD_DISPLAY_NAVI: 1 on, 0 off), every tick; it does not ask again while refused. Only on a
+  car without that setting does it ask first and wait up to 3 s (then shows the map anyway).
+- **Cluster edges**: no mask of ZeePlay's own. The car's DIM already masks the projected map on both
+  layouts; a second mask drawn by ZeePlay doubled the side edges and skewed the centre (tried in V1230
+  numbers: side 1784→1858 … 2174→2245, centre 843→909 and 1651→1717; kept in the presets for reference).
+  Black instead of the light placeholder where the moved centre stream leaves the panel uncovered (the
+  white strip under the centre map).
+- **Time left on the cluster and HUD** (INavigationInfo getETA, TLA vRouteRemain): counted from the
+  iPhone's arrival time and re-sent every 10 s, since the iPhone sends its time left only now and then.
 - In a stock HUD window the stream's edges fade to black over 16 px (of 1024), drawn by ZeePlay, like the
   soft edges of the stock masks.
 - The ZeePlay-drawn compact arrow is removed: the HUD shows only what the stock navigation shows (its map,

@@ -159,13 +159,13 @@ class ZeekrHudHost(private val activity: Activity, private val sink: AndroidMedi
 
     private fun wantedContent(): Int {
         if (!CarPlayNavigationState.guiding) { nearTurn = false; hudAskedAtMs = 0L; return SHOW_NONE }
-        // The car's "HUD navigation info" setting off: the car rejects/stops HUD projection, as for the
-        // stock navigation, which then shows nothing on the HUD.
-        if (ZeekrDimProjection.hudAllowed == false) return SHOW_NONE
-        // Not known yet: ask the car first (projection start on the HUD, as the stock navigation sends it)
-        // and show nothing until it answers, so nothing flashes on the HUD when it says no. Without an answer
-        // within HUD_ANSWER_WAIT_MS (a car that never reports) the map is shown anyway.
-        if (ZeekrDimProjection.hudAllowed == null) {
+        // The car's "HUD navigation info" setting off, or the car refused/stopped HUD projection: nothing,
+        // as the stock navigation shows nothing on the HUD then (MultiMapUtil.isHUDNaviEnable()).
+        val permitted = ZeekrDimProjection.hudPermitted(activity)
+        if (permitted == false) return SHOW_NONE
+        // Neither the setting nor an answer known (a car without the setting): ask the car first and show
+        // nothing until it answers; without an answer within HUD_ANSWER_WAIT_MS the map is shown anyway.
+        if (permitted == null) {
             val now = android.os.SystemClock.uptimeMillis()
             if (hudAskedAtMs == 0L) {
                 hudAskedAtMs = now
@@ -192,19 +192,10 @@ class ZeekrHudHost(private val activity: Activity, private val sink: AndroidMedi
         }
     }
 
-    private var lastHudAskMs = 0L
-
     private fun apply() {
+        // The car reports changes of its HUD setting on the projection callback and the setting is read
+        // directly each tick, so nothing is asked again while it says no (the stock navigation does not either).
         val guiding = CarPlayNavigationState.guiding
-        // While the car refuses HUD navigation, ask again now and then during a route, so turning the car's
-        // setting back on brings the map back without a reconnect.
-        if (guiding && ZeekrDimProjection.hudAllowed == false) {
-            val now = android.os.SystemClock.uptimeMillis()
-            if (now - lastHudAskMs > HUD_ASK_AGAIN_MS) {
-                lastHudAskMs = now
-                ZeekrDimProjection.notify(activity, ZeekrDimProjection.ACTION_HUD, false)
-            }
-        }
         val next = wantedContent()
         val card = next == ZeekrHudSettings.MODE_CARD
         val map = next == ZeekrHudSettings.MODE_MAP
@@ -285,7 +276,6 @@ class ZeekrHudHost(private val activity: Activity, private val sink: AndroidMedi
     companion object {
         @Volatile private var live: ZeekrHudHost? = null
         private const val SHOW_NONE = -1
-        private const val HUD_ASK_AGAIN_MS = 30_000L
         private const val HUD_ANSWER_WAIT_MS = 3_000L
         private const val TAG = "Zeekr-HUD"
         private val ALL_HUD_STREAM_TYPES =

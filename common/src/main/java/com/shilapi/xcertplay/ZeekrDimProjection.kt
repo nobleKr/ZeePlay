@@ -31,6 +31,33 @@ internal object ZeekrDimProjection {
      * info" setting drives it.
      */
     @Volatile var hudAllowed: Boolean? = null
+
+    /** ICarFunction SETTING_FUNC_HUD_DISPLAY_NAVI: the car's "HUD navigation info" switch (1 on, 0 off). */
+    const val FUNCTION_HUD_DISPLAY_NAVI = 654508800
+
+    /**
+     * Whether the car lets navigation onto the HUD now, like the stock navigation's isHUDNaviEnable():
+     * the car's answer on the projection callback when it said no, otherwise its "HUD navigation info"
+     * setting, read directly (the callback only reports changes, so it says nothing at start).
+     * null: neither is known.
+     */
+    fun hudPermitted(context: Context): Boolean? {
+        if (hudAllowed == false) return false
+        val setting = ZeekrHudArMode.value(context, FUNCTION_HUD_DISPLAY_NAVI)
+        noteSetting(setting)
+        return when (setting) {
+            1 -> true
+            0 -> false
+            else -> hudAllowed
+        }
+    }
+
+    @Volatile private var lastSetting: Int? = Int.MIN_VALUE
+    private fun noteSetting(value: Int?) {
+        if (value == lastSetting) return
+        lastSetting = value
+        WheelKeyLog.note("DIM projection: car HUD navigation setting f$FUNCTION_HUD_DISPLAY_NAVI=$value")
+    }
         private set
     /** The same for the cluster map: states 1/2 projecting, 0/3 not; null until known. */
     @Volatile var clusterAllowed: Boolean? = null
