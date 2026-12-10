@@ -31,6 +31,7 @@ internal object ZeekrDimProjection {
      * info" setting drives it.
      */
     @Volatile var hudAllowed: Boolean? = null
+        private set
 
     /** ICarFunction SETTING_FUNC_HUD_DISPLAY_NAVI: the car's "HUD navigation info" switch (1 on, 0 off). */
     const val FUNCTION_HUD_DISPLAY_NAVI = 654508800
@@ -58,7 +59,7 @@ internal object ZeekrDimProjection {
         lastSetting = value
         WheelKeyLog.note("DIM projection: car HUD navigation setting f$FUNCTION_HUD_DISPLAY_NAVI=$value")
     }
-        private set
+
     /** The same for the cluster map: states 1/2 projecting, 0/3 not; null until known. */
     @Volatile var clusterAllowed: Boolean? = null
         private set
