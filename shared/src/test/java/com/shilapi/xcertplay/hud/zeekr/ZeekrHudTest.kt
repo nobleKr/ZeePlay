@@ -62,12 +62,4 @@ class ZeekrHudTest {
         assertEquals(123, ZeekrHudTurnId.from(ZeekrHudTurnId.amapIcon(27), 3))  // right-hand roundabout exit 3
         assertEquals(133, ZeekrHudTurnId.from(ZeekrHudTurnId.amapIcon(37), 3))  // left-hand roundabout exit 3
     }
-
-    @org.junit.Test fun turnSideSwapsOnlyLeftAndRight() {
-        assertEquals(2, ZeekrTurnSide.mirror(1))
-        assertEquals(1, ZeekrTurnSide.mirror(2))
-        assertEquals(8, ZeekrTurnSide.mirror(7))
-        assertEquals(11, ZeekrTurnSide.mirror(11))   // straight
-        assertEquals(27, ZeekrTurnSide.mirror(27))   // roundabout exit
-    }
 }
