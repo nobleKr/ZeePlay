@@ -1,6 +1,9 @@
 /*
  * ZeePlay — Zeekr turn side. GPLv3 (see LICENSE).
  *
+ * NO LONGER USED: the "mirrored" arrows were ZeekrEcarxTurnId reading AMap codes as BYD codes (fixed there).
+ * Kept only until it can be deleted together with its test.
+ *
  * On the 001 the car's own turn arrows (HUD TBT, cluster) came out mirrored, left for right, with both
  * Google Maps and Apple Maps, while the codes ZeePlay sends match the stock navigation's (AMap 2 left,
  * 3 right; ECARX 102 left, 103 right). The CarPlay maneuver therefore reaches the Zeekr outputs with its

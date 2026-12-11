@@ -44,6 +44,7 @@ internal class ZeekrEcarxHudOutput(private val context: Context) : WindshieldHud
     private var tbtStarted = false
     private var announced = false
     private var lastTurnId = Int.MIN_VALUE
+    private var guidanceStartMs = 0L
     private var lastLogMs = 0L
 
     // Cached INaviInteraction methods, resolved once the navi handle is obtained.
@@ -101,7 +102,7 @@ internal class ZeekrEcarxHudOutput(private val context: Context) : WindshieldHud
         }
         if (!tbtStarted) {
             safe("tbtStart") { mTbtStart?.invoke(n) }; tbtStarted = true
-            guidanceStatus.setActive(true)   // ICarFunction guidance-status announce (HUD/ZID navi-active gate)
+            guidanceStartMs = android.os.SystemClock.uptimeMillis()
         }
         val turnId = ZeekrEcarxTurnId.of(guidance)
         val remainSeconds = remainingSeconds(guidance)
@@ -111,6 +112,14 @@ internal class ZeekrEcarxHudOutput(private val context: Context) : WindshieldHud
         // Windshield HUD: push the turn arrow + distance over ICarFunction (separate from the DIM).
         guidanceStatus.updateTurn(ZeekrEcarxTurnId.tla(guidance), guidance.distanceMeters, guidance.road,
             remainSeconds, remainMeters)
+        // Announce guidance (ICarFunction guidance status, the HUD/ZID "navigation running" gate) only after the
+        // first arrow and time left have gone out, and once the iPhone has sent the time left (or after
+        // ANNOUNCE_WAIT_MS): the HUD takes the finish time when navigation starts on it, so announcing first
+        // left it without one until the HUD was switched off and on.
+        if (!guidanceStatus.active && (remainSeconds > 0 ||
+                android.os.SystemClock.uptimeMillis() - guidanceStartMs >= ANNOUNCE_WAIT_MS)) {
+            guidanceStatus.setActive(true)
+        }
         // Heartbeat log: on maneuver change or every ~3s, so the report shows whether guidance
         // actually keeps flowing (dist changing) or stalls, plus the raw icon vs mapped turnId.
         val now = android.os.SystemClock.uptimeMillis()
@@ -225,5 +234,6 @@ internal class ZeekrEcarxHudOutput(private val context: Context) : WindshieldHud
     private companion object {
         private const val TAG = "Zeekr-EcarxHUD"
         private const val REFRESH_MS = 10_000L
+        private const val ANNOUNCE_WAIT_MS = 3_000L
     }
 }

@@ -45,6 +45,12 @@ internal class BydHudRouteState(
     private val keepAcrossNoRoute: Boolean = false,
     private val noRouteHideNs: Long = NO_ROUTE_HIDE_NS,
     private val wallMillis: () -> Long = System::currentTimeMillis,
+    /**
+     * Drop the kept maneuvers when the navigation source (0x13, the app's name) changes to another app:
+     * an app without turn-by-turn (Waze) taking over from Google Maps sends route updates with its own name
+     * and no maneuvers, which otherwise kept Google's last instruction on screen.
+     */
+    private val followSource: Boolean = false,
 ) {
     private data class Maneuver(val type: Int, val drivingSide: Int, val afterRoad: String)
 
@@ -61,6 +67,7 @@ internal class BydHudRouteState(
     private var lastRouteUpdateNs: Long? = null
     private var noRouteSinceNs: Long? = null
     private var holdingAcrossDrop = false
+    private var source: String? = null
 
     fun accept(messageId: Int, payload: ByteArray): BydHudRouteChange {
         if (!validTlvs(payload)) return BydHudRouteChange.NONE
@@ -157,8 +164,10 @@ internal class BydHudRouteState(
         var distance: Int? = null
         var firstManeuver: Int? = null
         var listPresent = false
+        var newSource: String? = null
         forEachTlv(data) { type, value, valueLength ->
             when {
+                type == 0x13 -> newSource = utf8(data, value, valueLength)
                 type == 0x01 && valueLength >= 1 -> state = data[value].toInt() and 0xff
                 type == 0x03 -> currentRoad = utf8(data, value, valueLength)
                 type == 0x05 && valueLength >= 8 -> arrivalEpochSeconds = u64(data, value).takeIf { it > 0 }
@@ -177,6 +186,22 @@ internal class BydHudRouteState(
             }
         }
 
+        val named = newSource
+        if (followSource && !named.isNullOrEmpty()) {
+            val before = source
+            source = named
+            if (before != null && before != named) {
+                maneuvers.clear()
+                activeIndex = -1
+                emptyListSinceNs = null
+                if (firstManeuver == null) {
+                    arrivalEpochSeconds = null
+                    remainingSeconds = null
+                    remainingAtMillis = null
+                    remainingMeters = null
+                }
+            }
+        }
         // Only NoRouteSet (0) and Arrived (2) end the route. A wireless handoff often sends
         // NoRouteSet while the session is still coming back — keep the overlay instruction then.
         if (state == 0 || state == 2) {

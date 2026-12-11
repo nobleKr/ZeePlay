@@ -248,6 +248,25 @@ class BydHudRouteStateTest {
         assertNull(state.currentApple())
     }
 
+    @Test
+    fun `another navigation app without maneuvers drops the last instruction when following the source`() {
+        val state = BydHudRouteState(followSource = true)
+        state.accept(
+            BydHudRouteState.ROUTE_GUIDANCE_MANEUVER_UPDATE,
+            tlvs(tlv(0x01, 0, 1), tlv(0x03, 2), tlv(0x08, 0)),
+        )
+        state.accept(
+            BydHudRouteState.ROUTE_GUIDANCE_UPDATE,
+            tlvs(tlv(0x01, 1), tlv(0x0a, 0, 0, 0, 25), tlv(0x0d, 0, 1), tlv(0x13, *utf8z("Google Maps"))),
+        )
+        state.accept(BydHudRouteState.ROUTE_GUIDANCE_UPDATE, tlvs(tlv(0x01, 1), tlv(0x13, *utf8z("Google Maps"))))
+        assertEquals(25, state.current()?.distanceMeters)
+
+        state.accept(BydHudRouteState.ROUTE_GUIDANCE_UPDATE, tlvs(tlv(0x01, 1), tlv(0x13, *utf8z("Waze"))))
+
+        assertNull(state.current())
+    }
+
     private fun utf8z(value: String): IntArray =
         (value.toByteArray(Charsets.UTF_8).map { it.toInt() and 0xff } + 0).toIntArray()
 

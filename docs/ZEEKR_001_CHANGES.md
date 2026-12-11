@@ -134,9 +134,18 @@ CarPlay display streams the iPhone offers.
   The HUD stream now goes through a TextureView whose layer paint is a levels colour matrix (black point 60
   of 255): CarPlay's dark land, water and parks go black, which the projector does not light, and roads,
   labels and the route line stay. Off: the plain SurfaceView as before.
-- **Car arrows mirrored back** (`ZeekrTurnSide`): on the 001 the car's own TBT arrows came out left for
-  right with Google Maps and Apple Maps although the codes match the stock navigation; the side is swapped
-  back before every Zeekr mapping (ECARX turn id, TLA, AMap broadcast). BYD outputs are unchanged.
+- **Car arrows (DIM and HUD TBT) as the stock navigation codes them**: the CarPlay maneuver reaches the
+  Zeekr outputs already in the AMap vocabulary (2 left, 3 right, 9 straight, 11 roundabout, 17 clockwise
+  roundabout, with the exit number), which ZeekrEcarxTurnId used to read as BYD codes: left and right came
+  out swapped, straight as a U-turn and roundabouts as straight (the earlier "mirror" only hid part of it and
+  is gone). Now as the stock IconIdMapUtil.getDimManeuverId(): AMap n -> 100 + n, roundabout with exit n ->
+  120 + n (clockwise 130 + n); the HUD TLA gets the AMap id unchanged.
+- **Another navigation app takes over**: when the iPhone's route updates name another app (source 0x13),
+  e.g. Waze, which sends no turn-by-turn, after Google Maps, the last Google instruction is dropped instead of
+  staying on the cluster and HUD.
+- **Finish time on the HUD at route start**: the guidance-active announce now goes out after the first arrow
+  and time left (and once the iPhone has sent the time left, or after 3 s); announced first, the HUD showed
+  no finish time until its navigation was switched off and on.
 - **HUD only when the car allows it**: ZeePlay watches the car's projection states as the stock navigation
   (IDimProjectionScreenCallback: 65281/65282 HUD navigation allowed, 65280/65283 not), so with the car's
   *HUD navigation info* off the HUD stays empty. The callback only reports changes, so at start ZeePlay

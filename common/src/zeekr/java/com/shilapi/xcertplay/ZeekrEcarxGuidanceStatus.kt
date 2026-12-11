@@ -41,6 +41,9 @@ internal class ZeekrEcarxGuidanceStatus(private val context: Context) {
     private var lastTla: String? = null
     private var lastTlaLogMs = 0L
 
+    /** Whether guidance active (1) was announced last. */
+    val active: Boolean get() = lastSent == 1
+
     /** Announce guidance active (1) or stopped (0). No-op if already in that state. */
     fun setActive(active: Boolean) {
         val want = if (active) 1 else 0
