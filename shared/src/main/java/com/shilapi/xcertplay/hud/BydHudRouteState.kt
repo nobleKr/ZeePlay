@@ -59,6 +59,8 @@ internal class BydHudRouteState(
     private val maneuvers = mutableMapOf<Int, Maneuver>()
     private var routeActive = false
     private var activeIndex = -1
+    /** The maneuver the iPhone lists after the active one, or -1. */
+    private var secondIndex = -1
     private var distanceMeters = 0
     private var currentRoad = ""
     private var arrivalEpochSeconds: Long? = null
@@ -103,10 +105,21 @@ internal class BydHudRouteState(
         )
     }
 
+    /**
+     * The turn after [currentApple], when the iPhone's current list names one and its details have arrived. The
+     * distance is 0: the one in the route update belongs to the next turn.
+     */
+    fun currentAppleSecond(): BydAppleManeuver? {
+        if (activeManeuver() == null) return null
+        val second = maneuvers[secondIndex] ?: return null
+        return BydAppleManeuver(0, second.type, second.drivingSide, second.afterRoad)
+    }
+
     fun clear(): Boolean {
         val wasActive = routeActive
         routeActive = false
         activeIndex = -1
+        secondIndex = -1
         distanceMeters = 0
         currentRoad = ""
         arrivalEpochSeconds = null
@@ -165,6 +178,7 @@ internal class BydHudRouteState(
         var state: Int? = null
         var distance: Int? = null
         var firstManeuver: Int? = null
+        var nextManeuver: Int? = null
         var listPresent = false
         var newSource: String? = null
         forEachTlv(data) { type, value, valueLength ->
@@ -184,6 +198,7 @@ internal class BydHudRouteState(
                 type == 0x0d -> {
                     listPresent = true
                     if (valueLength >= 2) firstManeuver = u16(data, value)
+                    if (valueLength >= 4) nextManeuver = u16(data, value + 2)
                 }
             }
         }
@@ -195,6 +210,7 @@ internal class BydHudRouteState(
             if (before != null && before != named) {
                 maneuvers.clear()
                 activeIndex = -1
+                secondIndex = -1
                 emptyListSinceNs = null
                 if (firstManeuver == null) {
                     arrivalEpochSeconds = null
@@ -220,6 +236,7 @@ internal class BydHudRouteState(
         if (state != null) routeActive = true
         if (firstManeuver != null) {
             activeIndex = firstManeuver!!
+            secondIndex = nextManeuver ?: -1
             routeActive = true
         }
         if (distance != null) distanceMeters = distance!!.coerceAtLeast(0)

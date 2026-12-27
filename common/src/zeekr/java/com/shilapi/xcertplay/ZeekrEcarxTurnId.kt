@@ -33,8 +33,17 @@ internal object ZeekrEcarxTurnId {
      * Windshield HUD TLA "TurnType" (IdtTLAMainAction.vFirstTurn): the stock navigation puts the AMap
      * maneuver id there unchanged (2 TurnLeft, 3 TurnRight, 4/5 Slight, 6/7 Hard, 8 UTurn, 9 Continue,
      * 11 EntryRing, 12 LeaveRing, 15 ArriveDestination, ...). The roundabout exit
-     * number reaches the car through [of] (121..140); which TLA field the stock fills with it is not known.
+     * number has a field of its own, see [tlaExit].
      */
     fun tla(guidance: ClusterTurnGuidance): Int = guidance.icon.takeIf { it in 0..20 } ?: 0
 
+    /** IdtTLAMainAction.vCrossOutCntSeN: the stock navigation puts its ring exit count there; 0 for none. */
+    fun tlaExit(guidance: ClusterTurnGuidance): Int =
+        guidance.roundaboutExit.takeIf { it in 1..10 && guidance.icon in intArrayOf(11, 12, 17, 18) } ?: 0
+
+    /** INavigationInfo.getSecondTurnId: the raw AMap id, without the 100 of [of]; -1 for none, as 0 is a real id. */
+    fun second(guidance: ClusterTurnGuidance): Int = guidance.secondIcon.takeIf { it in 1..20 } ?: -1
+
+    /** IdtTLAMainAction.vSecondTurn: the raw AMap id; 0 for none. */
+    fun tlaSecond(guidance: ClusterTurnGuidance): Int = guidance.secondIcon.takeIf { it in 1..20 } ?: 0
 }

@@ -166,12 +166,15 @@ object BydNavigationOutputs {
 
     private fun currentOverlay(): ClusterTurnGuidance? = synchronized(overlayLock) {
         overlayRoute.currentApple()?.let { apple ->
+            val second = overlayRoute.currentAppleSecond()?.let(BydClusterFrame::from)?.takeIf { it.icon > 0 }
             ClusterTurnGuidance.from(BydClusterFrame.from(apple)).copy(
                 arrivalEpochSeconds = apple.arrivalEpochSeconds,
                 remainingSeconds = apple.remainingSeconds,
                 remainingMeters = apple.remainingMeters,
                 appleType = apple.type,
                 raw = apple.raw,
+                secondIcon = second?.icon ?: -1,
+                secondRoad = second?.road.orEmpty(),
             )
         }
     }

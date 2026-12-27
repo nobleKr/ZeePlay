@@ -106,12 +106,13 @@ internal class ZeekrEcarxGuidanceStatus(private val context: Context) {
      * [remainSeconds]/[remainMeters]: the route's remaining time and distance (vRouteRemain), as the stock
      * navigation fills them from its routeRemain; 0 when CarPlay has not sent them.
      */
-    fun updateTurn(turnType: Int, distanceMeters: Int, road: String, remainSeconds: Long = 0, remainMeters: Long = 0) {
-        val key = "$turnType|$distanceMeters|$road|$remainSeconds|$remainMeters"
+    fun updateTurn(turnType: Int, distanceMeters: Int, road: String, remainSeconds: Long = 0, remainMeters: Long = 0,
+                   exit: Int = 0, secondTurn: Int = 0) {
+        val key = "$turnType|$distanceMeters|$road|$remainSeconds|$remainMeters|$exit|$secondTurn"
         if (key == lastTla) return
         lastTla = key
         val fn = ensureCarFunction() ?: return
-        val json = tlaPayload(turnType, distanceMeters, road, remainSeconds, remainMeters)
+        val json = tlaPayload(turnType, distanceMeters, road, remainSeconds, remainMeters, exit, secondTurn)
         val bytes = json.toByteArray(Charsets.UTF_8)
         val rc = runCatching {
             val m = fn.javaClass.getMethod(
@@ -132,12 +133,16 @@ internal class ZeekrEcarxGuidanceStatus(private val context: Context) {
         }
     }
 
-    /** Full IdtTLAMainAction Gson JSON; only first-turn fields carry data. */
-    private fun tlaPayload(turn: Int, dist: Int, road: String, remainSeconds: Long, remainMeters: Long): String =
+    /**
+     * Full IdtTLAMainAction Gson JSON. vSecondTurnDis and vRoundaboutOutAngle stay 0: the iPhone's distance is to
+     * the first turn only, and how the car counts the angle is not known.
+     */
+    private fun tlaPayload(turn: Int, dist: Int, road: String, remainSeconds: Long, remainMeters: Long,
+                           exit: Int, secondTurn: Int): String =
         "{" +
             "\"isValidate\":false," +
             "\"vChargeStationRemain\":{\"isValidate\":false}," +
-            "\"vCrossOutCntSeN\":{\"value\":0}," +
+            "\"vCrossOutCntSeN\":{\"value\":$exit}," +
             "\"vCurLinkIdxSeN\":{\"value\":0}," +
             "\"vCurLinkSpeed\":{\"value\":0}," +
             "\"vCurSegIdxSeN\":{\"value\":0}," +
@@ -149,7 +154,7 @@ internal class ZeekrEcarxGuidanceStatus(private val context: Context) {
             "\"vRoadLevelForNavingSeN\":{\"value\":0}," +
             "\"vRoundaboutOutAngle\":{\"value\":0}," +
             "\"vRouteRemain\":{\"isValidate\":true,\"vRemainDist\":{\"value\":$remainMeters},\"vRemainTime\":{\"value\":$remainSeconds}}," +
-            "\"vSecondTurn\":{\"value\":0}," +
+            "\"vSecondTurn\":{\"value\":$secondTurn}," +
             "\"vSecondTurnDis\":{\"value\":0}," +
             "\"vViaRemain\":{\"isValidate\":false}" +
             "}"

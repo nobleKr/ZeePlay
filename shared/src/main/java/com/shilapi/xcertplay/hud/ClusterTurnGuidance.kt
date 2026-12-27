@@ -14,6 +14,9 @@ data class ClusterTurnGuidance(
     val appleType: Int = -1,
     /** The maneuver's raw 0x5202 parameters, for diagnostics. */
     val raw: String = "",
+    /** The turn after this one in the vocabulary of [icon], or -1 when the iPhone named none, and its road. */
+    val secondIcon: Int = -1,
+    val secondRoad: String = "",
 ) {
     companion object {
         internal fun from(frame: BydClusterFrame): ClusterTurnGuidance {

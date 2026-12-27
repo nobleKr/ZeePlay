@@ -39,6 +39,24 @@ class BydHudRouteStateTest {
     }
 
     @Test
+    fun `the second maneuver of the current list is the turn after the next one`() {
+        val state = BydHudRouteState()
+        fun maneuver(index: Int, type: Int) = state.accept(BydHudRouteState.ROUTE_GUIDANCE_MANEUVER_UPDATE,
+            tlvs(tlv(0x01, 0, index), tlv(0x03, type), tlv(0x08, 0)))
+        fun route(vararg list: Int) = state.accept(BydHudRouteState.ROUTE_GUIDANCE_UPDATE,
+            tlvs(tlv(0x01, 1), tlv(0x0a, 0, 0, 0, 90), tlv(0x0d, *list)))
+        maneuver(3, 1)
+        route(0, 3, 0, 4)
+        assertNull(state.currentAppleSecond()) // Its details have not arrived.
+        maneuver(4, 2)
+        assertEquals(1, state.currentApple()!!.type)
+        assertEquals(2, state.currentAppleSecond()!!.type)
+        route(0, 4)
+        assertEquals(2, state.currentApple()!!.type)
+        assertNull(state.currentAppleSecond())
+    }
+
+    @Test
     fun `route end clears guidance`() {
         val state = populatedState()
 

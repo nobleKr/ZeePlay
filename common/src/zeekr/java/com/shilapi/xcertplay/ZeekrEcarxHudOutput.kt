@@ -109,7 +109,7 @@ internal class ZeekrEcarxHudOutput(private val context: Context) : WindshieldHud
         val turnId = ZeekrEcarxTurnId.of(guidance)
         val remainSeconds = remainingSeconds(guidance)
         val remainMeters = guidance.remainingMeters?.coerceAtLeast(0) ?: 0L
-        val info = buildInfo(turnId, guidance.distanceMeters.toLong(), guidance.road, remainSeconds, remainMeters)
+        val info = buildInfo(turnId, guidance, remainSeconds, remainMeters)
         safe("navInfo") { mUpdateNavInfo?.invoke(n, info) }
         if (remainSeconds > 0) safe("etaInfo") {
             val arriveMs = System.currentTimeMillis() + remainSeconds * 1000L
@@ -118,7 +118,7 @@ internal class ZeekrEcarxHudOutput(private val context: Context) : WindshieldHud
         noteManeuver(guidance, turnId)
         // Windshield HUD: push the turn arrow + distance over ICarFunction (separate from the DIM).
         guidanceStatus.updateTurn(ZeekrEcarxTurnId.tla(guidance), guidance.distanceMeters, guidance.road,
-            remainSeconds, remainMeters)
+            remainSeconds, remainMeters, ZeekrEcarxTurnId.tlaExit(guidance), ZeekrEcarxTurnId.tlaSecond(guidance))
         // Announce guidance (ICarFunction guidance status, the HUD/ZID "navigation running" gate) only after the
         // first arrow and time left have gone out, and once the iPhone has sent the time left (or after
         // ANNOUNCE_WAIT_MS): the HUD takes the finish time when navigation starts on it, so announcing first
@@ -141,11 +141,11 @@ internal class ZeekrEcarxHudOutput(private val context: Context) : WindshieldHud
 
     /** On every new maneuver: what the iPhone sent and what went to the car, into the session log. */
     private fun noteManeuver(g: ClusterTurnGuidance, turnId: Int) {
-        val key = "${g.appleType}|${g.icon}|${g.roundaboutExit}|${g.raw}"
+        val key = "${g.appleType}|${g.icon}|${g.roundaboutExit}|${g.secondIcon}|${g.raw}"
         if (key == lastManeuverKey) return
         lastManeuverKey = key
         WheelKeyLog.note("Ecarx HUD: maneuver apple=${g.appleType} icon=${g.icon} exit=${g.roundaboutExit} " +
-            "turnId=$turnId tla=${ZeekrEcarxTurnId.tla(g)} dist=${g.distanceMeters} raw={${g.raw}}")
+            "turnId=$turnId tla=${ZeekrEcarxTurnId.tla(g)} dist=${g.distanceMeters} second=${g.secondIcon} raw={${g.raw}}")
     }
 
     private fun etaInfo(remainSeconds: Long, arriveMs: Long, remainMeters: Long): Any {
@@ -229,7 +229,7 @@ internal class ZeekrEcarxHudOutput(private val context: Context) : WindshieldHud
     /** INavigationInfo via reflection Proxy: the vendor impl reads it through getters only. */
     // getETA / getDistanceToDestination: the route's remaining seconds and meters, as the stock navigation
     // fills them (NaviInfoToDim.mETA = routeRemain.time, mDistanceToDest = routeRemain.dist).
-    private fun buildInfo(turnId: Int, distMeters: Long, road: String, remainSeconds: Long, remainMeters: Long): Any {
+    private fun buildInfo(turnId: Int, guidance: ClusterTurnGuidance, remainSeconds: Long, remainMeters: Long): Any {
         val cls = naviInfoCls!!
         return Proxy.newProxyInstance(cls.classLoader, arrayOf(cls)) { proxy, method, args ->
             if (method.declaringClass == Any::class.java) {
@@ -243,14 +243,13 @@ internal class ZeekrEcarxHudOutput(private val context: Context) : WindshieldHud
             when (method.name) {
                 "getNavigationTurnId" -> turnId
                 "getNavigationTurnSVG" -> ""
-                "getNextGuidancePointName" -> road
-                "getDistanceToNextGuidancePoint" -> distMeters
+                "getNextGuidancePointName" -> guidance.road
+                "getDistanceToNextGuidancePoint" -> guidance.distanceMeters.toLong()
                 "getNavigationStatus" -> 0          // stock leaves naviStatus at 0
                 "getETA" -> remainSeconds
                 "getDistanceToDestination" -> remainMeters
-                // No second turn: the stock NaviInfoToDim.reset() value (its second turn is a raw AMap id, -1 = none);
-                // the default 0 would be a real (if blank) maneuver id.
-                "getSecondTurnId" -> -1
+                "getSecondTurnId" -> ZeekrEcarxTurnId.second(guidance)
+                "getSecondPointName" -> guidance.secondRoad
                 else -> defaultFor(method.returnType)
             }
         }
