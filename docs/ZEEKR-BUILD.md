@@ -128,7 +128,7 @@ The last command must print `lib/arm64-v8a/libapac_jni.so`. To set the option on
 - Only arm64-v8a is built.
 - The library stays in `shared/build/apacJniLibs`. A later build without the option still packages it until
   `./gradlew clean`.
-- In a build without the library, leave **Spatial audio offer to the iPhone** off: music would stay silent.
+- A build without the library does not show **Spatial audio offer to the iPhone** and offers no Atmos; music plays as usual.
 - Licences and the patent note: [native/apac-jni/README.md](../native/apac-jni/README.md).
 
 | Problem | Correction |

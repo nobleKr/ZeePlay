@@ -153,8 +153,22 @@ CarPlay display streams the iPhone offers.
   extended to the HUD screens: until now `/info` declared every display light (mode 0 is Light, not "automatic") and
   nothing updated it, the likely reason why the cluster started light and the dashboard map stayed light in the dark
   theme (23.12). Now `/info` declares the theme applied at connect, and each change sends uiAppearanceUpdate and
-  mapAppearanceUpdate per display. Not confirmed on the car yet; report lines: `airplay /info appearance`,
+  mapAppearanceUpdate per display. Confirmed on a 001 (27.12): every screen
+  followed the car's theme, at connect and on a change. Report lines: `airplay /info appearance`,
   `airplay appearance updates`.
+- **The turn after the next one, and roundabout exits**: the second maneuver goes to the cluster (getSecondTurnId,
+  getSecondPointName) and the HUD (vSecondTurn) when the iPhone's current list (0x5201, parameter 0x0d) names two.
+  Google Maps does (28.12), but nothing was seen on the 001's screens: the class list of its HUD program has one
+  turn picture, one distance and one name. The exit number goes to the HUD (vCrossOutCntSeN), besides the numbered
+  roundabout picture (121..140). Report line: `Ecarx HUD: maneuver ... second=`.
+- **Lanes before a turn on the cluster** (*Lanes on the cluster*, on; not seen on a car yet): the iPhone's
+  lane guidance (0x5204) as the car's own lane pictures (updateLaneInfo). When one lane is unknown, none are shown.
+  Google Maps sent no 0x5204 on a 28-minute route (28.12). Apple Maps has lane guidance only in the countries on
+  Apple's list, and Ukraine is not one of them. Report line:
+  `Ecarx HUD: lanes`.
+- **Navigation state for the car** (*Report the navigation state*, on): sends the stock map's start and stop
+  (ICarFunction 1342243840: 7, 9). The 001 accepts both, with no visible effect (28.12). The car's driver assistance
+  gets the same message and there is no route of the car's own behind it. Report line: `Ecarx HUD: navigation state`.
 - **HUD theme**: no appearance of its own. The iPhone applies each per-display setNightMode (displayUUID) to
   every screen (19.12: the HUD's dark turned the main screen dark), so the HUD map takes CarPlay's appearance and
   is darkened by the filter above. The "HUD map in the CarPlay theme" setting is gone: all it added was a light,
@@ -196,7 +210,8 @@ seconds.
   buffered audio to real playout, so the media stream stops tearing down
   (`41156f1e`, `ce197199`).
 
-- **Dolby Atmos** (experimental, off by default, only in builds with `-Papac=true`): Apple Music's spatial tracks play
+- **Dolby Atmos** (experimental, only in builds with `-Papac=true`; on by default there on a car with a 12-channel
+  media bus, such as the 001): Apple Music's spatial tracks play
   on the car's 7.1.4 media bus. Setup: [ZEEKR-BUILD.md](ZEEKR-BUILD.md#spatial-audio-decoder-optional); how it works:
   [BUFFERED_AUDIO.md](BUFFERED_AUDIO.md#spatial-audio-apac-zeekr-edition-experimental).
 - **Speaker channel test 7.1.4** (experimental): a tone in each of the 12 channels in turn.
@@ -238,6 +253,14 @@ saved are kept.
 - App theme follows the car's day/night (Auto); CarPlay itself already follows the system by default.
 - Car Bluetooth off during wireless CarPlay, as soon as CarPlay has moved to Wi-Fi: until then the car's own
   Bluetooth player pauses the iPhone right after each start.
+- The car's Bluetooth music link to the iPhone dropped during CarPlay, from the start of the session, for music the
+  iPhone starts before the car's Bluetooth is off. The 001 does not let ZeePlay read the car's setting for that link,
+  so it is dropped each time it comes back instead of held off (27.12). A driver reports that music goes on by itself
+  after a reconnect with it on (28.12).
+- CarPlay appearance declared automatic, and day or night sent to each screen.
+- In a build with the APAC decoder (`-Papac=true`): buffered music on, and Dolby Atmos 7.1.4 offered where the car
+  can play it (see Music above). Without the decoder both are off.
+- Lanes on the cluster and the navigation state for the car on.
 - Efficient video (HEVC) on.
 - The car hotspot is turned on automatically when ZeePlay opens and before a wireless connection.
 - The car's status bar and dock stay visible over CarPlay.

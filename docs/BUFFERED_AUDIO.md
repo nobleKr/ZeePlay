@@ -46,7 +46,7 @@ The hardware results above were supplied by the original author before the revie
 
 ## Limits
 
-- Experimental and off by default; only AAC-LC is accepted, and APAC in the Zeekr edition (below).
+- Experimental; off by default, on in a Zeekr build with the APAC decoder. Only AAC-LC is accepted, and APAC in the Zeekr edition (below).
 - It cannot help when the link is slower than the music itself. With Wi-Fi Direct on 5 GHz (5745 MHz) while the car was also joined to a home network on 5 GHz (5200 MHz), the buffered stream arrived at 49–281 kbit/s, the queue never filled and the music stuttered; the normal stream (Spotify) stuttered as well, losing packets. A 2.4 GHz Wi-Fi Direct channel fixed both. The log line "Buffered audio: queued N s, received … kbit/s" shows which case applies.
 - The anchor latency is a fixed estimate (about 400 ms), which only shifts the iPhone's progress bar slightly.
 - Spatial audio is offered only by the Zeekr edition, with its setting on.
@@ -59,7 +59,9 @@ Dolby Atmos tracks reach the car as APAC (Apple Positional Audio Codec) over the
 2. **Buffered music (experimental)** on;
 3. **Spatial audio offer to the iPhone (experimental)** set to **Formats 68 (7.1.4), 67 as an index list**.
 
-Without the decoder library the offer must stay off: the iPhone still opens the stream, and neither Atmos nor ordinary tracks play. The report then says `decoder library absent (build with -Papac=true)`.
+In a build with the decoder, 2 is on by default, and 3 is the default on a car whose media bus (`BUS00_MEDIA`) reports 12 channels, such as the Zeekr 001. On other cars choose it by hand. A choice already saved is kept.
+
+ZeePlay makes no offer without the decoder library (the setting is then not shown) or with buffered music off: the iPhone would open a stream that nothing here plays, and ordinary tracks would be silent too.
 
 What was observed between ZeePlay and an iPhone (iOS 27, Apple Music):
 
