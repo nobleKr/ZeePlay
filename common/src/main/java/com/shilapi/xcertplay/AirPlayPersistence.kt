@@ -807,9 +807,13 @@ object AirPlayPersistence {
         }
     }
 
-    /** CarPlay's buffered music (Apple Music sends ahead over TCP); off by default, applies at reconnect. */
+    /**
+     * CarPlay's buffered music (Apple Music sends ahead over TCP); applies at reconnect. Off by default, on in a Zeekr
+     * build with the APAC decoder, whose Atmos needs it.
+     */
     fun loadMainBufferedAudio(context: Context): Boolean =
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(KEY_MAIN_BUFFERED_AUDIO, false)
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(KEY_MAIN_BUFFERED_AUDIO,
+            ZeekrApacSettings.available)
 
     fun saveMainBufferedAudio(context: Context, enabled: Boolean) {
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean(KEY_MAIN_BUFFERED_AUDIO, enabled).apply()
@@ -857,9 +861,9 @@ object AirPlayPersistence {
 
     /**
      * Send each display's day/night appearance to the iPhone, not only the session-wide night mode
-     * ([com.shilapi.xcertplay.airplay.AirPlayConfig.displayAppearanceUpdates], #1445). Off by default:
-     * untested on a car. On by default on Zeekr, where the cluster started light and the dashboard map stayed light
-     * in the dark theme. Experimental, applies at reconnect.
+     * ([com.shilapi.xcertplay.airplay.AirPlayConfig.displayAppearanceUpdates], #1445). Off by default.
+     * On by default on Zeekr, where the cluster started light and the dashboard map stayed light in the dark theme;
+     * all screens followed the car's theme with it on a 001 (27.12). Experimental, applies at reconnect.
      */
     fun loadDisplayAppearanceUpdates(context: Context): Boolean =
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(KEY_DISPLAY_APPEARANCE_UPDATES,
@@ -903,9 +907,13 @@ object AirPlayPersistence {
             .putBoolean(KEY_CAR_BLUETOOTH_MUSIC_FOCUS, enabled).apply()
     }
 
-    /** Drop the car's own Bluetooth music link to the session's iPhone while CarPlay runs (#1343); applies at reconnect. */
+    /**
+     * Drop the car's own Bluetooth music link to the session's iPhone while CarPlay runs (#1343); applies at reconnect.
+     * On by default on Zeekr, whose Bluetooth player pauses music the iPhone starts before the car's Bluetooth is off.
+     */
     fun loadCarMusicLinkDrop(context: Context): Boolean =
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(KEY_CAR_MUSIC_LINK_DROP, false)
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(KEY_CAR_MUSIC_LINK_DROP,
+            com.shilapi.xcertplay.host.BuildConfig.IS_ZEEKR)
 
     fun saveCarMusicLinkDrop(context: Context, enabled: Boolean) {
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean(KEY_CAR_MUSIC_LINK_DROP, enabled).apply()

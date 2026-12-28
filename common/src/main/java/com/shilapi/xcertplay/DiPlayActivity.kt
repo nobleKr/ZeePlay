@@ -5712,16 +5712,19 @@ class DiPlayActivity : ComponentActivity(), AppAppearanceOwner {
             ZeekrInteractionSettings.setNavigationState(this, it)
         }
         // HUD placement is always the stock navigation's for this model (ZeekrHudPreset); no manual sliders.
-        choice(card, getString(R.string.settings_zeekr_apac_offer), listOf(
-            getString(R.string.settings_zeekr_apac_offer_off),
-            getString(R.string.settings_zeekr_apac_offer_mask),
-            getString(R.string.settings_zeekr_apac_offer_list),
-            getString(R.string.settings_zeekr_apac_offer_list_71),
-            getString(R.string.settings_zeekr_apac_offer_list_714),
-        ), ZeekrApacSettings.mode(this)) {
-            ZeekrApacSettings.setMode(this, it)
+        // Only in a build with the APAC decoder (-Papac=true); without it the offer would silence all music.
+        if (ZeekrApacSettings.available) {
+            choice(card, getString(R.string.settings_zeekr_apac_offer), listOf(
+                getString(R.string.settings_zeekr_apac_offer_off),
+                getString(R.string.settings_zeekr_apac_offer_mask),
+                getString(R.string.settings_zeekr_apac_offer_list),
+                getString(R.string.settings_zeekr_apac_offer_list_71),
+                getString(R.string.settings_zeekr_apac_offer_list_714),
+            ), ZeekrApacSettings.mode(this)) {
+                ZeekrApacSettings.setMode(this, it)
+            }
+            card.addView(choiceNote(getString(R.string.settings_zeekr_apac_offer_description)))
         }
-        card.addView(choiceNote(getString(R.string.settings_zeekr_apac_offer_description)))
         com.shilapi.xcertplay.media.ZeekrHfpMic.load(this)
         toggle(card, getString(R.string.settings_zeekr_hfp_mic), getString(R.string.settings_zeekr_hfp_mic_description),
             com.shilapi.xcertplay.media.ZeekrHfpMic.enabled) {

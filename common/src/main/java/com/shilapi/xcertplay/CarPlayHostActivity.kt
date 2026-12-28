@@ -5559,7 +5559,7 @@ open class CarPlayHostActivity : ComponentActivity() {
                 preset.mapSafeArea(w, h)
             },
             mediaSeekKeys = AirPlayPersistence.loadWheelLongPressSeek(this),
-            apacOffer = ZeekrApacSettings.mode(this).also { mode ->
+            apacOffer = ZeekrApacSettings.offer(this).also { mode ->
                 if (mode != com.shilapi.xcertplay.airplay.ApacProbe.OFF) {
                     appendLog("APAC probe: offer mode=$mode indices=${com.shilapi.xcertplay.airplay.ApacProbe.candidates(mode)} " +
                         "buffered=${AirPlayPersistence.loadMainBufferedAudio(this)}")
