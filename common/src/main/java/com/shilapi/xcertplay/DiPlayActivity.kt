@@ -5707,6 +5707,10 @@ class DiPlayActivity : ComponentActivity(), AppAppearanceOwner {
             ZeekrHudSettings.setRoadsOnly(this, it)
             markReconnectNeeded()
         }
+        toggle(card, getString(R.string.settings_zeekr_navigation_state), getString(R.string.settings_zeekr_navigation_state_description),
+            ZeekrInteractionSettings.navigationState(this)) {
+            ZeekrInteractionSettings.setNavigationState(this, it)
+        }
         // HUD placement is always the stock navigation's for this model (ZeekrHudPreset); no manual sliders.
         choice(card, getString(R.string.settings_zeekr_apac_offer), listOf(
             getString(R.string.settings_zeekr_apac_offer_off),

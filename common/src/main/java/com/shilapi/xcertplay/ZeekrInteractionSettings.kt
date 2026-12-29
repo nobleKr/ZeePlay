@@ -12,6 +12,12 @@ internal object ZeekrInteractionSettings {
     /** The lanes before a turn on the cluster, where the iPhone sends them. */
     fun clusterLanes(context: Context) = preferences(context).getBoolean("cluster_lanes", true)
     fun setClusterLanes(context: Context, enabled: Boolean) { preferences(context).edit().putBoolean("cluster_lanes", enabled).apply() }
+    /**
+     * Also report the navigation's state as the stock one does. The car's driver assistance gets the same message,
+     * though there is no route of the car's own behind it, so a driver can turn it off.
+     */
+    fun navigationState(context: Context) = preferences(context).getBoolean("navigation_state", true)
+    fun setNavigationState(context: Context, enabled: Boolean) { preferences(context).edit().putBoolean("navigation_state", enabled).apply() }
     fun setMediaEnabled(context: Context, enabled: Boolean) { preferences(context).edit().putBoolean("media_enabled", enabled).apply() }
     fun setAutoSelect(context: Context, enabled: Boolean) { preferences(context).edit().putBoolean("auto_select", enabled).apply() }
     fun setControlsEnabled(context: Context, enabled: Boolean) { preferences(context).edit().putBoolean("controls_enabled", enabled).apply() }

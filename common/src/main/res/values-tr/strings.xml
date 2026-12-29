@@ -1156,6 +1156,8 @@
     <string name="settings_zeekr_hud_roads_only_description">Fabrika HUD gibi: koyu haritanın zemini projektörün aydınlatmadığı siyaha iner, yollar, etiketler ve rota kalır; açık harita koyuya çevrilir. Kapalı: CarPlay haritası olduğu gibi. Bir sonraki bağlantıda uygulanır.</string>
     <string name="settings_zeekr_lanes">Gösterge panelinde şeritler</string>
     <string name="settings_zeekr_lanes_description">Navigasyon uygulaması şeritleri gönderiyorsa dönüşten önce hangi şeride girileceğini gösterir. Hemen uygulanır.</string>
+    <string name="settings_zeekr_navigation_state">Navigasyon durumunu bildir</string>
+    <string name="settings_zeekr_navigation_state_description">Navigasyonun başladığını veya bittiğini araca da bildirir. Sürücü destek sistemi de aynı mesajı alır: rota sırasında olağan dışı davranırsa kapatın. Sonraki rotadan itibaren geçerlidir.</string>
     <string name="settings_zeekr_channel_test">Speaker channel test 7.1.4 (deneysel)</string>
     <string name="settings_zeekr_channel_test_description">Plays a short tone in each of the 12 channels of the media output in turn, to hear whether the car plays multichannel sound from an app. Turn the volume down first. Tap again to stop.</string>
     <string name="settings_zeekr_channel_test_playing" formatted="true">Channel %1$d/%2$d: %3$s · tap to stop</string>

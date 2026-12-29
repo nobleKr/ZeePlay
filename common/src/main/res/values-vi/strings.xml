@@ -1177,6 +1177,8 @@
     <string name="settings_zeekr_hud_roads_only_description">Như HUD nguyên bản: nền bản đồ tối chuyển sang đen, máy chiếu không chiếu sáng, chỉ còn đường, nhãn và lộ trình; bản đồ sáng được đảo thành tối. Tắt: bản đồ CarPlay giữ nguyên. Áp dụng ở lần kết nối tiếp theo.</string>
     <string name="settings_zeekr_lanes">Làn đường trên cụm đồng hồ</string>
     <string name="settings_zeekr_lanes_description">Hiển thị làn cần đi trước khi rẽ nếu ứng dụng dẫn đường gửi thông tin làn. Áp dụng ngay.</string>
+    <string name="settings_zeekr_navigation_state">Báo trạng thái dẫn đường</string>
+    <string name="settings_zeekr_navigation_state_description">Báo thêm cho xe khi dẫn đường bắt đầu hoặc kết thúc. Hệ thống hỗ trợ lái cũng nhận thông báo này: hãy tắt nếu hệ thống hoạt động bất thường khi dẫn đường. Áp dụng từ lộ trình tiếp theo.</string>
     <string name="settings_zeekr_channel_test">Speaker channel test 7.1.4 (thử nghiệm)</string>
     <string name="settings_zeekr_channel_test_description">Plays a short tone in each of the 12 channels of the media output in turn, to hear whether the car plays multichannel sound from an app. Turn the volume down first. Tap again to stop.</string>
     <string name="settings_zeekr_channel_test_playing" formatted="true">Channel %1$d/%2$d: %3$s · tap to stop</string>

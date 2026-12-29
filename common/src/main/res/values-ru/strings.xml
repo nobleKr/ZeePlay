@@ -1072,6 +1072,8 @@
     <string name="settings_zeekr_hud_roads_only_description">Как у штатного HUD: подложка тёмной карты уходит в чёрный, который проектор не светит, остаются дороги, подписи и маршрут; светлая карта инвертируется в тёмную. Выключено: карта CarPlay как есть. Применяется при следующем подключении.</string>
     <string name="settings_zeekr_lanes">Полосы на приборной панели</string>
     <string name="settings_zeekr_lanes_description">Показывать перед поворотом, какую полосу занять, если навигатор передаёт полосы. Действует сразу.</string>
+    <string name="settings_zeekr_navigation_state">Сообщать статус навигации</string>
+    <string name="settings_zeekr_navigation_state_description">Дополнительно сообщать машине о начале и конце навигации. То же сообщение получает система помощи водителю: выключите, если на маршруте она ведёт себя необычно. Действует со следующего маршрута.</string>
     <string name="settings_zeekr_channel_test">Тест каналов динамиков 7.1.4 (экспериментально)</string>
     <string name="settings_zeekr_channel_test_description">По очереди играет короткий тон в каждом из 12 каналов медиавыхода, чтобы проверить, воспроизводит ли машина многоканальный звук из приложения. Сначала убавьте громкость. Нажмите ещё раз, чтобы остановить.</string>
     <string name="settings_zeekr_channel_test_playing" formatted="true">Канал %1$d/%2$d: %3$s · нажмите, чтобы остановить</string>

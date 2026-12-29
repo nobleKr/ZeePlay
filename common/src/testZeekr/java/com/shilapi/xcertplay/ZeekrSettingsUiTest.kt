@@ -72,9 +72,9 @@ class ZeekrSettingsUiTest {
             ReflectionHelpers.ClassParameter.from(LinearLayout::class.java, card))
         val controls = children(card).filterIsInstance<Switch>().toList()
         // Media center, auto-select, playback controls, cluster map, cluster map like the stock navigation,
-        // cluster lanes, HUD, car Bluetooth pause, HUD map darkening: on by default in the Zeekr edition. Off: the
-        // experimental Bluetooth-phone microphone.
-        assertEquals(10, controls.size)
+        // cluster lanes, HUD, car Bluetooth pause, HUD map darkening, navigation state: on by default in the Zeekr
+        // edition. Off: the experimental Bluetooth-phone microphone.
+        assertEquals(11, controls.size)
         val off = listOf(R.string.settings_zeekr_hfp_mic).map(screen::getString).sorted()
         assertEquals(off, controls.filterNot { it.isChecked }.map { it.contentDescription.toString() }.sorted())
         val media = listOf(R.string.settings_zeekr_media, R.string.settings_zeekr_auto_select, R.string.settings_zeekr_controls)
@@ -88,6 +88,8 @@ class ZeekrSettingsUiTest {
         }
         set(R.string.settings_zeekr_lanes, false)
         assertFalse(ZeekrInteractionSettings.clusterLanes(screen))
+        set(R.string.settings_zeekr_navigation_state, false)
+        assertFalse(ZeekrInteractionSettings.navigationState(screen))
     }
 
     @Test @Config(qualifiers = "zh-rCN-w1600dp-h1000dp-mdpi")

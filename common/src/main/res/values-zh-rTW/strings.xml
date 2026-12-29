@@ -1128,6 +1128,8 @@
     <string name="settings_zeekr_hud_roads_only_description">與原廠 HUD 相同：深色地圖的底色變為投影機不點亮的黑色，只保留道路、標註和路線；淺色地圖會反轉為深色。關閉：按原樣顯示 CarPlay 地圖。下次連線時生效。</string>
     <string name="settings_zeekr_lanes">儀表車道指引</string>
     <string name="settings_zeekr_lanes_description">導航應用程式傳送車道資訊時，在轉彎前顯示應走的車道。立即生效。</string>
+    <string name="settings_zeekr_navigation_state">回報導航狀態</string>
+    <string name="settings_zeekr_navigation_state_description">同時告知車輛導航開始或結束。駕駛輔助系統也會收到同一訊息：若它在路線中表現異常，請關閉此項。從下一條路線起生效。</string>
     <string name="settings_zeekr_channel_test">Speaker channel test 7.1.4（實驗性）</string>
     <string name="settings_zeekr_channel_test_description">Plays a short tone in each of the 12 channels of the media output in turn, to hear whether the car plays multichannel sound from an app. Turn the volume down first. Tap again to stop.</string>
     <string name="settings_zeekr_channel_test_playing" formatted="true">Channel %1$d/%2$d: %3$s · tap to stop</string>

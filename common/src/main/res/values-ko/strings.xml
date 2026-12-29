@@ -1164,6 +1164,8 @@
     <string name="settings_zeekr_hud_roads_only_description">순정 HUD처럼 어두운 지도의 배경을 프로젝터가 비추지 않는 검은색으로 바꿔 도로, 라벨, 경로만 남깁니다. 밝은 지도는 어둡게 반전됩니다. 끄기: CarPlay 지도 그대로. 다음 연결 시 적용됩니다.</string>
     <string name="settings_zeekr_lanes">계기판 차로 표시</string>
     <string name="settings_zeekr_lanes_description">내비게이션 앱이 차로 정보를 보내면 회전 전에 이용할 차로를 표시합니다. 바로 적용됩니다.</string>
+    <string name="settings_zeekr_navigation_state">내비게이션 상태 알림</string>
+    <string name="settings_zeekr_navigation_state_description">내비게이션의 시작과 종료를 차량에도 알립니다. 운전자 보조 시스템도 같은 메시지를 받습니다. 경로 안내 중 평소와 다르게 작동하면 끄세요. 다음 경로부터 적용됩니다.</string>
     <string name="settings_zeekr_channel_test">Speaker channel test 7.1.4 (실험 기능)</string>
     <string name="settings_zeekr_channel_test_description">Plays a short tone in each of the 12 channels of the media output in turn, to hear whether the car plays multichannel sound from an app. Turn the volume down first. Tap again to stop.</string>
     <string name="settings_zeekr_channel_test_playing" formatted="true">Channel %1$d/%2$d: %3$s · tap to stop</string>

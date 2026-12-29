@@ -1170,6 +1170,8 @@
     <string name="settings_zeekr_hud_roads_only_description">純正HUDと同様に、暗い地図の背景をプロジェクターが光らない黒にし、道路・ラベル・ルートだけを残します。明るい地図は暗く反転します。オフ：CarPlayの地図をそのまま表示。次回の接続時に適用されます。</string>
     <string name="settings_zeekr_lanes">メーターの車線表示</string>
     <string name="settings_zeekr_lanes_description">ナビアプリが車線情報を送る場合、曲がる前に走行すべき車線を表示します。すぐに反映されます。</string>
+    <string name="settings_zeekr_navigation_state">ナビの状態を通知</string>
+    <string name="settings_zeekr_navigation_state_description">ナビの開始と終了を車両にも通知します。運転支援システムにも同じ通知が届きます。ルート案内中に支援の動作がいつもと違う場合はオフにしてください。次のルートから反映されます。</string>
     <string name="settings_zeekr_channel_test">Speaker channel test 7.1.4（実験的機能）</string>
     <string name="settings_zeekr_channel_test_description">Plays a short tone in each of the 12 channels of the media output in turn, to hear whether the car plays multichannel sound from an app. Turn the volume down first. Tap again to stop.</string>
     <string name="settings_zeekr_channel_test_playing" formatted="true">Channel %1$d/%2$d: %3$s · tap to stop</string>

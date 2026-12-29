@@ -1117,6 +1117,8 @@
     <string name="settings_zeekr_hud_roads_only_description">مثل HUD الأصلي: تتحول خلفية الخريطة الداكنة إلى الأسود الذي لا يضيئه جهاز العرض، فتبقى الطرق والتسميات والمسار؛ وتُعكس الخريطة الفاتحة إلى داكنة. عند الإيقاف: خريطة CarPlay كما هي. يُطبَّق عند الاتصال التالي.</string>
     <string name="settings_zeekr_lanes">المسارات على لوحة العدادات</string>
     <string name="settings_zeekr_lanes_description">يعرض المسار المطلوب قبل المنعطف عندما يرسل تطبيق الملاحة المسارات. يُطبَّق فورًا.</string>
+    <string name="settings_zeekr_navigation_state">الإبلاغ عن حالة الملاحة</string>
+    <string name="settings_zeekr_navigation_state_description">يُبلغ السيارة أيضًا ببدء الملاحة أو انتهائها. يتلقى نظام مساعدة السائق الرسالة نفسها: أوقفه إذا تصرّف النظام على نحو غير معتاد أثناء المسار. يسري من المسار التالي.</string>
     <string name="settings_zeekr_channel_test">Speaker channel test 7.1.4 (تجريبي)</string>
     <string name="settings_zeekr_channel_test_description">Plays a short tone in each of the 12 channels of the media output in turn, to hear whether the car plays multichannel sound from an app. Turn the volume down first. Tap again to stop.</string>
     <string name="settings_zeekr_channel_test_playing" formatted="true">Channel %1$d/%2$d: %3$s · tap to stop</string>

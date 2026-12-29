@@ -67,6 +67,20 @@ internal class ZeekrEcarxGuidanceStatus(private val context: Context) {
         }.getOrNull()
         if (rc != null) lastSent = want
         WheelKeyLog.note("Ecarx HUD: guidance-status active=$active funcId=$FUNC_GUIDANCE_STATUS rc=$rc bytes=${bytes.size}")
+        if (active && ZeekrInteractionSettings.navigationState(context)) sendState(fn, NAVIGATION_STARTED)
+        else if (!active && stateTold) sendState(fn, NAVIGATION_STOPPED)
+    }
+
+    private var stateTold = false
+
+    /** The navigation's state as the stock map reports it (OutsideDataAdaptProxy.sendMapStatus). */
+    private fun sendState(fn: Any, state: Int) {
+        val rc = runCatching {
+            fn.javaClass.getMethod("setBytesFunctionValue", Int::class.javaPrimitiveType, Int::class.javaPrimitiveType, ByteArray::class.java)
+                .invoke(fn, FUNC_NAVIGATION_STATE, ZONE_GLOBAL, "{\"value\":$state}".toByteArray(Charsets.UTF_8))
+        }.getOrNull()
+        if (rc != null) stateTold = state == NAVIGATION_STARTED
+        WheelKeyLog.note("Ecarx HUD: navigation state $state rc=$rc")
     }
 
     fun release() {
@@ -191,6 +205,9 @@ internal class ZeekrEcarxGuidanceStatus(private val context: Context) {
         private const val TAG = "Zeekr-EcarxGuide"
         private const val FUNC_GUIDANCE_STATUS = 1342245632   // INavigation.SETTING_FUNC_GUIDANCE_STATUS_UPDATE_INFO
         private const val FUNC_TLA_MAIN_ACTION = 1342243328   // INavigation.SETTING_FUNC_TLA_MAIN_ACTION_INFO
+        private const val FUNC_NAVIGATION_STATE = 1342243840  // INavigation.SETTING_FUNC_NAVIGATION_STS_INFO
+        private const val NAVIGATION_STARTED = 7              // 8 new route, 10 arrived: not sent
+        private const val NAVIGATION_STOPPED = 9
         private const val ZONE_GLOBAL = -2147483648           // 0x80000000, Integer.MIN_VALUE
         private const val NAVI_ID = "zeeplay"
         private const val ROUTE_UUID = 1

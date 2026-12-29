@@ -1072,6 +1072,8 @@
     <string name="settings_zeekr_hud_roads_only_description">Como el HUD de serie: el fondo del mapa oscuro pasa a negro, que el proyector no ilumina, y quedan carreteras, rótulos y la ruta; un mapa claro se invierte a oscuro. Desactivado: el mapa de CarPlay tal cual. Se aplica en la próxima conexión.</string>
     <string name="settings_zeekr_lanes">Carriles en el cuadro</string>
     <string name="settings_zeekr_lanes_description">Muestra qué carril tomar antes de un giro si la app de navegación envía los carriles. Se aplica al instante.</string>
+    <string name="settings_zeekr_navigation_state">Informar del estado de navegación</string>
+    <string name="settings_zeekr_navigation_state_description">Avisa también al coche de que la navegación empezó o terminó. El asistente de conducción recibe el mismo mensaje: desactívalo si se comporta de forma inusual durante una ruta. Se aplica desde la próxima ruta.</string>
     <string name="settings_zeekr_channel_test">Speaker channel test 7.1.4 (experimental)</string>
     <string name="settings_zeekr_channel_test_description">Plays a short tone in each of the 12 channels of the media output in turn, to hear whether the car plays multichannel sound from an app. Turn the volume down first. Tap again to stop.</string>
     <string name="settings_zeekr_channel_test_playing" formatted="true">Channel %1$d/%2$d: %3$s · tap to stop</string>

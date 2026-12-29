@@ -1171,6 +1171,8 @@
     <string name="settings_zeekr_hud_roads_only_description">Like the stock HUD: a dark map\'s background goes black, which the projector does not light, leaving roads, labels and the route; a light map is inverted to a dark one. Off: the CarPlay map as it is. Applies at the next connection.</string>
     <string name="settings_zeekr_lanes">Lanes on the cluster</string>
     <string name="settings_zeekr_lanes_description">Show which lane to take before a turn, when the navigation app sends lanes. Applies at once.</string>
+    <string name="settings_zeekr_navigation_state">Report the navigation state</string>
+    <string name="settings_zeekr_navigation_state_description">Also tell the car that navigation started or stopped. The car’s driver assistance gets the same message: turn this off if it behaves unusually on a route. Applies from the next route.</string>
     <string name="settings_zeekr_channel_test">Speaker channel test 7.1.4 (experimental)</string>
     <string name="settings_zeekr_channel_test_description">Plays a short tone in each of the 12 channels of the media output in turn, to hear whether the car plays multichannel sound from an app. Turn the volume down first. Tap again to stop.</string>
     <string name="settings_zeekr_channel_test_playing" formatted="true">Channel %1$d/%2$d: %3$s · tap to stop</string>

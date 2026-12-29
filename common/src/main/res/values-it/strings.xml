@@ -1156,6 +1156,8 @@
     <string name="settings_zeekr_hud_roads_only_description">Come l\'HUD di serie: lo sfondo della mappa scura diventa nero, che il proiettore non illumina, restano strade, etichette e percorso; una mappa chiara viene invertita in scura. Disattivato: la mappa CarPlay così com\'è. Si applica alla prossima connessione.</string>
     <string name="settings_zeekr_lanes">Corsie sul quadro strumenti</string>
     <string name="settings_zeekr_lanes_description">Mostra quale corsia prendere prima di una svolta se l’app di navigazione invia le corsie. Effetto immediato.</string>
+    <string name="settings_zeekr_navigation_state">Segnala lo stato della navigazione</string>
+    <string name="settings_zeekr_navigation_state_description">Comunica all’auto anche l’inizio e la fine della navigazione. L’assistenza alla guida riceve lo stesso messaggio: disattiva se durante un percorso si comporta in modo insolito. Vale dal prossimo percorso.</string>
     <string name="settings_zeekr_channel_test">Speaker channel test 7.1.4 (sperimentale)</string>
     <string name="settings_zeekr_channel_test_description">Plays a short tone in each of the 12 channels of the media output in turn, to hear whether the car plays multichannel sound from an app. Turn the volume down first. Tap again to stop.</string>
     <string name="settings_zeekr_channel_test_playing" formatted="true">Channel %1$d/%2$d: %3$s · tap to stop</string>
