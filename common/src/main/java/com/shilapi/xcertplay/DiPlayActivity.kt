@@ -5724,6 +5724,10 @@ class DiPlayActivity : ComponentActivity(), AppAppearanceOwner {
                 ZeekrApacSettings.setMode(this, it)
             }
             card.addView(choiceNote(getString(R.string.settings_zeekr_apac_offer_description)))
+            toggle(card, getString(R.string.settings_zeekr_apac_stereo), getString(R.string.settings_zeekr_apac_stereo_description),
+                ZeekrApacSettings.stereo(this)) {
+                ZeekrApacSettings.setStereo(this, it)
+            }
         }
         com.shilapi.xcertplay.media.ZeekrHfpMic.load(this)
         toggle(card, getString(R.string.settings_zeekr_hfp_mic), getString(R.string.settings_zeekr_hfp_mic_description),

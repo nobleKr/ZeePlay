@@ -82,6 +82,8 @@ class CarPlayMediaEngine(
     private val audioCaptureDirectory: File? = null,
     /** Experimental: where a stream the iPhone opened in a spatial format is captured; see [ApacProbe]. */
     private val apacCaptureDirectory: File? = null,
+    /** Whether spatial music is folded to stereo even where the car takes all its channels. */
+    private val apacStereo: () -> Boolean = { false },
 ) : AirPlayMediaHandler {
     internal data class StreamKey(
         val session: AirPlaySession,
@@ -386,7 +388,7 @@ class CarPlayMediaEngine(
             if (capture != null) {
                 // The music goes to the experimental APAC player, not the renderer; it still counts as audio for
                 // the session's liveness.
-                val player = com.shilapi.xcertplay.media.ApacPlayer(session::logDebug)
+                val player = com.shilapi.xcertplay.media.ApacPlayer(apacStereo, session::logDebug)
                 val apacSink = object : MediaSink {
                     override fun onAudioRtp(id: AudioStreamId, format: AudioFormat, rtp: ByteArray, sample: Int) {
                         session.noteAudioReceived()

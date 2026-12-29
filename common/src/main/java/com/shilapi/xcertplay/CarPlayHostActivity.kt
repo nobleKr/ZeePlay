@@ -5881,6 +5881,7 @@ open class CarPlayHostActivity : ComponentActivity() {
             microphoneEnabled = microphoneAvailable,
             audioCaptureDirectory = audioCaptureDirectory(),
             apacCaptureDirectory = ZeekrApacSettings.captureDirectory(this),
+            apacStereo = applicationContext.let { app -> { ZeekrApacSettings.stereo(app) } },
         )
 
     private fun createSessionListener(controllerGeneration: Int): AirPlaySessionListener =

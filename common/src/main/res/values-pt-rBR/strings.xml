@@ -1196,6 +1196,8 @@
     <string name="settings_zeekr_apac_offer_list_71">Format 67 (7.1) as an index list</string>
     <string name="settings_zeekr_apac_offer_list_714">Formats 68 (7.1.4), 67 as an index list</string>
     <string name="settings_zeekr_apac_offer_description">Offers Dolby Atmos / spatial audio (APAC) for music. It plays only in a build that contains the APAC decoder (Gradle option -Papac=true) and with Buffered music on; in a build without the decoder music stays silent, so leave this off there. On the Zeekr 001 use “Formats 68 (7.1.4), 67”. Reconnects the session.</string>
+    <string name="settings_zeekr_apac_stereo">Converter Dolby Atmos em estéreo</string>
+    <string name="settings_zeekr_apac_stereo_description">Para carros em que faltam alguns canais no Atmos. Vale na hora. Se o carro não abrir uma saída para Atmos, a conversão acontece sozinha.</string>
     <string name="settings_zeekr_interaction">Vehicle integration</string>
     <string name="settings_zeekr_media">Zeekr media center</string>
     <string name="settings_zeekr_media_description">Songs, artwork and progress on the car display. Applies at the next connection.</string>

@@ -1086,6 +1086,8 @@
     <string name="settings_zeekr_apac_offer_list_71">Формат 67 (7.1) списком индексов</string>
     <string name="settings_zeekr_apac_offer_list_714">Форматы 68 (7.1.4), 67 списком индексов</string>
     <string name="settings_zeekr_apac_offer_description">Предлагает iPhone Dolby Atmos / пространственный звук (APAC) для музыки. Звучит только в сборке с декодером APAC (параметр Gradle -Papac=true) и при включённой буферизации музыки; в сборке без декодера музыка будет молчать, поэтому там оставьте выключенным. Для Zeekr 001 выберите «Форматы 68 (7.1.4), 67». Сессия переподключается.</string>
+    <string name="settings_zeekr_apac_stereo">Сводить Dolby Atmos в стерео</string>
+    <string name="settings_zeekr_apac_stereo_description">Для машины, где в Atmos не слышно части каналов. Действует сразу. Если машина не открывает вывод для Atmos, сведение включается само.</string>
     <string name="settings_zeekr_hud_content_description">На HUD карта CarPlay (рисует iPhone) только во время ведения по маршруту, в окне карты штатной навигации; стрелку и расстояние до манёвра машина рисует сама по данным ZeePlay. В режиме AR-HUD карта переходит в окно AR.</string>
     <string name="settings_zeekr_cluster_map_description">Показывает карту CarPlay с iPhone на приборной панели.</string>
     <string name="settings_fit_screen_shape">Обходить вырез и скруглённые углы</string>

@@ -17,6 +17,7 @@ import java.io.File
 object ZeekrApacSettings {
     private const val PREFS = "zeekr_apac"
     private const val KEY_MODE = "offer_mode"
+    private const val KEY_STEREO = "fold_to_stereo"
     private const val MEDIA_BUS = "BUS00_MEDIA"
     private const val CHANNELS_714 = 12
 
@@ -52,6 +53,14 @@ object ZeekrApacSettings {
 
     fun setMode(context: Context, mode: Int) {
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putInt(KEY_MODE, mode).apply()
+    }
+
+    /** Fold spatial music to stereo even where the car opens all its channels. Read for each packet: no reconnect. */
+    fun stereo(context: Context): Boolean =
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(KEY_STEREO, false)
+
+    fun setStereo(context: Context, on: Boolean) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean(KEY_STEREO, on).apply()
     }
 
     /** Captures go to the app's external files (adb pull /sdcard/Android/data/<package>/files/apac-probe). */

@@ -214,6 +214,9 @@ seconds.
   media bus, such as the 001): Apple Music's spatial tracks play
   on the car's 7.1.4 media bus. Setup: [ZEEKR-BUILD.md](ZEEKR-BUILD.md#spatial-audio-decoder-optional); how it works:
   [BUFFERED_AUDIO.md](BUFFERED_AUDIO.md#spatial-audio-apac-zeekr-edition-experimental).
+- **Dolby Atmos in stereo**: where the car opens no output for the stream's channels, they are folded to stereo
+  (centre, surround and top 3 dB down, LFE left out, a peak limiter for the sum); such a car was silent before. The
+  setting "Fold Dolby Atmos to stereo" does the same on any car, at once. Not heard in a car yet.
 - **Speaker channel test 7.1.4** (experimental): a tone in each of the 12 channels in turn.
 - **Buffered music clock**: if the iPhone's timing port has not answered yet, its clock is estimated from the previous
   session or the video frame times. Before, such a session moved the progress bar without sound.

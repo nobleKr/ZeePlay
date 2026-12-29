@@ -18,15 +18,25 @@ import kotlin.math.max
  * offset inside each payload where a packet decodes. Decoding and output run on their own thread; packets come in
  * at the buffered stream's pace. PCM goes out as a Float32 AudioTrack in the stream's channel count (5.1, 5.1.2,
  * 7.1, 7.1.4), in the stream's own channel order (the mapping to Android's is checked with the channel test).
+ * Where that output cannot be opened, or on request, the channels are folded to stereo ([SurroundStereoFold]).
  * An ordinary track on the same stream carries an MPEG-4 ES descriptor in field 18 instead ([AacCookie]); its
  * access units go to the platform AAC decoder ([ApapAacDecoder]) and out as 16-bit PCM.
  */
-class ApacPlayer(private val log: (String) -> Unit) {
+class ApacPlayer(
+    /** The driver wants the surround formats folded to stereo even where the car takes them. */
+    private val stereo: () -> Boolean = { false },
+    private val log: (String) -> Unit,
+) {
     private val queue = LinkedBlockingQueue<ByteArray>(QUEUE_LIMIT)
     @Volatile private var running = true
     private var decoder: ApacDecoder? = null
     private var payloadOffset = 0
     @Volatile private var track: AudioTrack? = null
+    /** The car did not open the output for the stream's channels; asked again after a pause. */
+    @Volatile private var noSurroundOutput = false
+    private var fold: SurroundStereoFold? = null
+    private var foldRate = 0
+    private var folded = FloatArray(0)
     private var out = FloatArray(0)
     private var searched = 0
     private var decoded = 0
@@ -46,6 +56,7 @@ class ApacPlayer(private val log: (String) -> Unit) {
      */
     fun pause() {
         queue.clear()
+        noSurroundOutput = false
         releaseTrack()
     }
 
@@ -230,11 +241,33 @@ class ApacPlayer(private val log: (String) -> Unit) {
             val c = i % decoder.channels
             peaks[c] = max(peaks[c], abs(out[i].toDouble()))
         }
-        track?.takeIf { it.channelCount != decoder.channels || it.audioFormat != AudioFormat.ENCODING_PCM_FLOAT ||
-            trackFiveOneTwo != decoder.isFiveOneTwo }?.let { it.release(); track = null }
-        val output = track ?: openTrack(decoder)?.also { track = it } ?: return
-        write(output) { it.write(out, 0, frames * decoder.channels, AudioTrack.WRITE_BLOCKING) }
+        val foldable = SurroundStereoFold.supports(n)
+        if (foldable && (noSurroundOutput || stereo())) {
+            playFolded(decoder, frames)
+        } else {
+            track?.takeIf { it.channelCount != n || it.audioFormat != AudioFormat.ENCODING_PCM_FLOAT ||
+                trackFiveOneTwo != decoder.isFiveOneTwo }?.let { it.release(); track = null }
+            val output = track ?: openTrack(decoder)?.also { track = it }
+            if (output != null) {
+                write(output) { it.write(out, 0, frames * n, AudioTrack.WRITE_BLOCKING) }
+            } else if (foldable) {
+                log("APAC player: no $n-channel output in this car; folding to stereo")
+                noSurroundOutput = true
+                playFolded(decoder, frames)
+            } else return
+        }
         if (decoded % SUMMARY_EVERY == 0) summary()
+    }
+
+    private fun playFolded(decoder: ApacDecoder, frames: Int) {
+        val rate = decoder.sampleRate
+        val folder = fold?.takeIf { foldRate == rate } ?: SurroundStereoFold(rate).also { fold = it; foldRate = rate }
+        if (folded.size < frames * 2) folded = FloatArray(frames * 2)
+        folder.fold(out, frames, decoder.channels, folded)
+        track?.takeIf { it.channelCount != 2 || it.audioFormat != AudioFormat.ENCODING_PCM_FLOAT }
+            ?.let { it.release(); track = null }
+        val output = track ?: openTrack(2, rate, AudioFormat.ENCODING_PCM_FLOAT)?.also { track = it } ?: return
+        write(output) { it.write(folded, 0, frames * 2, AudioTrack.WRITE_BLOCKING) }
     }
 
     private fun playAac(unit: ByteArray) {
@@ -309,7 +342,8 @@ class ApacPlayer(private val log: (String) -> Unit) {
 
     private fun summary() {
         val levels = peaks.joinToString(" ") { if (it <= 0.0) "-inf" else "%.0f".format(20 * log10(it)) }
-        log("APAC player: decoded=$decoded failed=$failed aac=$aacDecoded/$aacFailed dropped=$dropped peak dBFS per channel=[$levels]")
+        log("APAC player: decoded=$decoded failed=$failed aac=$aacDecoded/$aacFailed dropped=$dropped peak dBFS per channel=[$levels]" +
+            (fold?.let { " stereo fold limiter=%.1f dB".format(20 * log10(it.takeLowestGain().toDouble())) } ?: ""))
         peaks.fill(0.0)
     }
 
