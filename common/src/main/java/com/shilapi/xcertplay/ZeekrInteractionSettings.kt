@@ -9,6 +9,9 @@ internal object ZeekrInteractionSettings {
     fun autoSelect(context: Context) = preferences(context).getBoolean("auto_select", true)
     fun controlsEnabled(context: Context) = preferences(context).getBoolean("controls_enabled", true)
     fun hudEnabled(context: Context) = preferences(context).getBoolean("hud_enabled", true)
+    /** The lanes before a turn on the cluster, where the iPhone sends them. */
+    fun clusterLanes(context: Context) = preferences(context).getBoolean("cluster_lanes", true)
+    fun setClusterLanes(context: Context, enabled: Boolean) { preferences(context).edit().putBoolean("cluster_lanes", enabled).apply() }
     fun setMediaEnabled(context: Context, enabled: Boolean) { preferences(context).edit().putBoolean("media_enabled", enabled).apply() }
     fun setAutoSelect(context: Context, enabled: Boolean) { preferences(context).edit().putBoolean("auto_select", enabled).apply() }
     fun setControlsEnabled(context: Context, enabled: Boolean) { preferences(context).edit().putBoolean("controls_enabled", enabled).apply() }

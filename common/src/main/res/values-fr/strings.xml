@@ -1169,6 +1169,8 @@
     <string name="settings_zeekr_bt_pause_description">The car Bluetooth music player pauses the iPhone whenever it plays through CarPlay. While wireless CarPlay runs, turn the car Bluetooth off about 10 s after connecting and back on when CarPlay ends or before the next connection. Other Bluetooth devices disconnect meanwhile; CarPlay calls keep working. Pairing is not touched. Applies at the next connection.</string>
     <string name="settings_zeekr_hud_roads_only">Assombrir la carte du HUD</string>
     <string name="settings_zeekr_hud_roads_only_description">Comme le HUD d\'origine : le fond de la carte sombre passe au noir, que le projecteur n\'éclaire pas, il reste les routes, les libellés et l\'itinéraire ; une carte claire est inversée en sombre. Désactivé : la carte CarPlay telle quelle. S\'applique à la prochaine connexion.</string>
+    <string name="settings_zeekr_lanes">Voies sur le combiné</string>
+    <string name="settings_zeekr_lanes_description">Affiche la voie à prendre avant un virage si l’app de navigation envoie les voies. Effet immédiat.</string>
     <string name="settings_zeekr_channel_test">Speaker channel test 7.1.4 (expérimental)</string>
     <string name="settings_zeekr_channel_test_description">Plays a short tone in each of the 12 channels of the media output in turn, to hear whether the car plays multichannel sound from an app. Turn the volume down first. Tap again to stop.</string>
     <string name="settings_zeekr_channel_test_playing" formatted="true">Channel %1$d/%2$d: %3$s · tap to stop</string>

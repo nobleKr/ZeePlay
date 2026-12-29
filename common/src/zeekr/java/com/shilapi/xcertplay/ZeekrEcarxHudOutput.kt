@@ -5,7 +5,9 @@ import android.os.Bundle
 import android.os.Handler
 import android.os.HandlerThread
 import android.util.Log
+import com.shilapi.xcertplay.glance.CarPlayGlance
 import com.shilapi.xcertplay.hud.ClusterTurnGuidance
+import com.shilapi.xcertplay.iap2.message.LaneGuidanceLane
 import java.lang.reflect.Array as RArray
 import java.lang.reflect.Method
 import java.lang.reflect.Proxy
@@ -51,6 +53,8 @@ internal class ZeekrEcarxHudOutput(private val context: Context) : WindshieldHud
     private var mUpdateNavInfo: Method? = null
     private var mUpdateEtaInfo: Method? = null
     private var etaInfoCls: Class<*>? = null
+    private var mUpdateLanes: Method? = null
+    private var laneCls: Class<*>? = null
     private var mTbtStart: Method? = null
     private var mTbtStop: Method? = null
 
@@ -72,6 +76,41 @@ internal class ZeekrEcarxHudOutput(private val context: Context) : WindshieldHud
     }
     init { handler.postDelayed(refresh, REFRESH_MS) }
 
+    private var phoneLanes = emptyList<LaneGuidanceLane>()
+    private var lastLanes = emptyList<Int>()
+    /** On the iAP2 thread. */
+    private val laneListener: (List<LaneGuidanceLane>) -> Unit = { lanes -> handler.post { phoneLanes = lanes; showLanes() } }
+    init { CarPlayGlance.laneListener = laneListener }
+
+    /** Sends the lanes when they change. null takes the old ones away, as in the stock navigation. */
+    private fun showLanes() {
+        val n = navi ?: return
+        val type = laneCls ?: return
+        val send = mUpdateLanes ?: return
+        val pictures = if (tbtStarted && ZeekrInteractionSettings.clusterLanes(context)) ZeekrDimLanes.pictures(phoneLanes) else emptyList()
+        if (pictures == lastLanes) return
+        val lanes = if (pictures.isEmpty()) null else RArray.newInstance(type, pictures.size).also { array ->
+            pictures.forEachIndexed { index, picture -> RArray.set(array, index, laneInfo(type, index, picture)) }
+        }
+        safe("lanes") {
+            send.invoke(n, *arrayOf<Any?>(lanes))
+            lastLanes = pictures
+            WheelKeyLog.note("Ecarx HUD: lanes $pictures from ${phoneLanes.size}")
+        }
+    }
+
+    private fun laneInfo(type: Class<*>, index: Int, picture: Int): Any =
+        Proxy.newProxyInstance(type.classLoader, arrayOf(type)) { proxy, method, args ->
+            when (method.name) {
+                "getLaneNumber" -> index
+                "getLaneBackIconId" -> picture
+                "hashCode" -> System.identityHashCode(proxy)
+                "equals" -> proxy === args?.getOrNull(0)
+                "toString" -> "ZeekrLane($index, $picture)"
+                else -> defaultFor(method.returnType)
+            }
+        }
+
     /** Route time left in seconds: from the iPhone's arrival time when it sent one, else its last time left. */
     private fun remainingSeconds(g: ClusterTurnGuidance): Long {
         val arrival = g.arrivalEpochSeconds
@@ -80,6 +119,7 @@ internal class ZeekrEcarxHudOutput(private val context: Context) : WindshieldHud
     }
 
     override fun release() {
+        if (CarPlayGlance.laneListener === laneListener) CarPlayGlance.laneListener = null
         handler.post {
             released = true
             safe("guidanceStop") { guidanceStatus.setActive(false) }
@@ -95,7 +135,9 @@ internal class ZeekrEcarxHudOutput(private val context: Context) : WindshieldHud
         ensureConnecting()
         val n = navi ?: return
         if (guidance == null) {
+            phoneLanes = emptyList()
             if (tbtStarted) {
+                showLanes()
                 safe("tbtStop") { mTbtStop?.invoke(n) }; tbtStarted = false; lastTurnId = Int.MIN_VALUE
                 guidanceStatus.setActive(false)
                 WheelKeyLog.note("Ecarx HUD: tbt stopped (no guidance)")
@@ -115,6 +157,7 @@ internal class ZeekrEcarxHudOutput(private val context: Context) : WindshieldHud
             val arriveMs = System.currentTimeMillis() + remainSeconds * 1000L
             mUpdateEtaInfo?.invoke(n, etaInfo(remainSeconds, arriveMs, remainMeters))
         }
+        showLanes()
         noteManeuver(guidance, turnId)
         // Windshield HUD: push the turn arrow + distance over ICarFunction (separate from the DIM).
         guidanceStatus.updateTurn(ZeekrEcarxTurnId.tla(guidance), guidance.distanceMeters, guidance.road,
@@ -212,6 +255,11 @@ internal class ZeekrEcarxHudOutput(private val context: Context) : WindshieldHud
                 etaInfoCls = Class.forName("com.ecarx.xui.adaptapi.diminteraction.INaviInteraction\$IEtaInfo")
                 mUpdateEtaInfo = naviCls.getMethod("updateETAInfo", etaInfoCls)
             }.onFailure { WheelKeyLog.note("Ecarx HUD: no updateETAInfo (${it.javaClass.simpleName})") }
+            runCatching {
+                val lane = Class.forName("com.ecarx.xui.adaptapi.diminteraction.INaviInteraction\$ILaneInfo")
+                mUpdateLanes = naviCls.getMethod("updateLaneInfo", RArray.newInstance(lane, 0).javaClass)
+                laneCls = lane
+            }.onFailure { WheelKeyLog.note("Ecarx HUD: no updateLaneInfo (${it.javaClass.simpleName})") }
             mTbtStart = naviCls.getMethod("notifyTurnByTurnStarted")
             mTbtStop = naviCls.getMethod("notifyTurnByTurnStopped")
             navi = n

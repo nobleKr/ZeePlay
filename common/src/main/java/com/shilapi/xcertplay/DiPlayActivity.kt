@@ -5685,6 +5685,10 @@ class DiPlayActivity : ComponentActivity(), AppAppearanceOwner {
             ZeekrInteractionSettings.setClusterLayout(this, it)
         }
         card.addView(choiceNote(getString(R.string.settings_zeekr_cluster_layout_description)))
+        toggle(card, getString(R.string.settings_zeekr_lanes), getString(R.string.settings_zeekr_lanes_description),
+            ZeekrInteractionSettings.clusterLanes(this)) {
+            ZeekrInteractionSettings.setClusterLanes(this, it)
+        }
         toggle(card, getString(R.string.settings_zeekr_hud), getString(R.string.settings_zeekr_hud_description),
             ZeekrInteractionSettings.hudEnabled(this)) {
             ZeekrInteractionSettings.setHudEnabled(this, it)
