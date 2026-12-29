@@ -149,6 +149,18 @@ class ZeekrVehicleStateTest {
         }
     }
 
+    @Test fun anotherBuildOfTheSameFirmwareIsReadButDoesNotCountAsVerified() {
+        val model = "Zeekr DHU for arm64"
+        val newer = "zeekr_dhu-userdebug 12 SQ3A.220705.003.A1 eng.buildf.20260924.145231 test-keys"
+        assertTrue(ZeekrVehicleState.supported(model, newer))
+        assertFalse(ZeekrVehicleState.verified(model, newer))
+        assertTrue(ZeekrVehicleState.verified(model, newer.replace("20260924.145231", "20260902.185825")))
+        for (other in listOf(newer.replace("12 SQ3A.220705.003.A1", "13 TQ3A.230805.001"), newer.replace("zeekr_dhu", "zeekr_other"),
+            newer.replace("20260924.145231", "x"))) {
+            assertFalse(other, ZeekrVehicleState.supported(model, other))
+        }
+    }
+
     @Test fun unitAndEnumProfileIsNotAppliedToOtherModelsOrNewFirmware() {
         val version = "zeekr_dhu-userdebug 12 SQ3A.220705.003.A1 eng.buildf.20260902.185825 test-keys"
         assertTrue(ZeekrVehicleState.supported("Zeekr DHU for arm64", version))

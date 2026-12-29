@@ -7,6 +7,19 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class ZeekrSensorsTest {
+    @Test fun aSupportStatusCountsLikeABoolean() {
+        for (yes in listOf(true, "active", "notactive")) assertEquals(true, adaptApiSupported(yes))
+        for (no in listOf(null, false, "notavailable", "error")) assertEquals(false, adaptApiSupported(no))
+    }
+
+    @Test fun theLevelNeedsTheCarsValidFlagButNoRange() {
+        fun level(valid: Float, percent: Float) = ZeekrSensors.batteryLevel(FakeBus(values = mapOf(
+            ZeekrSensors.BATTERY_PERCENT_VALID to valid, ZeekrSensors.BATTERY_PERCENT to percent)))
+        assertEquals(82, level(Float.fromBits(1), 82.9f))
+        assertNull(level(0f, 82f))
+        assertNull(level(Float.fromBits(1), 101f))
+    }
+
     private class FakeBus(val events: Map<Int, Int> = emptyMap(), val values: Map<Int, Float> = emptyMap()) : ZeekrSensorBus {
         override fun latest(sensorType: Int): Float? = values[sensorType]
         override fun event(sensorType: Int): Int? = events[sensorType]

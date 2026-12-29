@@ -3,11 +3,14 @@ package com.shilapi.xcertplay
 import android.content.Context
 import android.content.ComponentName
 import android.content.ServiceConnection
+import android.content.pm.PackageManager
 import android.os.IBinder
 import android.os.SystemClock
 import android.util.Log
+import com.shilapi.xcertplay.hud.zeekr.ZeekrSensors
 import com.shilapi.xcertplay.transport.VehicleSpeedSource
 import com.shilapi.xcertplay.transport.VehicleStatusProvider
+import com.shilapi.xcertplay.transport.VehicleStatusSnapshot
 import java.lang.reflect.Proxy
 import java.util.concurrent.Executors
 import java.util.concurrent.ScheduledExecutorService
@@ -17,11 +20,17 @@ import java.util.concurrent.TimeUnit
 internal class ZeekrVehicleData(
     private val context: Context,
     private val clock: () -> Long = SystemClock::elapsedRealtimeNanos,
+    /** Whether P was checked on this firmware build: elsewhere [parked] stays unknown, so it never allows video. */
+    private val parkVerified: Boolean = true,
+    /** The charge from the ECARX sensors, for when CarSensor gives none (not started, or no permission). */
+    private val ecarxBattery: (Context) -> Int? = { app ->
+        if (EcarxWheelSpeed.present()) ZeekrSensors.batteryLevel(app) else null
+    },
     private val connect: (Context, () -> Unit) -> ZeekrSensorClient = { app, lost -> ReflectiveZeekrSensorClient(app, lost) },
 ) : VehicleDataSource {
     private val state = ZeekrVehicleState()
     private var worker: ScheduledExecutorService? = null
-    private var closed = false
+    @Volatile private var closed = false
     private var generation = 0L
     @Volatile private var askedAt = 0L
     @Volatile private var speedWanted = false
@@ -32,6 +41,10 @@ internal class ZeekrVehicleData(
     private var retryAt = 0L
     private var lastSummaryAt = 0L
     private var lastPollAt = 0L
+    private var ecarxAskedAt = 0L // worker
+    private var lastReadable = "" // worker
+    /** The ECARX charge and when it was read. */
+    @Volatile private var ecarx: Pair<Int, Long>? = null
 
     private val speedClients = mutableSetOf<Any>()
     override fun speed(): VehicleSpeedSource = object : VehicleSpeedSource {
@@ -57,9 +70,35 @@ internal class ZeekrVehicleData(
         override fun drain() = if (!active) null else touch().let { state.drain(clock()) }
         override fun status(): String = state.status()
     }
-    override val battery = VehicleStatusProvider { touch(); state.battery(clock()) }
-    override fun diagnostic(): String = state.status()
-    override fun parked(): Boolean? { touch(); return state.parked(clock()) }
+    override val battery = VehicleStatusProvider { touch(); clock().let { state.battery(it) ?: ecarxSnapshot(it) } }
+    override fun diagnostic(): String = state.status() + " ecarxBattery=${ecarx?.first}"
+    override fun parked(): Boolean? { touch(); return if (parkVerified) state.parked(clock()) else null }
+
+    /** The charge alone: the ECARX path gives no range that was checked. */
+    private fun ecarxSnapshot(now: Long): VehicleStatusSnapshot? =
+        ecarx?.takeIf { !closed && now - it.second <= ECARX_AGE_NS }?.let { (percent, _) ->
+            VehicleStatusSnapshot(rangeKm = 0, rangeWarning = false, batteryPercent = percent.toDouble(),
+                currentChargeWh = null, maxChargeWh = null, maxRangeKm = 0, rangeAvailable = false,
+                chargingAvailable = false, rangeWarningAvailable = false, maxRangeAvailable = false)
+        }
+
+    /** On the worker, and only while CarSensor has no charge. */
+    private fun askEcarx(now: Long) {
+        if (state.battery(now) != null || ecarxAskedAt != 0L && now - ecarxAskedAt < ECARX_EVERY_NS) return
+        ecarxAskedAt = now
+        ecarx = runCatching { ecarxBattery(context) }.getOrNull()?.let { it to now }
+    }
+
+    /** One report line each time what can be read changes. */
+    private fun noteReadable(failure: String = "") {
+        val line = state.readable() + " ecarxBattery=${ecarx != null}" + failure
+        if (line == lastReadable) return
+        lastReadable = line
+        val granted = listOf("CAR_SPEED", "CAR_POWERTRAIN", "CAR_ENERGY").joinToString(",") {
+            "$it=" + (context.checkSelfPermission("android.car.permission.$it") == PackageManager.PERMISSION_GRANTED)
+        }
+        WheelKeyLog.note("Vehicle data: $line; ${diagnostic()}; permissions $granted")
+    }
 
     override fun warmUp() = ensureWorker(resetFailures = true)
 
@@ -104,6 +143,7 @@ internal class ZeekrVehicleData(
             retryAt = 0
         }
         lastPollAt = now
+        askEcarx(now)
         if (client == null) {
             if (attempts >= 3 || now < retryAt) return
             ticket = state.begin(now)
@@ -128,6 +168,7 @@ internal class ZeekrVehicleData(
         if (!current(activeGeneration) || readingClient.lost) { state.invalidate(ticket); return }
         state.publish(ticket, speed, gear, battery, afterRead, speedWanted, range)
         attempts = 0
+        noteReadable()
         if (afterRead - lastSummaryAt >= 30_000_000_000L) {
             Log.i(TAG, state.status())
             lastSummaryAt = afterRead
@@ -143,6 +184,7 @@ internal class ZeekrVehicleData(
         var cause = error
         while (cause is java.lang.reflect.InvocationTargetException && cause.targetException != null) cause = cause.targetException
         Log.w(TAG, "CarSensor unavailable (${cause.javaClass.simpleName}); attempt=$attempts/3")
+        noteReadable(" failure=${cause.javaClass.simpleName} ${cause.message?.take(80).orEmpty()}")
     }
 
     private fun retire(activeGeneration: Long) {
@@ -177,6 +219,8 @@ internal class ZeekrVehicleData(
     companion object {
         private const val TAG = "DiPlay-ZeekrVehicle"
         private const val IDLE_NS = 90_000_000_000L
+        private const val ECARX_EVERY_NS = 5_000_000_000L
+        private const val ECARX_AGE_NS = 15_000_000_000L
         private const val CONNECT_TIMEOUT_NS = 5_000_000_000L
         const val SPEED = 291504647
         const val GEAR = 289408000

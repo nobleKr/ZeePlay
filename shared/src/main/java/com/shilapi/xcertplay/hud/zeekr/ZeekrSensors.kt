@@ -17,16 +17,22 @@ import kotlin.math.roundToInt
 interface ZeekrSensorBus {
     fun latest(sensorType: Int): Float?
     fun event(sensorType: Int): Int?
+    /** [latest] without asking first whether the car supports the sensor. */
+    fun raw(sensorType: Int): Float? = latest(sensorType)
 }
 
 /** AdaptAPI ICarSensor: getSensorLatestValue / getSensorEvent / isSensorSupported. */
 internal class AdaptApiSensorBus(private val sensor: Any) : ZeekrSensorBus {
     private fun supported(type: Int): Boolean = runCatching {
-        sensor.javaClass.getMethod("isSensorSupported", Int::class.javaPrimitiveType).invoke(sensor, type) as? Boolean
-    }.getOrNull() ?: false
+        sensor.javaClass.getMethod("isSensorSupported", Int::class.javaPrimitiveType).invoke(sensor, type)
+    }.getOrNull().let(::adaptApiSupported)
 
     override fun latest(sensorType: Int): Float? {
         if (!supported(sensorType)) return null
+        return raw(sensorType)
+    }
+
+    override fun raw(sensorType: Int): Float? {
         return runCatching {
             sensor.javaClass.getMethod("getSensorLatestValue", Int::class.javaPrimitiveType).invoke(sensor, sensorType) as? Float
         }.getOrNull()
@@ -40,11 +46,20 @@ internal class AdaptApiSensorBus(private val sensor: Any) : ZeekrSensorBus {
     }
 }
 
+/** Some ECARX SDKs answer with a boolean, others with a status such as `active` or `notavailable`. */
+internal fun adaptApiSupported(answer: Any?): Boolean = when (answer) {
+    null -> false
+    is Boolean -> answer
+    else -> answer.toString() !in setOf("notavailable", "error")
+}
+
 object ZeekrSensors {
     private const val TAG = "ZeekrSensors"
     private const val CAR_CLASS = "com.ecarx.xui.adaptapi.car.Car"
 
     const val BATTERY_PERCENT = 4210688   // 0x404000
+    /** Whether [BATTERY_PERCENT] is valid: the bits of the float are 1. */
+    const val BATTERY_PERCENT_VALID = 4218368
     const val BATTERY_STATE = 2102528
     const val RANGE_KM = 1054976          // 0x101900
     const val SPEED_KMH = 1048832
@@ -90,7 +105,18 @@ object ZeekrSensors {
         return ZeekrBatteryReading(percent, range, charging)
     }
 
+    /**
+     * The charge alone: unlike [battery] it does not need the range. null unless the car calls it valid. Read on a
+     * 001 on 28.12, where [battery] gave nothing.
+     */
+    fun batteryLevel(source: ZeekrSensorBus): Int? {
+        val valid = source.raw(BATTERY_PERCENT_VALID) ?: return null
+        if (valid.toRawBits() != 1 && valid != 1f) return null
+        return source.raw(BATTERY_PERCENT)?.takeIf { it in 0f..100f }?.toInt()
+    }
+
     // --- context-level with android.car fallback ---
+    fun batteryLevel(context: Context): Int? = bus(context)?.let { batteryLevel(it) }
     fun battery(context: Context): ZeekrBatteryReading? =
         bus(context)?.let { battery(it) } ?: ZeekrCarSignals.battery(context)
     fun gear(context: Context): VehicleGear? =

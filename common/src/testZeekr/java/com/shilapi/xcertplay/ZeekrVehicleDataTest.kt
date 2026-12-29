@@ -43,6 +43,39 @@ class ZeekrVehicleDataTest {
         assertTrue(client.closed.await(4, TimeUnit.SECONDS))
     }
 
+    @Test fun theEcarxChargeStandsInOnlyWhileCarSensorHasNone() {
+        val clock = AtomicLong(50_000_000_000L)
+        val client = Client(clock)
+        val allowed = java.util.concurrent.atomic.AtomicBoolean()
+        val source = ZeekrVehicleData(RuntimeEnvironment.getApplication(), clock::get, ecarxBattery = { 82 }) { _, _ ->
+            if (!allowed.get()) throw SecurityException("read denied")
+            client
+        }
+        try {
+            source.warmUp()
+            await { source.battery.snapshot() != null }
+            val charge = source.battery.snapshot()!!
+            assertEquals(82.0, charge.batteryPercent, 0.0)
+            assertFalse(charge.rangeAvailable)
+            assertNull(source.parked())
+            allowed.set(true)
+            source.warmUp()
+            clock.addAndGet(3_000_000_000L)
+            await { source.battery.snapshot()?.batteryPercent == 55.0 }
+        } finally { source.close() }
+        assertNull(source.battery.snapshot())
+    }
+
+    @Test fun parkOnAnUncheckedBuildStaysUnknown() {
+        val clock = AtomicLong(50_000_000_000L)
+        val source = ZeekrVehicleData(RuntimeEnvironment.getApplication(), clock::get, parkVerified = false) { _, _ -> Client(clock) }
+        try {
+            source.warmUp()
+            await { source.battery.snapshot()?.batteryPercent == 55.0 }
+            assertNull(source.parked())
+        } finally { source.close() }
+    }
+
     @Test fun closeDoesNotBlockOnVendorCleanupAndLateReadsCannotRestorePark() {
         val clock = AtomicLong(50_000_000_000L)
         val cleanupEntered = CountDownLatch(1)

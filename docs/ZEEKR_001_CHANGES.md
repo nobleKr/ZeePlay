@@ -270,6 +270,15 @@ saved are kept.
   builds); the car's hotspot is never written to on Zeekr, and without the signature the hand-entered
   details are used.
 
+## Vehicle data
+
+- Charge, range, speed and gear are read on every build of the `SQ3A.220705.003.A1` head-unit firmware, not on the
+  build of 02.09.2026 alone. A 001 with the build of 24.09.2026 had no vehicle data at all in any log up to 28.12.
+  The units on that build are still to be compared with the instrument panel.
+- P allows video while parked only on the build of 02.09.2026, where the gears were checked.
+- When CarSensor gives no charge, the charge alone comes from the ECARX sensors, if the car marks it valid.
+- The report has a `Vehicle data:` line each time what can be read changes, with the permissions.
+
 ## Diagnostics and build
 
 - Carry HUD, media and the modes/resources layout into the diagnostic report

@@ -83,6 +83,10 @@ internal class ZeekrVehicleState {
     @Synchronized fun status(): String = "Zeekr CarSensor connected=$connected gear=${gear?.letter ?: "unknown"}" +
         " speedKmh=$kmh batteryPercent=$percent rangeKm=$rangeKm parkInputsAvailable=$parkInputsAvailable availability=[$availability] parkEventAfterConnect=${gearEventNs>=epochStartedAt}"
 
+    /** Which values are readable now, for a log line that is written only when this changes. */
+    @Synchronized fun readable(): String = "connected=$connected speed=${kmh != null} gear=${gear != null}" +
+        " battery=${percent != null} range=${rangeKm != null}"
+
     private fun healthy(nowNs: Long) = connected && readAtNs >= 0 && nowNs >= readAtNs &&
         nowNs - readAtNs <= READ_HEALTH_NS
     private fun clear() { connected = false; readAtNs = -1; gear = null; kmh = null; percent = null; rangeKm = null; parkInputsAvailable = false; samples.clear() }
@@ -90,8 +94,18 @@ internal class ZeekrVehicleState {
     companion object {
         const val READ_HEALTH_NS = 1_500_000_000L
         const val MOVING_SPEED_AGE_NS = 3_000_000_000L
-        // Units and enums are vehicle observations for this profile, not a general android.car contract.
-        fun supported(model: String, display: String) = model == "Zeekr DHU for arm64" &&
-            display == "zeekr_dhu-userdebug 12 SQ3A.220705.003.A1 eng.buildf.20260902.185825 test-keys"
+        private const val MODEL = "Zeekr DHU for arm64"
+        private const val VERIFIED_DISPLAY = "zeekr_dhu-userdebug 12 SQ3A.220705.003.A1 eng.buildf.20260902.185825 test-keys"
+        /** The same Android base in another build of the car's firmware: only the build date and time differ. */
+        private val SAME_BASE = Regex("""zeekr_dhu-userdebug 12 SQ3A\.220705\.003\.A1 eng\.buildf\.\d{8}\.\d{6} test-keys""")
+
+        /**
+         * Units and enums are vehicle observations for this profile, not a general android.car contract. Any build
+         * of that firmware counts: asking for the one date left a 001 with the 24.09 build without any car data.
+         */
+        fun supported(model: String, display: String) = model == MODEL && SAME_BASE.matches(display)
+
+        /** The very build the units and gears were checked on; only there may P allow video. */
+        fun verified(model: String, display: String) = model == MODEL && display == VERIFIED_DISPLAY
     }
 }
