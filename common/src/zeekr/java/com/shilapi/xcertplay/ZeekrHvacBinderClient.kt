@@ -413,6 +413,8 @@ internal class ZeekrHvacBinderClient(context: Context) : ZeekrHvacBinderOps {
         const val HVAC_FUNC_AC = 0x10010300
         const val HVAC_FUNC_AC_MAX = 0x10010400
         const val HVAC_FUNC_FAN_SPEED = 0x10020100
+        /** The strength of the automatic fan, [AUTO_FAN_SPEED_LEVEL_1] and up. */
+        const val HVAC_FUNC_AUTO_FAN_SETTING = 0x10020200
         const val HVAC_FUNC_CIRCULATION = 0x10030100
         const val HVAC_FUNC_DEFROST_FRONT = 0x10040100
         const val HVAC_FUNC_DEFROST_REAR = 0x10040300
@@ -427,6 +429,8 @@ internal class ZeekrHvacBinderClient(context: Context) : ZeekrHvacBinderOps {
         const val ZEEKR_FAN_MAX = 9
         const val ZEEKR_SEAT_HEATING_MAX = 3
         const val FAN_SPEED_LEVEL_1 = 268566785
+        const val FAN_SPEED_LEVEL_AUTO = 268566794
+        const val AUTO_FAN_SPEED_LEVEL_1 = 268567057
         const val SEAT_HEATING_LEVEL_1 = 268763649
         const val SEAT_VENTILATION_LEVEL_1 = 268763393
         const val CIRCULATION_INNER = 268632321

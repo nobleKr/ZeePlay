@@ -33,6 +33,8 @@ data class CarClimateReading(
     val cabinCelsius: Double? = null,
     /** On CarPlay's scale, 0 to [CarPlayClimate.FAN_LEVEL_MAX]. */
     val fanLevel: Int? = null,
+    /** The car chooses the fan speed itself; [fanLevel] is then its automatic strength, if the car tells it. */
+    val fanAuto: Boolean? = null,
     /** On CarPlay's scale, 0 to [CarPlayClimate.SEAT_HEATING_MAX]. */
     val driverSeatHeating: Int? = null,
     val passengerSeatHeating: Int? = null,
@@ -90,7 +92,7 @@ object CarPlayClimate {
         flag("maxDefrostOn", reading.maxDefrostOn)
         flag("autoClimateOn", reading.autoClimateOn)
         // With automatic climate on, the car also runs the fan by itself.
-        flag("fanAutoMode", reading.autoClimateOn)
+        flag("fanAutoMode", reading.fanAuto ?: reading.autoClimateOn)
         flag("recirculationOn", reading.recirculationOn)
         flag("zonesSynced", reading.zonesSynced)
         reading.driverTarget?.let { put("driverTargetTemperature", target(it)) }
@@ -104,6 +106,7 @@ object CarPlayClimate {
             put("fanLevel", level.toLong())
             put("fanOn", level > 0)
         }
+        if (reading.fanAuto == true) put("fanOn", true)
         reading.driverSeatHeating?.coerceIn(0, SEAT_HEATING_MAX)?.let { level ->
             put("driverSeatHeatingLevel", level.toLong())
             put("driverSeatHeatingOn", level > 0)

@@ -105,6 +105,30 @@ class ZeekrClimateBridgeTest {
     }
 
     @Test
+    fun theAutomaticFanIsKnownWithoutALevel() {
+        val fan = ZeekrHvacBinderClient.HVAC_FUNC_FAN_SPEED
+        val row = ZeekrHvacBinderClient.ZONE_ROW_1_ALL
+        val bridge = ZeekrClimateBridge(FakeBinder(), FakeReader(), pollIntervalMs = 0L)
+        bridge.ingestBinderInt(fan, row, ZeekrHvacBinderClient.FAN_SPEED_LEVEL_1 + 8)
+        assertEquals(CarPlayClimate.FAN_LEVEL_MAX, bridge.reading()!!.fanLevel)
+        assertEquals(false, bridge.reading()!!.fanAuto)
+
+        bridge.ingestBinderInt(fan, row, ZeekrHvacBinderClient.FAN_SPEED_LEVEL_AUTO)
+        assertEquals(true, bridge.reading()!!.fanAuto)
+        assertNull(bridge.reading()!!.fanLevel) // the manual level is no longer the fan's
+        assertFalse(bridge.unread()!!.contains("fan"))
+        assertEquals(true, CarPlayClimate.characteristics(bridge.reading()!!)["fanOn"])
+        assertEquals(true, CarPlayClimate.characteristics(bridge.reading()!!)["fanAutoMode"])
+
+        bridge.ingestBinderInt(ZeekrHvacBinderClient.HVAC_FUNC_AUTO_FAN_SETTING, ZeekrHvacBinderClient.ZONE_ALL,
+            ZeekrHvacBinderClient.AUTO_FAN_SPEED_LEVEL_1 + 8)
+        assertEquals(CarPlayClimate.FAN_LEVEL_MAX, bridge.reading()!!.fanLevel)
+        bridge.ingestBinderInt(fan, row, 0)
+        assertEquals(false, bridge.reading()!!.fanAuto)
+        assertEquals(0, bridge.reading()!!.fanLevel)
+    }
+
+    @Test
     fun climateOnlyReadingLeavesSeatHeatingFalse() {
         val bridge = ZeekrClimateBridge(FakeBinder(), FakeReader(), pollIntervalMs = 0L)
         bridge.ingestBinderInt(ZeekrHvacBinderClient.HVAC_FUNC_AC, ZeekrHvacBinderClient.ZONE_ALL, 1)

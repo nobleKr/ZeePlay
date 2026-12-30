@@ -26,14 +26,23 @@ internal class ZeekrUltraClimate(
     private val bridge: ZeekrClimateBridge,
     private val writesAllowed: () -> Boolean,
 ) : UltraClimateDataSource, AutoCloseable {
+    private var noted: String? = null
+
     /**
      * CarPlay's climate panel always shows power, temperature and fan, with made-up values for what the car has not
-     * given, so the climate is declared only with those three read.
+     * given, so the climate is declared only with those three known.
      */
-    override fun profile(): CarPlayVehicleProfile = bridge.profile().let { read ->
-        read.copy(climate = read.climate && complete(bridge.reading()))
+    override fun profile(): CarPlayVehicleProfile {
+        val read = bridge.profile()
+        val climate = read.climate && complete(reading())
+        val line = "Climate for CarPlay: declared=$climate seats=${read.seatHeating} unread=${bridge.unread() ?: "none"}"
+        if (line != noted) {
+            noted = line
+            WheelKeyLog.note(line)
+        }
+        return read.copy(climate = climate)
     }
-    override fun reading(): CarClimateReading? = bridge.reading()
+    override fun reading(): CarClimateReading? = bridge.reading()?.let(::concluded)
     override fun writeBack() = CarClimateWriteBack { command -> writesAllowed() && bridge.apply(command) }
     override fun setOnChanged(listener: ((CarClimateReading) -> Unit)?) { bridge.onChanged = listener }
     override fun awaitReady(timeoutMs: Long) = bridge.awaitInitialRead(timeoutMs)
@@ -41,6 +50,17 @@ internal class ZeekrUltraClimate(
 
     internal companion object {
         fun complete(reading: CarClimateReading?): Boolean =
-            reading?.hvacOn != null && reading.driverTarget != null && reading.fanLevel != null
+            reading?.hvacOn != null && reading.driverTarget != null && (reading.fanLevel != null || reading.fanAuto == true)
+
+        /** What follows from the rest: a running fan or compressor means power, and linked zones share a temperature. */
+        fun concluded(read: CarClimateReading): CarClimateReading {
+            val running = read.fanAuto == true || (read.fanLevel ?: 0) > 0 || read.compressorOn == true
+            val linked = read.zonesSynced == true
+            return read.copy(
+                hvacOn = read.hvacOn ?: true.takeIf { running },
+                driverTarget = read.driverTarget ?: read.passengerTarget.takeIf { linked },
+                passengerTarget = read.passengerTarget ?: read.driverTarget.takeIf { linked },
+            )
+        }
     }
 }

@@ -76,8 +76,19 @@ class ZeekrUltraDataTest {
         val whole = com.shilapi.xcertplay.airplay.CarClimateReading(hvacOn = true, fanLevel = 2,
             driverTarget = com.shilapi.xcertplay.airplay.CarTemperature.Celsius(21.0))
         assertTrue(ZeekrUltraClimate.complete(whole))
+        assertTrue(ZeekrUltraClimate.complete(whole.copy(fanLevel = null, fanAuto = true)))
         for (part in listOf(null, whole.copy(hvacOn = null), whole.copy(fanLevel = null), whole.copy(driverTarget = null))) {
             assertFalse("$part", ZeekrUltraClimate.complete(part))
         }
+    }
+
+    @Test fun powerAndALinkedTemperatureFollowFromTheRest() {
+        val warm = com.shilapi.xcertplay.airplay.CarTemperature.Celsius(23.0)
+        val read = com.shilapi.xcertplay.airplay.CarClimateReading(fanAuto = true, zonesSynced = true, passengerTarget = warm)
+        assertEquals(true, ZeekrUltraClimate.concluded(read).hvacOn)
+        assertEquals(warm, ZeekrUltraClimate.concluded(read).driverTarget)
+        val apart = ZeekrUltraClimate.concluded(read.copy(fanAuto = null, zonesSynced = false))
+        assertNull(apart.hvacOn)
+        assertNull(apart.driverTarget)
     }
 }
