@@ -1214,6 +1214,12 @@
     <string name="settings_zeekr_eq_bass_treble">Mais graves e agudos</string>
     <string name="settings_zeekr_eq_band">%1$d Hz</string>
     <string name="settings_zeekr_eq_gain">%1$s dB</string>
+    <string name="settings_zeekr_speed_volume">Volume da música conforme a velocidade</string>
+    <string name="settings_zeekr_speed_volume_off">Não</string>
+    <string name="settings_zeekr_speed_volume_low">Baixo (3 dB)</string>
+    <string name="settings_zeekr_speed_volume_medium">Médio (5 dB)</string>
+    <string name="settings_zeekr_speed_volume_high">Alto (8 dB)</string>
+    <string name="settings_zeekr_speed_volume_description">A música do CarPlay aumenta com a velocidade. Até 30 km/h ela toca mais baixo que o normal e a 120 km/h chega ao nível total, para a música alta não distorcer: ajuste uma vez o volume do carro. Chamadas, avisos e Siri não mudam.</string>
     <string name="settings_zeekr_apac_offer">Spatial audio offer to the iPhone (experimental)</string>
     <string name="settings_zeekr_apac_offer_off">Off</string>
     <string name="settings_zeekr_apac_offer_mask">Formats 65, 66 as a wide bitmask</string>

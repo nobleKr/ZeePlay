@@ -1149,6 +1149,12 @@
     <string name="settings_zeekr_eq_bass_treble">جهير وحدة أكثر</string>
     <string name="settings_zeekr_eq_band">%1$d هرتز</string>
     <string name="settings_zeekr_eq_gain">%1$s ديسيبل</string>
+    <string name="settings_zeekr_speed_volume">مستوى صوت الموسيقى حسب السرعة</string>
+    <string name="settings_zeekr_speed_volume_off">إيقاف</string>
+    <string name="settings_zeekr_speed_volume_low">منخفض (3 ديسيبل)</string>
+    <string name="settings_zeekr_speed_volume_medium">متوسط (5 ديسيبل)</string>
+    <string name="settings_zeekr_speed_volume_high">مرتفع (8 ديسيبل)</string>
+    <string name="settings_zeekr_speed_volume_description">ترتفع موسيقى CarPlay مع زيادة السرعة. حتى 30 كم/س تكون أخفض من المعتاد، وعند 120 كم/س تصل إلى مستواها الكامل كي لا تتشوه الموسيقى العالية: اضبط صوت السيارة مرة واحدة. لا تتغير المكالمات والتنبيهات وSiri.</string>
     <string name="settings_zeekr_apac_offer">Spatial audio offer to the iPhone (تجريبي)</string>
     <string name="settings_zeekr_apac_offer_off">Off</string>
     <string name="settings_zeekr_apac_offer_mask">Formats 65, 66 as a wide bitmask</string>

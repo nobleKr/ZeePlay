@@ -81,6 +81,7 @@ internal class ZeekrVehicleData(
     }
     override val battery = VehicleStatusProvider { touch(); clock().let { state.battery(it) ?: ecarxSnapshot(it) } }
     override fun diagnostic(): String = state.status() + " ecarxBattery=${ecarx?.first}"
+    override fun speedKmh(): Double? { touch(); return state.snapshot(clock())?.speedKmh }
     override fun parked(): Boolean? { touch(); return if (parkVerified) state.parked(clock()) else null }
 
     override fun ultraVehicleData(labels: UltraVehicleLabels): UltraVehicleDataSource {

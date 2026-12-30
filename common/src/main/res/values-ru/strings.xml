@@ -1104,6 +1104,12 @@
     <string name="settings_zeekr_eq_bass_treble">Больше басов и высоких</string>
     <string name="settings_zeekr_eq_band">%1$d Гц</string>
     <string name="settings_zeekr_eq_gain">%1$s дБ</string>
+    <string name="settings_zeekr_speed_volume">Громкость музыки от скорости</string>
+    <string name="settings_zeekr_speed_volume_off">Выкл.</string>
+    <string name="settings_zeekr_speed_volume_low">Слабо (3 дБ)</string>
+    <string name="settings_zeekr_speed_volume_medium">Средне (5 дБ)</string>
+    <string name="settings_zeekr_speed_volume_high">Сильно (8 дБ)</string>
+    <string name="settings_zeekr_speed_volume_description">Музыка CarPlay становится громче с ростом скорости. До 30 км/ч она играет тише обычного, а к 120 км/ч выходит на полный уровень, поэтому громкая музыка не хрипит: один раз подстройте громкость машины. Звонки, подсказки и Siri не меняются.</string>
     <string name="settings_zeekr_apac_offer">Предложение пространственного звука iPhone (экспериментально)</string>
     <string name="settings_zeekr_apac_offer_off">Выкл.</string>
     <string name="settings_zeekr_apac_offer_mask">Форматы 65, 66 широкой битовой маской</string>

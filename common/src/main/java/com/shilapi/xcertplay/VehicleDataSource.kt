@@ -26,6 +26,8 @@ internal interface VehicleDataSource : AutoCloseable {
     val battery: VehicleStatusProvider
     fun warmUp()
     fun diagnostic(): String
+    /** The speed now, for display and comfort; null while unknown. */
+    fun speedKmh(): Double? = null
     /** null means unknown/unavailable; callers must never turn it into parked=true. */
     fun parked(): Boolean?
     /** Read-only data for CarPlay Ultra over the same connection to the car; null declares none. */

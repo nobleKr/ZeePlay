@@ -1188,6 +1188,12 @@
     <string name="settings_zeekr_eq_bass_treble">Daha çok bas ve tiz</string>
     <string name="settings_zeekr_eq_band">%1$d Hz</string>
     <string name="settings_zeekr_eq_gain">%1$s dB</string>
+    <string name="settings_zeekr_speed_volume">Hıza göre müzik sesi</string>
+    <string name="settings_zeekr_speed_volume_off">Kapalı</string>
+    <string name="settings_zeekr_speed_volume_low">Az (3 dB)</string>
+    <string name="settings_zeekr_speed_volume_medium">Orta (5 dB)</string>
+    <string name="settings_zeekr_speed_volume_high">Çok (8 dB)</string>
+    <string name="settings_zeekr_speed_volume_description">CarPlay müziği hız arttıkça yükselir. 30 km/sa hıza kadar normalden kısık çalar, 120 km/sa hızda tam düzeyine ulaşır; böylece yüksek sesli müzik bozulmaz: aracın sesini bir kez ayarlayın. Aramalar, uyarılar ve Siri değişmez.</string>
     <string name="settings_zeekr_apac_offer">Spatial audio offer to the iPhone (deneysel)</string>
     <string name="settings_zeekr_apac_offer_off">Off</string>
     <string name="settings_zeekr_apac_offer_mask">Formats 65, 66 as a wide bitmask</string>

@@ -1196,6 +1196,12 @@
     <string name="settings_zeekr_eq_bass_treble">저음과 고음 강조</string>
     <string name="settings_zeekr_eq_band">%1$d Hz</string>
     <string name="settings_zeekr_eq_gain">%1$s dB</string>
+    <string name="settings_zeekr_speed_volume">속도에 따른 음악 음량</string>
+    <string name="settings_zeekr_speed_volume_off">끔</string>
+    <string name="settings_zeekr_speed_volume_low">약하게(3 dB)</string>
+    <string name="settings_zeekr_speed_volume_medium">보통(5 dB)</string>
+    <string name="settings_zeekr_speed_volume_high">강하게(8 dB)</string>
+    <string name="settings_zeekr_speed_volume_description">속도가 빨라지면 CarPlay 음악이 커집니다. 30 km/h까지는 평소보다 작게 재생되고 120 km/h에서 원래 음량에 도달하므로 큰 음악도 찌그러지지 않습니다. 켠 뒤 차량 음량을 한 번 맞춰 주세요. 통화, 안내음, Siri는 바뀌지 않습니다.</string>
     <string name="settings_zeekr_apac_offer">Spatial audio offer to the iPhone (실험 기능)</string>
     <string name="settings_zeekr_apac_offer_off">Off</string>
     <string name="settings_zeekr_apac_offer_mask">Formats 65, 66 as a wide bitmask</string>

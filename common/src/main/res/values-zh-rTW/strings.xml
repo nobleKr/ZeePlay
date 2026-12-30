@@ -1160,6 +1160,12 @@
     <string name="settings_zeekr_eq_bass_treble">增強低音和高音</string>
     <string name="settings_zeekr_eq_band">%1$d Hz</string>
     <string name="settings_zeekr_eq_gain">%1$s dB</string>
+    <string name="settings_zeekr_speed_volume">音樂音量隨車速變化</string>
+    <string name="settings_zeekr_speed_volume_off">關閉</string>
+    <string name="settings_zeekr_speed_volume_low">弱（3 dB）</string>
+    <string name="settings_zeekr_speed_volume_medium">中（5 dB）</string>
+    <string name="settings_zeekr_speed_volume_high">強（8 dB）</string>
+    <string name="settings_zeekr_speed_volume_description">車速越快，CarPlay 音樂越大聲。30 km/h 以下比平時小聲，到 120 km/h 恢復完整音量，因此大音量音樂不會失真：開啟後請調整一次車輛音量。通話、提示音和 Siri 不受影響。</string>
     <string name="settings_zeekr_apac_offer">Spatial audio offer to the iPhone（實驗性）</string>
     <string name="settings_zeekr_apac_offer_off">Off</string>
     <string name="settings_zeekr_apac_offer_mask">Formats 65, 66 as a wide bitmask</string>

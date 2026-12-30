@@ -39,6 +39,15 @@ class SettingsBackupCodecTest {
         preferences.edit().clear().commit()
     }
 
+    @Test fun speedVolumeTravelsWithTheEqualizer() {
+        prefs("zeekr_equalizer").edit().putInt("speed_volume_db", 5).commit()
+        val bytes = SettingsBackupCodec.export(context, "test")
+        prefs("zeekr_equalizer").edit().clear().commit()
+        assertFalse(SettingsBackupCodec.import(context, bytes).invalid)
+        assertEquals(5, prefs("zeekr_equalizer").getInt("speed_volume_db", 0))
+        prefs("zeekr_equalizer").edit().clear().commit()
+    }
+
     @Test
     fun navigationPromptAudioFocusTravelsWithTheAudioFocusSettings() {
         AirPlayPersistence.saveNavigationPromptAudioFocus(context, true)

@@ -220,6 +220,9 @@ seconds.
 - **Music equalizer** (off by default): ten bands of ±12 dB for CarPlay music on every path (normal, buffered, Atmos
   and its stereo fold); calls, prompts and Siri are left alone. What the bands raise most is taken off the whole
   signal, and a peak limiter holds the rest, so a boost costs loudness instead of distorting. Not heard in a car yet.
+- **Music volume by speed** (off by default; 3, 5 or 8 dB): CarPlay music plays that much quieter up to 30 km/h and
+  reaches its full level at 120 km/h, so it never goes above full scale. The level moves by 2 dB a second. A speed that
+  is lost keeps its last value. Report line: `Speed volume:`. Not heard in a car yet.
 - **Speaker channel test 7.1.4** (experimental): a tone in each of the 12 channels in turn.
 - **Buffered music clock**: if the iPhone's timing port has not answered yet, its clock is estimated from the previous
   session or the video frame times. Before, such a session moved the progress bar without sound.

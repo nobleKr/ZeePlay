@@ -5718,6 +5718,19 @@ class DiPlayActivity : ComponentActivity(), AppAppearanceOwner {
             com.shilapi.xcertplay.media.MusicEqualizer.setEnabled(this, it)
         }
         card.addView(actionButton(getString(R.string.settings_zeekr_eq_adjust), false) { showEqualizer() }, settingsButtonLayout())
+        // Only on a car whose speed can be read.
+        if (hasVehicleData) {
+            val speedVolume = com.shilapi.xcertplay.media.SpeedVolume
+            choice(card, getString(R.string.settings_zeekr_speed_volume), listOf(
+                getString(R.string.settings_zeekr_speed_volume_off),
+                getString(R.string.settings_zeekr_speed_volume_low),
+                getString(R.string.settings_zeekr_speed_volume_medium),
+                getString(R.string.settings_zeekr_speed_volume_high),
+            ), speedVolume.RANGES_DB.indexOf(speedVolume.saved(this)), reconnects = false) {
+                speedVolume.set(this, speedVolume.RANGES_DB[it])
+            }
+            card.addView(choiceNote(getString(R.string.settings_zeekr_speed_volume_description)))
+        }
         // HUD placement is always the stock navigation's for this model (ZeekrHudPreset); no manual sliders.
         // Only in a build with the APAC decoder (-Papac=true); without it the offer would silence all music.
         if (ZeekrApacSettings.available) {
@@ -5754,6 +5767,8 @@ class DiPlayActivity : ComponentActivity(), AppAppearanceOwner {
             card.addView(test, settingsButtonLayout())
         }
     }
+
+    private val hasVehicleData by lazy { createVehicleDataSource(applicationContext)?.also { it.close() } != null }
 
     /** The ten bands and a few presets; each move is saved and heard at once while the equalizer is on. */
     private fun showEqualizer() {

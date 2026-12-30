@@ -1209,6 +1209,12 @@
     <string name="settings_zeekr_eq_bass_treble">Nhiều âm trầm và cao hơn</string>
     <string name="settings_zeekr_eq_band">%1$d Hz</string>
     <string name="settings_zeekr_eq_gain">%1$s dB</string>
+    <string name="settings_zeekr_speed_volume">Âm lượng nhạc theo tốc độ</string>
+    <string name="settings_zeekr_speed_volume_off">Tắt</string>
+    <string name="settings_zeekr_speed_volume_low">Ít (3 dB)</string>
+    <string name="settings_zeekr_speed_volume_medium">Vừa (5 dB)</string>
+    <string name="settings_zeekr_speed_volume_high">Nhiều (8 dB)</string>
+    <string name="settings_zeekr_speed_volume_description">Nhạc CarPlay to dần theo tốc độ xe. Đến 30 km/h nhạc nhỏ hơn bình thường và ở 120 km/h đạt mức đầy đủ, nên nhạc lớn không bị méo: hãy chỉnh âm lượng của xe một lần. Cuộc gọi, lời nhắc và Siri không đổi.</string>
     <string name="settings_zeekr_apac_offer">Spatial audio offer to the iPhone (thử nghiệm)</string>
     <string name="settings_zeekr_apac_offer_off">Off</string>
     <string name="settings_zeekr_apac_offer_mask">Formats 65, 66 as a wide bitmask</string>

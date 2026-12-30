@@ -235,7 +235,13 @@ open class CarPlayHostActivity : ComponentActivity() {
     /** Reads the car before the iPhone connects, so that its values can be declared to it. */
     private fun warmUpVehicleData() {
         val ultra = ZeekrUltraSettings.enabled(this)
-        if (batteryToIphoneEnabled() || parkedVideoEnabled() || ultra) vehicleData?.warmUp()
+        val speedVolume = com.shilapi.xcertplay.media.SpeedVolume
+        // Asked only while music plays with the setting on; it outlives this screen with a background session.
+        vehicleData?.let { data ->
+            speedVolume.source = data::speedKmh
+            speedVolume.note = { line -> WheelKeyLog.note(line) }
+        }
+        if (batteryToIphoneEnabled() || parkedVideoEnabled() || ultra || speedVolume.rangeDb > 0) vehicleData?.warmUp()
         if (ultra) {
             ultraVehicleData()
             ultraClimateSource()
@@ -1118,6 +1124,7 @@ open class CarPlayHostActivity : ComponentActivity() {
         carPlayNightMode = AirPlayPersistence.loadCarPlayNightMode(this)
         com.shilapi.xcertplay.media.ZeekrHfpMic.load(this)
         com.shilapi.xcertplay.media.MusicEqualizer.load(this)
+        com.shilapi.xcertplay.media.SpeedVolume.load(this)
         ambientLightThreshold = AirPlayPersistence.loadAmbientLightThreshold(this)
         ambientDelaySeconds = AirPlayPersistence.loadAmbientDelaySeconds(this)
         nightSchedule = AirPlayPersistence.loadCarPlayNightSchedule(this)

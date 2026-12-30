@@ -15,11 +15,13 @@ import kotlin.math.sin
  *
  * What the filters raise most is taken off the whole signal first, so a boost does not clip a loud track; a
  * [PeakLimiter] holds what is left. Gains move in small steps, so neither a slider nor the switch clicks. Flat
- * settings leave the samples untouched. One thread only.
+ * settings leave the samples untouched. [SpeedVolume] is part of the same level, moving slowly. One thread only.
  */
 internal class EqualizerProcessor(
     private val sampleRate: Int,
     private val channels: Int,
+    /** What the car's speed takes off the level, in dB: 0 or less. */
+    private val speedDb: () -> Double = { SpeedVolume.offsetDb() },
     private val gains: () -> List<Int>? = { MusicEqualizer.gains },
 ) {
     private val bands = MusicEqualizer.BANDS_HZ
@@ -29,7 +31,12 @@ internal class EqualizerProcessor(
     private val current = DoubleArray(bands.size)
     private var preampGoal = 0.0
     private var preamp = 0.0
-    private var preampLinear = 1.0
+    private var speedGoal = 0.0
+    private var speed = 0.0
+    private val speedStep = SPEED_DB_PER_SECOND * STEP_FRAMES / max(sampleRate, 1)
+    /** [preamp] and [speed] together, as a factor. */
+    private var level = 1.0
+    private var levelDb = 0.0
     private var started = false
     private var settled = true
     /** A band that filters: raised or lowered, or back at 0 dB and still dying away. */
@@ -94,21 +101,26 @@ internal class EqualizerProcessor(
             preampGoal = -highestBoostDb(goal)
             settled = false
         }
+        speedGoal = speedDb().coerceAtMost(0.0)
         // A new output starts with the settings as they are; only later changes move slowly.
         if (!started) {
             started = true
             while (!settled) step()
+            speed = speedGoal
+            updateLevel()
             flat = preamp == 0.0 && active.none { it }
         }
-        return !(settled && flat)
+        return !(settled && flat && speed == 0.0 && speedGoal == 0.0)
     }
 
     private fun run(data: FloatArray, frames: Int) {
         var start = 0
         while (start < frames) {
             val end = minOf(start + STEP_FRAMES, frames)
-            val before = preampLinear
+            val before = level
             if (!settled) step()
+            if (speed != speedGoal) speed = towards(speed, speedGoal, speedStep)
+            updateLevel()
             filter(data, start, end, before)
             start = end
         }
@@ -136,21 +148,27 @@ internal class EqualizerProcessor(
             peaking(bands[b].toDouble(), current[b], coefficients[b])
         }
         preamp = towards(preamp, preampGoal)
-        preampLinear = 10.0.pow(preamp / 20)
         settled = preamp == preampGoal && bands.indices.all { current[it] == goal[it] }
     }
 
-    private fun towards(from: Double, to: Double): Double =
-        if (abs(to - from) <= STEP_DB) to else if (to > from) from + STEP_DB else from - STEP_DB
+    private fun towards(from: Double, to: Double, by: Double = STEP_DB): Double =
+        if (abs(to - from) <= by) to else if (to > from) from + by else from - by
+
+    private fun updateLevel() {
+        val db = preamp + speed
+        if (db == levelDb) return
+        levelDb = db
+        level = 10.0.pow(db / 20)
+    }
 
     /** [before]: the level the frames before these went out with; it moves to the new one over these. */
     private fun filter(data: FloatArray, start: Int, end: Int, before: Double) {
         for (f in start until end) {
             val o = f * channels
-            val level = before + (preampLinear - before) * (f - start + 1) / (end - start)
+            val factor = before + (level - before) * (f - start + 1) / (end - start)
             var peak = 0f
             for (c in 0 until channels) {
-                var x = data[o + c].let { if (it.isFinite()) it * level else 0.0 }
+                var x = data[o + c].let { if (it.isFinite()) it * factor else 0.0 }
                 for (b in bands.indices) {
                     if (!active[b]) continue
                     val k = coefficients[b]
@@ -210,6 +228,8 @@ internal class EqualizerProcessor(
         const val HIGHEST_BAND = 0.45
         const val STEP_FRAMES = 64
         const val STEP_DB = 0.25
+        /** Slow enough not to be noticed, fast enough for a hard start from a standstill. */
+        const val SPEED_DB_PER_SECOND = 2.0
         const val INAUDIBLE = 1e-6
         const val RESPONSE_POINTS = 240
         const val LOWEST_HZ = 20.0

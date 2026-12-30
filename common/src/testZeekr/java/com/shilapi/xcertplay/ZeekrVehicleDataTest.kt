@@ -30,6 +30,7 @@ class ZeekrVehicleDataTest {
         try {
             source.warmUp()
             await { source.parked() == true }
+            assertEquals(0.0, source.speedKmh()!!, 0.0)
             assertEquals(55.0, source.battery.snapshot()!!.batteryPercent, 0.0)
             val motion = source.speed()
             motion.start()
@@ -38,6 +39,7 @@ class ZeekrVehicleDataTest {
             lose()
             assertNull(source.parked())
             assertNull(source.battery.snapshot())
+            assertNull(source.speedKmh())
             assertNull(motion.drain())
         } finally { source.close() }
         assertTrue(client.closed.await(4, TimeUnit.SECONDS))
