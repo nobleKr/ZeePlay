@@ -285,6 +285,14 @@ saved are kept.
 - When CarSensor gives no charge, the charge alone comes from the ECARX sensors, if the car marks it valid.
 - The report has a `Vehicle data:` line each time what can be read changes, with the permissions.
 
+## Crash with no screen open
+
+- The car's media center can start `ZeekrMediaIntentService` as a foreground service; it ended without its
+  notification, and Android then ends the whole app (`ForegroundServiceDidNotStartInTimeException`, 14 times in the
+  001's reports from November to 26.12, none with a ZeePlay screen open). It now shows one for a moment. The crash
+  record was cut before the service's name, so this is the likely cause, not a proven one; the record keeps the full
+  name now, and each start by the car is noted as `Zeekr media: service started by the car`.
+
 ## Diagnostics and build
 
 - Carry HUD, media and the modes/resources layout into the diagnostic report

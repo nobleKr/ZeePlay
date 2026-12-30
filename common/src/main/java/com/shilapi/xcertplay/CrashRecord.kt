@@ -24,7 +24,8 @@ internal object CrashRecord {
     private const val MAX_CAUSES = 4
     private const val MAX_FRAMES = 12
     private const val MAX_OWN_FRAMES = 6
-    private const val MAX_MESSAGE = 120
+    /** Room for a service's full name: at 120 a foreground-service crash did not say which service it was. */
+    private const val MAX_MESSAGE = 240
     private var installed = false
 
     @Synchronized fun install(context: Context) {
