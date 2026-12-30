@@ -1009,6 +1009,7 @@ class AirPlaySession(
         val videoDelivery = videoPlaybackAvailability.setFeatureEnabled(videoPlaybackEnabled)
         debugLog("airplay video playback negotiated=$videoPlaybackEnabled availability=$videoDelivery")
         response["enabledFeatures"] = features
+        debugLog(sessionFeaturesLine(dict["features"] as? List<*>, features))
         return RtspMessage.Response(
             headers = mapOf("Content-Type" to PLIST_CONTENT_TYPE),
             body = BplistCodec.encode(response),
@@ -1456,6 +1457,16 @@ internal fun setupEnabledFeatures(config: AirPlayConfig, proposed: List<*>?): Li
     if (config.videoInCar && proposed.orEmpty().contains(VideoInCar.FEATURE)) features.add(VideoInCar.FEATURE)
     if (config.bufferedAudioOutputEnabled && proposed.orEmpty().contains(MAIN_BUFFERED_FEATURE)) features.add(MAIN_BUFFERED_FEATURE)
     return features
+}
+
+/**
+ * What the iPhone proposed for the session, what was enabled and what was left: names only. The rest tells which
+ * parts of CarPlay (CarPlay Ultra's among them) this iPhone would use with this head unit.
+ */
+internal fun sessionFeaturesLine(proposed: List<*>?, enabled: List<String>): String {
+    if (proposed == null) return "airplay session features proposed=none enabled=$enabled"
+    val names = proposed.map { (it as? String)?.take(48) ?: "(${it?.javaClass?.simpleName})" }.take(64)
+    return "airplay session features proposed=$names enabled=$enabled left=${names - enabled.toSet()}"
 }
 
 /**
