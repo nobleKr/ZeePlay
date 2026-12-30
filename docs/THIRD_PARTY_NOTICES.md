@@ -6,6 +6,10 @@ DiPlay is a modified version of [xcertplay by shilapi](https://github.com/shilap
 
 Upstream credits [LIVI](https://github.com/f-io/LIVI) and [Showcase](https://github.com/amineross/showcase) for protocol research. Existing source comments and attribution are preserved.
 
+## CarPlay Ultra data
+
+Based on LIVI by Lasse Heitgres (https://github.com/f-io/LIVI), GPL-3.0-or-later with an attribution term under section 7(b); see [LIVI-NOTICE.txt](licenses/LIVI-NOTICE.txt). The vehicle-state protocol, OPACK and the display panels are Kotlin translations of LIVI's Rust. ZeePlay took them, the session wiring and the reading and control of the Zeekr's climate from [yehn00/ZeePlay](https://github.com/yehn00/ZeePlay), a GPL-3.0 fork of this project; its comments say that part of the translation came by way of a project named Tarmac.
+
 ## Home and settings UI
 
 `common/src/main/java/com/shilapi/xcertplay/DiPlayActivity.kt` adapts the palette, visual arrangement and interface copy of the [DiAuto project](https://github.com/shihabal3amri/DiAuto). DiAuto's source is licensed under AGPL version 3. The UI file is marked AGPL-3.0-only; its license text is included in `docs/licenses/DiAuto-AGPL-3.0.txt`.

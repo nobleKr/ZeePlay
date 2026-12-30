@@ -1,0 +1,17 @@
+LIVI
+Copyright (C) 2025-2026 Lasse Heitgres
+https://github.com/f-io/LIVI
+
+LIVI is free software, licensed under the GNU General Public License v3.0 or
+later (GPL-3.0-or-later). The full text is in LICENSE.
+
+Additional terms under section 7(b) of the GNU General Public License v3.0:
+any work that contains LIVI or a part of it, translated into another
+programming language included, must keep this attribution in its Appropriate
+Legal Notices, such as an About screen, and in its documentation:
+
+    Based on LIVI by Lasse Heitgres (https://github.com/f-io/LIVI)
+
+What is taken from LIVI, translated into Kotlin, in
+shared/src/main/java/com/shilapi/xcertplay/airplay: Opack.kt,
+CarPlayVehicleState.kt, CarPlayRadio.kt and AirPlayInfoPlist.displayPanels.

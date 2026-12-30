@@ -113,6 +113,9 @@ class CarPlayMediaEngine(
     private val audioCaptures = ConcurrentHashMap<StreamKey, AudioPacketCapture>()
     private val pendingIapTunnels = ConcurrentHashMap<AirPlaySession, PendingIapTunnel>()
     private val videoSettingsChannels = ConcurrentHashMap<AirPlaySession, VideoSettingsChannel>()
+    /** The vehicle-state protocol's two data streams per session, by lane (CarPlay Ultra experiment). */
+    private val vehicleStateChannels =
+        ConcurrentHashMap<AirPlaySession, ConcurrentHashMap<CarPlayVehicleState.Lane, VideoSettingsChannel>>()
     private val bufferedStreams = ConcurrentHashMap<AirPlaySession, BufferedStream>()
     private val microphoneScheduler by lazy {
         ScheduledThreadPoolExecutor(1) { task -> Thread(task, "carplay-mic-start").apply { isDaemon = true } }.apply {
@@ -501,6 +504,7 @@ class CarPlayMediaEngine(
     override fun onDataStream(session: AirPlaySession, stream: Map<String, Any?>): Map<String, Any?>? {
         val uuid = (stream["clientTypeUUID"] as? String)?.uppercase() ?: return null
         if (session.videoInCar) videoDataStream(session, uuid, stream)?.let { return it }
+        vehicleStateStream(session, uuid, stream)?.let { return it }
         if (uuid != IAP_DATASTREAM_UUID) return null
         val shared = session.sharedSecret ?: return null
         val seed = unsignedPlistDecimal(stream["seed"]) ?: return null
@@ -557,6 +561,53 @@ class CarPlayMediaEngine(
         }
         streams[StreamKey(session, STREAM_TYPE_DATA)] = if (handler != null) bridge else tunnel
         return linkedMapOf<String, Any?>("type" to STREAM_TYPE_DATA, "streamID" to 1L, "dataPort" to port)
+            .apply {
+                stream["streamConnectionID"]?.let { connectionId ->
+                    this["streamConnectionID"] = unsignedPlistInteger(connectionId)
+                }
+            }
+    }
+
+    /**
+     * The vehicle-state protocol's two data streams (normal and high priority), answered by
+     * [AirPlaySession.vehicleState]. Null unless SETUP enabled the protocol and [uuid] is one
+     * of its streams, so ordinary CarPlay declines them exactly as before. A stream that
+     * cannot be accepted is declined on its own and latches the experiment off for later
+     * sessions ([UltraFailureLatch]); it never throws into SETUP or closes the session.
+     */
+    private fun vehicleStateStream(session: AirPlaySession, uuid: String, stream: Map<String, Any?>): Map<String, Any?>? {
+        val state = session.vehicleState ?: return null
+        val lane = when (uuid) {
+            CarPlayVehicleState.DATASTREAM_UUID -> CarPlayVehicleState.Lane.NORMAL
+            CarPlayVehicleState.HIGH_PRIORITY_DATASTREAM_UUID -> CarPlayVehicleState.Lane.HIGH
+            else -> return null
+        }
+        val shared = session.sharedSecret ?: return null
+        val seed = unsignedPlistDecimal(stream["seed"]) ?: return null
+        val peer = session.remoteAddress ?: return null
+        fun key(label: String) = AirPlayCrypto.hkdfSha512(
+            shared, "DataStream-Salt$seed".toByteArray(Charsets.US_ASCII), label.toByteArray(Charsets.US_ASCII), 32,
+        )
+        val channel = VideoSettingsChannel(
+            key(DATASTREAM_OUTPUT_KEY), key(DATASTREAM_INPUT_KEY), peer, label = "vehicle-state $lane",
+            onMessage = { state.receive(lane, it) },
+        ) { session.logDebug(it) }
+        val port = try {
+            channel.listen(session.localAddress ?: InetAddress.getByName("::"))
+        } catch (error: Exception) {
+            channel.close()
+            UltraFailureLatch.latch("vehicle-state $lane stream failed: ${error.message}")
+            session.logDebug("vehicle-state $lane stream declined, experiment latched off: $error")
+            return null
+        }
+        state.attach(lane, channel::send)
+        // A re-SETUP of the same lane replaces its channel; the old one must not keep
+        // answering alongside the new one.
+        vehicleStateChannels.computeIfAbsent(session) { ConcurrentHashMap() }
+            .put(lane, channel)?.close()
+        val streamId = nextRemoteControlStreamId++
+        session.logDebug("vehicle-state $lane stream accepted streamID=$streamId port=$port")
+        return linkedMapOf<String, Any?>("type" to STREAM_TYPE_DATA, "streamID" to streamId, "dataPort" to port)
             .apply {
                 stream["streamConnectionID"]?.let { connectionId ->
                     this["streamConnectionID"] = unsignedPlistInteger(connectionId)
@@ -690,6 +741,7 @@ class CarPlayMediaEngine(
         clearPendingIapTunnel(session)
         retireBuffered(session)
         videoSettingsChannels.remove(session)?.close()
+        vehicleStateChannels.remove(session)?.values?.forEach { it.close() }
         val sessionStreams = streams.keys.filter {
             it.session === session && it.type != BufferedAudioStream.STREAM_TYPE
         }

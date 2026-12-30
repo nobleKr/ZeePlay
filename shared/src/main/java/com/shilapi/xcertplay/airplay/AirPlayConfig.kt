@@ -156,6 +156,16 @@ data class AirPlayConfig(
      * until the peer or the session closes it, as every earlier version did.
      */
     val limitControlConnections: Boolean = false,
+    /**
+     * Experimental CarPlay Ultra ([CarPlayUltra]), off by default: enable the vehicle-state protocol
+     * ([CarPlayVehicleState.FEATURE]) when the iPhone proposes it, declare it in /info and answer its two data
+     * streams. Off, SETUP and /info are as before.
+     */
+    val ultraEnabled: Boolean = false,
+    /** Read-only car data for it; null declares none. */
+    val ultraVehicleData: UltraVehicleDataSource? = null,
+    /** The car's climate for it; null declares no climate and no seat heating. */
+    val ultraClimate: UltraClimateDataSource? = null,
 )
 
 /** Per-display appearance updates need displays that declare an appearance (#1445). */

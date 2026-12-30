@@ -159,6 +159,20 @@ class AirPlaySession(
     val controllerId: String? get() = pairVerify.verifiedControllerId
     val sharedSecret: ByteArray? get() = pairVerify.shared?.copyOf()
     val videoInCar: Boolean get() = config.videoInCar
+    /**
+     * CarPlay's vehicle-state protocol, once SETUP enabled `vehicleStateProtocol` (CarPlay
+     * Ultra experiment, [AirPlayConfig.ultraEnabled]). Null in ordinary CarPlay: the
+     * experiment is off, the iPhone did not propose the feature, or setting it up failed
+     * and this session fell back ([UltraFailureLatch]). [CarPlayMediaEngine] routes its
+     * two data streams here; /info declares it only while this is set.
+     */
+    @Volatile var vehicleState: CarPlayVehicleState? = null
+        private set
+    /** Feeds [vehicleState] from [AirPlayConfig.ultraVehicleData] while the session lives. */
+    @Volatile private var ultraVehicleThread: Thread? = null
+    @Volatile private var activeUltraClimate: UltraClimateDataSource? = null
+    /** When SETUP enabled the protocol; a session that ends soon after counts against it ([UltraFailureLatch]). */
+    @Volatile private var vehicleStateSinceNs = 0L
     private val videoPlaybackAvailability = VideoPlaybackAvailability { allowed ->
         sendCommand(
             linkedMapOf(
@@ -208,6 +222,10 @@ class AirPlaySession(
 
     override fun close() {
         if (!closed.compareAndSet(false, true)) return
+        stopUltraVehicleFeed()
+        if (vehicleState != null && UltraFailureLatch.sessionEnded((System.nanoTime() - vehicleStateSinceNs) / 1_000_000L)) {
+            debugLog("vehicle-state: ${UltraFailureLatch.describe()}; ordinary CarPlay from the next session")
+        }
         videoControlStreamIds = emptySet()
         mainScreenToken = null
         clearClusterContent()
@@ -884,7 +902,26 @@ class AirPlaySession(
                 else RtspMessage.Response(headers = mapOf("Content-Type" to OCTET_CONTENT_TYPE), body = body)
             }
             path.endsWith("/info") -> {
-                val info = AirPlayInfoPlist.build(config)
+                val info = AirPlayInfoPlist.build(config).toMutableMap()
+                vehicleState?.let { state ->
+                    // Without these two entries the iPhone ends a session that enabled
+                    // vehicleStateProtocol. They are declared only in that case: with the
+                    // experiment off (or not proposed, or fallen back) /info is unchanged.
+                    // Building them was already proven at SETUP; if it still fails here,
+                    // omit both and latch the experiment off for later sessions rather
+                    // than failing /info and dragging the session down with it.
+                    runCatching {
+                        info["displayPanels"] = AirPlayInfoPlist.displayPanels(info)
+                        state.infoEntry().let { (key, value) -> info[key] = value }
+                    }.onFailure { error ->
+                        info.remove("displayPanels")
+                        info.remove(CarPlayVehicleState.INFO_KEY)
+                        vehicleState = null
+                        stopUltraVehicleFeed()
+                        UltraFailureLatch.latch("info declaration failed: ${error.message}")
+                        debugLog("vehicle-state: /info declaration failed, ordinary CarPlay from the next session: $error")
+                    }
+                }
                 if (request.body.isNotEmpty()) {
                     val requestInfo = try {
                         BplistCodec.decode(request.body).toString()
@@ -1004,7 +1041,8 @@ class AirPlaySession(
             response["keepAlivePort"] = openKeepAlive()
         }
         debugLog(StreamEndDiagnostics.sessionPorts(response["eventPort"], response["timingPort"], response["keepAlivePort"]))
-        val features = setupEnabledFeatures(config, dict["features"] as? List<*>)
+        val features = setupEnabledFeatures(config, dict["features"] as? List<*>).toMutableList()
+        vehicleState = enableVehicleState(features)
         val videoPlaybackEnabled = VideoInCar.FEATURE in features
         val videoDelivery = videoPlaybackAvailability.setFeatureEnabled(videoPlaybackEnabled)
         debugLog("airplay video playback negotiated=$videoPlaybackEnabled availability=$videoDelivery")
@@ -1014,6 +1052,147 @@ class AirPlaySession(
             headers = mapOf("Content-Type" to PLIST_CONTENT_TYPE),
             body = BplistCodec.encode(response),
         )
+    }
+
+    /**
+     * The vehicle-state protocol for this session, or null for ordinary CarPlay.
+     * [setupEnabledFeatures] puts [CarPlayVehicleState.FEATURE] in [features] only when
+     * the experiment is on and the iPhone proposed it; here it is taken back out again
+     * unless the protocol object and both /info entries build cleanly, so a failure
+     * falls back to ordinary CarPlay in this same SETUP instead of enabling a feature
+     * the iPhone then tears the session down over. One attempt per session, and a
+     * failure latches the experiment off for the rest of the process
+     * ([UltraFailureLatch]): reconnects run ordinary CarPlay, never a retry storm.
+     * Turning the setting on again in Settings clears the latch.
+     */
+    private fun enableVehicleState(features: MutableList<String>): CarPlayVehicleState? {
+        stopUltraVehicleFeed() // a re-SETUP replaces the protocol object and its feed
+        if (CarPlayVehicleState.FEATURE !in features) return null
+        if (UltraFailureLatch.latched) {
+            features.remove(CarPlayVehicleState.FEATURE)
+            debugLog("vehicle-state: experiment latched off after an earlier failure, ordinary CarPlay")
+            return null
+        }
+        // Read-only vehicle data, declared only for fields the car has actually
+        // reported ([UltraVehicleDataSource.declaration]). A source failure declares
+        // none of it; it must not latch the whole experiment off.
+        val declaration = config.ultraVehicleData?.let { source ->
+            runCatching { source.declaration() }.onFailure { error ->
+                debugLog("vehicle-state: vehicle data unavailable, declaring none: $error")
+            }.getOrNull()
+        } ?: UltraVehicleDeclaration()
+        val climateSource = config.ultraClimate
+        var climateProfile = climateSource?.let { source ->
+            runCatching { source.profile() }.onFailure { error ->
+                debugLog("vehicle-state: climate profile unavailable: $error")
+            }.getOrNull()
+        } ?: CarPlayVehicleProfile.NONE
+        if (climateSource != null && climateProfile == CarPlayVehicleProfile.NONE) {
+            runCatching { climateSource.awaitReady(ULTRA_CLIMATE_READY_TIMEOUT_MS) }
+            climateProfile = runCatching { climateSource.profile() }.onFailure { error ->
+                debugLog("vehicle-state: climate profile retry unavailable: $error")
+            }.getOrNull() ?: CarPlayVehicleProfile.NONE
+        }
+        val climateWriteBack = climateSource?.let { source ->
+            runCatching { source.writeBack() }.getOrNull()
+        }
+        return runCatching {
+            val state = CarPlayVehicleState(
+                log = { debugLog(it) },
+                profile = climateProfile,
+                onPhoneWrite = CarPlayClimate.writeHandler(climateWriteBack),
+                carData = declaration.carData,
+                settings = declaration.settings,
+            )
+            // Prove the /info declaration before enabling the feature.
+            state.infoEntry()
+            AirPlayInfoPlist.displayPanels(AirPlayInfoPlist.build(config))
+            state
+        }.onSuccess { state ->
+            debugLog("vehicle-state: enabled, car data=${state.describedCarData} " +
+                "climate=${climateProfile.climate} seats=${climateProfile.seatHeating} " +
+                "write=${climateWriteBack != null}")
+            vehicleStateSinceNs = System.nanoTime()
+            startUltraVehicleFeed(state, config.ultraVehicleData, climateSource)
+        }.onFailure { error ->
+            features.remove(CarPlayVehicleState.FEATURE)
+            UltraFailureLatch.latch("setup failed: ${error.message}")
+            debugLog("vehicle-state: setup failed, ordinary CarPlay for this and later sessions: $error")
+        }.getOrNull()
+    }
+
+    /**
+     * Polls the read-only vehicle source once a second and feeds [state]. The first
+     * reading goes in at once, before the iPhone registers, so a read request already
+     * answers with real values; later changes go out as updateNotify to followers.
+     * A null reading (source unhealthy) feeds an empty one, withdrawing the range and
+     * the Vehicle-app lines instead of leaving stale values up. Polling also records
+     * newly seen fields in the source, so the next connection can declare them.
+     * A source that throws is logged once and retried; it never ends the session.
+     */
+    private fun startUltraVehicleFeed(
+        state: CarPlayVehicleState,
+        source: UltraVehicleDataSource?,
+        climate: UltraClimateDataSource?,
+    ) {
+        if (source == null && climate == null) return
+        val wake = Object()
+        var dirty = false
+        activeUltraClimate = climate
+        climate?.setOnChanged {
+            synchronized(wake) {
+                dirty = true
+                wake.notifyAll()
+            }
+        }
+        val thread = Thread({
+            var loggedFailure = false
+            try {
+                while (!closed.get() && ultraVehicleThread === Thread.currentThread()) {
+                    if (source != null) {
+                        runCatching { state.carReads(source.reading() ?: CarPlayVehicleState.CarReading()) }
+                            .onFailure { error ->
+                                if (!loggedFailure) {
+                                    loggedFailure = true
+                                    debugLog("vehicle-state: vehicle data feed failed, retrying: $error")
+                                }
+                            }
+                    }
+                    if (climate != null) {
+                        runCatching {
+                            climate.reading()?.let { r ->
+                                CarPlayClimate.characteristics(r).forEach { (k, v) ->
+                                    state.carSet(k, v)
+                                }
+                            }
+                        }
+                    }
+                    try {
+                        synchronized(wake) {
+                            if (!dirty) wake.wait(ULTRA_VEHICLE_POLL_MS)
+                            dirty = false
+                        }
+                    } catch (_: InterruptedException) {
+                        break
+                    }
+                }
+            } finally {
+                if (ultraVehicleThread === Thread.currentThread()) {
+                    climate?.setOnChanged(null)
+                    if (activeUltraClimate === climate) activeUltraClimate = null
+                }
+            }
+        }, "airplay-ultra-vehicle")
+        thread.isDaemon = true
+        ultraVehicleThread = thread
+        thread.start()
+    }
+
+    private fun stopUltraVehicleFeed() {
+        activeUltraClimate?.setOnChanged(null)
+        activeUltraClimate = null
+        ultraVehicleThread?.interrupt()
+        ultraVehicleThread = null
     }
 
     private fun handleStreams(streams: List<*>): List<Any?> {
@@ -1399,6 +1578,8 @@ class AirPlaySession(
     }
 
     private companion object {
+        const val ULTRA_VEHICLE_POLL_MS = 1_000L
+        const val ULTRA_CLIMATE_READY_TIMEOUT_MS = 800L
         const val TAG = "xcertplay-usb"
         const val PLIST_CONTENT_TYPE = "application/x-apple-binary-plist"
         const val PAIRING_CONTENT_TYPE = "application/pairing+tlv8"
@@ -1456,7 +1637,64 @@ internal fun setupEnabledFeatures(config: AirPlayConfig, proposed: List<*>?): Li
     if (config.main.useIphoneCornerMask && proposed.orEmpty().contains("cornerMasks")) features.add("cornerMasks")
     if (config.videoInCar && proposed.orEmpty().contains(VideoInCar.FEATURE)) features.add(VideoInCar.FEATURE)
     if (config.bufferedAudioOutputEnabled && proposed.orEmpty().contains(MAIN_BUFFERED_FEATURE)) features.add(MAIN_BUFFERED_FEATURE)
+    // CarPlay Ultra experiment: the vehicle-state protocol only, and only when the
+    // iPhone proposed it. The other Ultra proposals (uiSync, uiContext,
+    // sessionManagement, fileTransfer) end the session without their /info entries,
+    // so they are never enabled. AirPlaySession may still take this back out if
+    // setting the protocol up fails (see enableVehicleState).
+    if (config.ultraEnabled && proposed.orEmpty().contains(CarPlayVehicleState.FEATURE)) {
+        features.add(CarPlayVehicleState.FEATURE)
+    }
     return features
+}
+
+/**
+ * One demonstrated vehicle-state failure (building the protocol or its /info entries,
+ * or accepting one of its data streams) turns the CarPlay Ultra experiment off for the
+ * rest of the process: later
+ * sessions run ordinary CarPlay instead of retrying the same failure on every
+ * reconnect. The user's setting is not changed; turning it on again in Settings
+ * clears the latch and retries once.
+ */
+object UltraFailureLatch {
+    private val latchedFlag = AtomicBoolean(false)
+    @Volatile private var reason: String? = null
+
+    private val earlyEnds = java.util.concurrent.atomic.AtomicInteger()
+
+    val latched: Boolean get() = latchedFlag.get()
+
+    /**
+     * A session with the protocol on ended after [livedMillis]. The iPhone gives no reason when it drops a session
+     * over a declaration it does not accept, so [EARLY_ENDS] in a row that ended early turn the experiment off;
+     * otherwise every reconnect would fail the same way. True when this one did.
+     */
+    fun sessionEnded(livedMillis: Long): Boolean {
+        if (livedMillis >= EARLY_MILLIS) {
+            earlyEnds.set(0)
+            return false
+        }
+        if (earlyEnds.incrementAndGet() < EARLY_ENDS || latched) return false
+        latch("$EARLY_ENDS sessions in a row ended within ${EARLY_MILLIS / 1000} s")
+        return true
+    }
+
+    fun latch(reason: String) {
+        this.reason = reason
+        latchedFlag.set(true)
+    }
+
+    fun clear() {
+        reason = null
+        earlyEnds.set(0)
+        latchedFlag.set(false)
+    }
+
+    private const val EARLY_ENDS = 2
+    private const val EARLY_MILLIS = 20_000L
+
+    /** Why the experiment is off, for the report; null while it is not latched. */
+    fun describe(): String? = reason.takeIf { latchedFlag.get() }
 }
 
 /**

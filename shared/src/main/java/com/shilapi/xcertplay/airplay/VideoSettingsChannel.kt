@@ -15,18 +15,34 @@ import java.util.concurrent.atomic.AtomicBoolean
  * with a 32-byte header (size, 12-byte type such as "sync"/"rply", 4-byte command, 8-byte sequence
  * number) and a body. Each "sync" is answered with an empty "rply", as AirPlay data streams expect;
  * the bodies are not needed to play.
+ *
+ * The vehicle-state protocol's two data streams (CarPlay Ultra experiment) use the same
+ * channel: each package body goes to [onMessage] and answers go out with [send].
  */
 class VideoSettingsChannel(
     private val readKey: ByteArray,
     private val writeKey: ByteArray,
     private val expectedPeer: InetAddress,
+    private val label: String = "video settings",
+    private val onMessage: ((ByteArray) -> Unit)? = null,
     private val log: (String) -> Unit,
 ) : Closeable {
     private val closed = AtomicBoolean(false)
     private var server: ServerSocket? = null
-    private var socket: Socket? = null
+    @Volatile private var socket: Socket? = null
     private var readCounter = 0L
     private var writeCounter = 0L
+    // Replies (read thread) and send() (protocol callers) share the write counter and
+    // socket; without this lock their frames could interleave and corrupt both.
+    private val writeLock = Any()
+
+    /** The video settings channel as before the Ultra experiment: default label, no message handler. */
+    constructor(
+        readKey: ByteArray,
+        writeKey: ByteArray,
+        expectedPeer: InetAddress,
+        log: (String) -> Unit,
+    ) : this(readKey, writeKey, expectedPeer, label = "video settings", onMessage = null, log = log)
 
     fun listen(bindAddress: InetAddress): Int {
         val bound = ServerSocket().apply {
@@ -34,18 +50,18 @@ class VideoSettingsChannel(
             bind(InetSocketAddress(bindAddress, 0))
         }
         server = bound
-        Thread({ accept(bound) }, "diplay-video-settings").apply { isDaemon = true }.start()
+        Thread({ accept(bound) }, "diplay-data-stream").apply { isDaemon = true }.start()
         return bound.localPort
     }
 
     private fun accept(bound: ServerSocket) {
         try {
-            val accepted = bound.acceptFrom(expectedPeer) { log("video settings channel rejected sender outside the control session") }
+            val accepted = bound.acceptFrom(expectedPeer) { log("$label channel rejected sender outside the control session") }
             socket = accepted
-            log("video settings channel connected")
+            log("$label channel connected")
             run(accepted)
         } catch (error: Exception) {
-            if (!closed.get()) log("video settings channel ended: ${error.message}")
+            if (!closed.get()) log("$label channel ended: ${error.message}")
         } finally {
             close()
         }
@@ -83,7 +99,14 @@ class VideoSettingsChannel(
             val size = u32(buffer, offset)
             if (size < HEADER || size > MAX_PACKAGE) throw IllegalStateException("bad package size $size")
             if (buffer.size - offset < size) break
-            if (ascii(buffer, offset + 4, 12) == "sync") reply(output, buffer.copyOfRange(offset + 20, offset + 28))
+            val type = ascii(buffer, offset + 4, 12)
+            if (type == "sync") reply(output, buffer.copyOfRange(offset + 20, offset + 28))
+            if (type != "rply") {
+                // One bad message must not kill the channel, let alone the session:
+                // the sync reply above already went out, so log and keep reading.
+                runCatching { onMessage?.invoke(buffer.copyOfRange(offset + HEADER, offset + size)) }
+                    .onFailure { log("$label message handling failed: ${it.message}") }
+            }
             offset += size
         }
         return buffer.copyOfRange(offset, buffer.size)
@@ -94,9 +117,30 @@ class VideoSettingsChannel(
         header[3] = HEADER.toByte()
         "rply".toByteArray(Charsets.US_ASCII).copyInto(header, 4)
         seq.copyInto(header, 20)
-        val aad = byteArrayOf((header.size and 0xff).toByte(), (header.size shr 8).toByte())
-        val sealed = AirPlayCrypto.chachaSeal(writeKey, AirPlayCrypto.nonce64(writeCounter++), header, aad)
-        output.write(aad + sealed)
+        seal(output, header)
+    }
+
+    /** Sends [body] to the iPhone as an "asyn" package of type "cmnd"; dropped while nothing is connected. */
+    fun send(body: ByteArray) {
+        val output = socket?.takeIf { !closed.get() }?.getOutputStream()
+            ?: return log("$label send dropped: not connected")
+        val size = HEADER + body.size
+        val header = ByteArray(HEADER)
+        for (i in 0 until 4) header[i] = (size ushr (24 - 8 * i)).toByte()
+        "asyn".toByteArray(Charsets.US_ASCII).copyInto(header, 4)
+        "cmnd".toByteArray(Charsets.US_ASCII).copyInto(header, 16)
+        runCatching { seal(output, header + body) }.onFailure { log("$label send failed: ${it.message}") }
+    }
+
+    // ChaCha20-Poly1305 frames of at most FRAME bytes, each with its 2-byte length as associated data.
+    private fun seal(output: OutputStream, plain: ByteArray) = synchronized(writeLock) {
+        var offset = 0
+        while (offset < plain.size) {
+            val chunk = plain.copyOfRange(offset, minOf(plain.size, offset + FRAME))
+            val aad = byteArrayOf((chunk.size and 0xff).toByte(), (chunk.size shr 8).toByte())
+            output.write(aad + AirPlayCrypto.chachaSeal(writeKey, AirPlayCrypto.nonce64(writeCounter++), chunk, aad))
+            offset += chunk.size
+        }
         output.flush()
     }
 
@@ -115,6 +159,7 @@ class VideoSettingsChannel(
 
     private companion object {
         const val HEADER = 32
+        const val FRAME = 1024
         const val TAG = 16
         const val MAX_PACKAGE = 8 * 1024 * 1024
     }

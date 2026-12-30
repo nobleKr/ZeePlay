@@ -55,4 +55,4 @@ The app and the website include English, Arabic, Russian, Ukrainian, Spanish, Si
 
 ## Source and licenses
 
-This fork retains DiPlay's existing open-source license and attribution notices. See [LICENSE](LICENSE) and [third-party notices](docs/THIRD_PARTY_NOTICES.md). This is an independent fork, with no official affiliation with Zeekr or Apple.
+This fork retains DiPlay's existing open-source license and attribution notices. See [LICENSE](LICENSE) and [third-party notices](docs/THIRD_PARTY_NOTICES.md). The CarPlay Ultra data is based on LIVI by Lasse Heitgres (https://github.com/f-io/LIVI). This is an independent fork, with no official affiliation with Zeekr or Apple.

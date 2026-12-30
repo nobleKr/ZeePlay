@@ -14,6 +14,8 @@ object AirPlayInfoPlist {
     // alongside the cluster. CARD is the glass turn card; MAP is the live map. Mirrors the engine.
     const val CARD_UUID = "b7e6c5a0-3333-4000-8000-000000000003"
     const val MAP_UUID = "b7e6c5a0-4444-4000-8000-000000000004"
+    /** The instrument panel the car draws itself ([displayPanels]). */
+    private const val CLUSTER_PANEL_UID = "b7e6c5a0-5555-4000-8000-000000000005"
     const val CARD_URL = "maps:/car/instrumentcluster/instructioncard"
     const val CARD_WIDTH = 624
     const val CARD_HEIGHT = 272
@@ -135,6 +137,42 @@ object AirPlayInfoPlist {
             info["videoPlaybackInfo"] = VideoInCar.info(legacy, VideoInCar.allowed)
         }
         return info
+    }
+
+    /**
+     * The panels the car's screens show, declared in /info only once SETUP has enabled the
+     * vehicle-state protocol (CarPlay Ultra experiment, [AirPlayConfig.ultraEnabled]): one
+     * panel per declared display with its stream, plus a cluster panel the car draws itself
+     * (`showsInstruments`, a display plugin and no stream). [build] never adds these, so
+     * with the experiment off /info is unchanged. Only the cluster display ([ALT_UUID])
+     * shows instruments; the HUD card/map displays are plain panels. Based on LIVI by
+     * Lasse Heitgres (https://github.com/f-io/LIVI), livi-cp/src/info.rs `add_display_panels`,
+     * as ported by Tarmac.
+     */
+    fun displayPanels(info: Map<String, Any?>): List<Map<String, Any?>> {
+        val displays = (info["displays"] as? List<*>).orEmpty().filterIsInstance<Map<*, *>>()
+        fun isCluster(d: Map<*, *>) = (d["uuid"] as? String).equals(ALT_UUID, ignoreCase = true)
+        fun panel(d: Map<*, *>, uid: String, streams: List<String>, instruments: Boolean, plugin: Boolean) =
+            linkedMapOf<String, Any?>(
+                "uid" to uid,
+                "widthPixels" to (d["widthPixels"] ?: 0),
+                "heightPixels" to (d["heightPixels"] ?: 0),
+                "widthPhysical" to (d["widthPhysical"] ?: 0),
+                "heightPhysical" to (d["heightPhysical"] ?: 0),
+                "properties" to if (instruments) listOf("showsInstruments") else emptyList<String>(),
+                "initialVideoStreams" to streams.map {
+                    linkedMapOf("uuid" to it, "originXPixels" to 0, "originYPixels" to 0, "zIndex" to 0)
+                },
+            ).apply {
+                if (plugin) this["displayPlugins"] =
+                    listOf(linkedMapOf("uid" to "$CLUSTER_PANEL_UID-plugin", "videoStreams" to streams))
+            }
+        val panels = displays.mapNotNull { d ->
+            val uuid = d["uuid"] as? String ?: return@mapNotNull null
+            panel(d, "$uuid-panel", listOf(uuid), isCluster(d), plugin = false)
+        }
+        val sized = displays.firstOrNull(::isCluster) ?: displays.firstOrNull() ?: return panels
+        return panels + panel(sized, "$CLUSTER_PANEL_UID-panel", emptyList(), instruments = true, plugin = true)
     }
 
     private fun resource(resourceId: Int): Map<String, Any?> = linkedMapOf(
