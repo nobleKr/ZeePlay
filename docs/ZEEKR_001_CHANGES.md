@@ -285,6 +285,20 @@ saved are kept.
 - When CarSensor gives no charge, the charge alone comes from the ECARX sensors, if the car marks it valid.
 - The report has a `Vehicle data:` line each time what can be read changes, with the permissions.
 
+## CarPlay Ultra data (experimental, off by default)
+
+- Taken from yehn00/ZeePlay, whose protocol is a translation of LIVI (see
+  [third-party notices](THIRD_PARTY_NOTICES.md#carplay-ultra-data)). Not run on this car yet; the fork reports it
+  working on the 8295 head unit.
+- When the iPhone proposes `vehicleStateProtocol`, ZeePlay enables it and sends what the car reports: charge, range,
+  speed, gear, odometer, tyres, charging, outside temperature, climate and front seat heating. A value the car has not
+  given is not declared. `uiSync` and the other Ultra features stay off, so there is no Ultra cluster or theme.
+- Writing to the car's climate is a second switch, also off by default, asked at every change. Without it CarPlay
+  only shows the climate.
+- Changed from the fork: off by default; no climate panel until power, temperature and fan are read, since it would
+  show made-up values; two sessions in a row that end within 20 s turn the experiment off until ZeePlay restarts;
+  no speed or odometer in the log; no lights, radio, or second read-only climate probe.
+
 ## Crash with no screen open
 
 - The car's media center can start `ZeekrMediaIntentService` as a foreground service; it ended without its

@@ -7,6 +7,7 @@ import android.content.pm.PackageManager
 import android.os.IBinder
 import android.os.SystemClock
 import android.util.Log
+import com.shilapi.xcertplay.airplay.UltraVehicleDataSource
 import com.shilapi.xcertplay.hud.zeekr.ZeekrSensors
 import com.shilapi.xcertplay.transport.VehicleSpeedSource
 import com.shilapi.xcertplay.transport.VehicleStatusProvider
@@ -46,6 +47,14 @@ internal class ZeekrVehicleData(
     /** The ECARX charge and when it was read. */
     @Volatile private var ecarx: Pair<Int, Long>? = null
 
+    /** CarPlay Ultra asked for data: only then are the odometer, the tyres and the rest read as well. */
+    @Volatile private var ultraWanted = false
+    private var extended: ZeekrExtendedVehicleReader? = null // worker
+    private var extendedAskedAt = 0L // worker
+    @Volatile private var extendedReading: ZeekrExtendedVehicleReader.ExtendedReading? = null
+    private val ultraProvider = ZeekrUltraVehicleDataProvider(
+        snapshot = { touch(); ultraSnapshot(clock()) }, extended = { extendedReading })
+
     private val speedClients = mutableSetOf<Any>()
     override fun speed(): VehicleSpeedSource = object : VehicleSpeedSource {
         private val token = Any()
@@ -73,6 +82,40 @@ internal class ZeekrVehicleData(
     override val battery = VehicleStatusProvider { touch(); clock().let { state.battery(it) ?: ecarxSnapshot(it) } }
     override fun diagnostic(): String = state.status() + " ecarxBattery=${ecarx?.first}"
     override fun parked(): Boolean? { touch(); return if (parkVerified) state.parked(clock()) else null }
+
+    override fun ultraVehicleData(labels: UltraVehicleLabels): UltraVehicleDataSource {
+        ultraWanted = true
+        touch()
+        return ZeekrUltraVehicleDataSource(ultraProvider, labels)
+    }
+
+    private fun ultraSnapshot(now: Long): ZeekrVehicleSnapshot? {
+        if (closed) return null
+        val read = state.snapshot(now)
+        val percent = read?.batteryPercent ?: ecarx?.takeIf { now - it.second <= ECARX_AGE_NS }?.first?.toDouble()
+        return if (read == null && percent == null) null
+        else ZeekrVehicleSnapshot(read?.gear, read?.speedKmh, percent, read?.rangeKm)
+    }
+
+    /** On the worker. What is read before an iPhone connects can be declared to it at once. */
+    private fun readForUltra(now: Long) {
+        if (!ultraWanted) return
+        ultraProvider.observe(ultraSnapshot(now))
+        if (extendedAskedAt != 0L && now - extendedAskedAt < EXTENDED_EVERY_NS) return
+        extendedAskedAt = now
+        val reader = extended ?: ZeekrExtendedVehicleReader(context).also { extended = it }
+        extendedReading = runCatching { if (reader.start()) reader.poll() else null }.getOrNull()
+        ultraProvider.observeExtended(extendedReading)
+        UltraDiagnostics.updateVehicle(supported = true, fields = ultraProvider.declaredFields().size)
+    }
+
+    /** On the worker. */
+    private fun stopExtended() {
+        extendedReading = null
+        extendedAskedAt = 0L
+        extended?.stop()
+        extended = null
+    }
 
     /** The charge alone: the ECARX path gives no range that was checked. */
     private fun ecarxSnapshot(now: Long): VehicleStatusSnapshot? =
@@ -144,6 +187,7 @@ internal class ZeekrVehicleData(
         }
         lastPollAt = now
         askEcarx(now)
+        readForUltra(now)
         if (client == null) {
             if (attempts >= 3 || now < retryAt) return
             ticket = state.begin(now)
@@ -197,6 +241,7 @@ internal class ZeekrVehicleData(
         // Keep the retiring worker visible until cleanup finishes; warmUp never waits on vendor RPC.
         runCatching { client?.close() }
         client = null
+        stopExtended()
         synchronized(this) { if (worker === retiring) worker = null }
         retiring?.shutdown()
     }
@@ -211,6 +256,7 @@ internal class ZeekrVehicleData(
         retiring.execute {
             runCatching { client?.close() }
             client = null
+            stopExtended()
         }
         worker = null
         retiring.shutdown()
@@ -221,6 +267,7 @@ internal class ZeekrVehicleData(
         private const val IDLE_NS = 90_000_000_000L
         private const val ECARX_EVERY_NS = 5_000_000_000L
         private const val ECARX_AGE_NS = 15_000_000_000L
+        private const val EXTENDED_EVERY_NS = 5_000_000_000L
         private const val CONNECT_TIMEOUT_NS = 5_000_000_000L
         const val SPEED = 291504647
         const val GEAR = 289408000

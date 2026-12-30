@@ -3048,6 +3048,8 @@ class DiPlayActivity : ComponentActivity(), AppAppearanceOwner {
         }
         section(content, getString(R.string.made_possible_by_open_source)) { card ->
             card.addView(label(getString(R.string.receiver_based_on_xcertplay_licensed_under_gpl_3_0_diplay), 16, MUTED))
+            // LIVI's license asks for this very line here (docs/licenses/LIVI-NOTICE.txt), so it is not translated.
+            card.addView(label("Based on LIVI by Lasse Heitgres (https://github.com/f-io/LIVI)", 16, MUTED))
         }
     }
 
@@ -5802,8 +5804,20 @@ class DiPlayActivity : ComponentActivity(), AppAppearanceOwner {
             BydOutputSettings.setWheelSpeedToIphone(this, it)
             markReconnectNeeded()
         }
+        toggle(card, getString(R.string.settings_carplay_ultra), getString(R.string.settings_carplay_ultra_description),
+            ZeekrUltraSettings.enabled(this)) {
+            ZeekrUltraSettings.setEnabled(this, it)
+            markReconnectNeeded()
+            render()
+        }
+        toggle(card, getString(R.string.settings_carplay_ultra_climate),
+            getString(R.string.settings_carplay_ultra_climate_description), ZeekrUltraSettings.climateControl(this),
+            enabled = ZeekrUltraSettings.enabled(this)) {
+            ZeekrUltraSettings.setClimateControl(this, it)
+        }
         card.addView(button(getString(R.string.settings_native_vehicle_permissions), false) {
-            requestPermissions(arrayOf("android.car.permission.CAR_SPEED", "android.car.permission.CAR_ENERGY"), 724)
+            requestPermissions(arrayOf("android.car.permission.CAR_SPEED",
+                "android.car.permission.CAR_ENERGY"), 724)
         }, matchButton(SETTINGS_BLOCK_GAP_DP))
         card.addView(button(getString(R.string.settings_native_vehicle_check), false) {
             checkNativeVehicleData()
@@ -7698,6 +7712,7 @@ class DiPlayActivity : ComponentActivity(), AppAppearanceOwner {
         }
         appendLine()
         if (com.shilapi.xcertplay.host.BuildConfig.IS_ZEEKR) {
+            appendLine(ZeekrUltraSettings.report(appContext))
             appendLine("--- Dolby Atmos readiness (Zeekr) ---")
             appendLine(runCatching { ZeekrAtmosProbe.report(appContext) }.getOrElse { "failed ${it.javaClass.simpleName}" })
             appendLine()

@@ -9,11 +9,17 @@
     <uses-permission android:name="android.car.permission.CAR_POWERTRAIN" />
     <uses-permission android:name="android.car.permission.CAR_ENERGY" />
     <uses-permission android:name="android.car.permission.CAR_INFO" />
+    <!-- CarPlay Ultra (off by default): the charging port, the outside temperature and the climate. The last one is
+         granted only to a build signed with the car's platform key. -->
+    <uses-permission android:name="android.car.permission.CAR_ENERGY_PORTS" />
+    <uses-permission android:name="android.car.permission.CAR_EXTERIOR_ENVIRONMENT" />
+    <uses-permission android:name="android.car.permission.CONTROL_CAR_CLIMATE" tools:ignore="ProtectedPermissions" />
     <!-- The car's media center starts ZeekrMediaIntentService as a foreground service. -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
     <queries>
         <package android:name="com.aptiv.wifi" />
         <package android:name="com.zeekr.coreservice" />
+        <package android:name="com.zeekr.carservice" />
         <package android:name="com.zeekr.mediacenter" />
     </queries>
     <application>

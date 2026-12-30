@@ -149,6 +149,16 @@ class ZeekrVehicleStateTest {
         }
     }
 
+    @Test fun theDisplaySnapshotKeepsACachedStopButNotAnOldMovingSpeed() {
+        val (state, ticket) = started()
+        val old = now - 60_000_000_000L
+        state.publish(ticket, event(0f, 1), event(0, 1), event(55f, 1), now, false, event(277, 1))
+        assertEquals(ZeekrVehicleSnapshot(VehicleGear.PARK, 0.0, 55.0, 277), state.snapshot(now))
+        state.publish(ticket, event(80f, maxOf(old, 1)), event(3), event(55f), now, false)
+        assertEquals(ZeekrVehicleSnapshot(VehicleGear.DRIVE, null, 55.0, null), state.snapshot(now))
+        assertNull(state.snapshot(now + ZeekrVehicleState.READ_HEALTH_NS + 1))
+    }
+
     @Test fun anotherBuildOfTheSameFirmwareIsReadButDoesNotCountAsVerified() {
         val model = "Zeekr DHU for arm64"
         val newer = "zeekr_dhu-userdebug 12 SQ3A.220705.003.A1 eng.buildf.20260924.145231 test-keys"

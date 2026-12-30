@@ -198,6 +198,50 @@ open class CarPlayHostActivity : ComponentActivity() {
 
     private val vehicleData by lazy { createVehicleDataSource(applicationContext) }
 
+    private var ultraClimate: com.shilapi.xcertplay.airplay.UltraClimateDataSource? = null
+
+    /** The car's climate for CarPlay Ultra, connected while that is on. */
+    private fun ultraClimateSource(): com.shilapi.xcertplay.airplay.UltraClimateDataSource? {
+        if (!ZeekrUltraSettings.enabled(this)) {
+            closeUltraClimate()
+            return null
+        }
+        val app = applicationContext
+        return ultraClimate ?: createUltraClimateDataSource(app) { ZeekrUltraSettings.climateControl(app) }
+            .also { ultraClimate = it }
+    }
+
+    private fun closeUltraClimate() {
+        (ultraClimate as? AutoCloseable)?.let { runCatching { it.close() } }
+        ultraClimate = null
+    }
+
+    private fun ultraVehicleData(): com.shilapi.xcertplay.airplay.UltraVehicleDataSource? =
+        if (!ZeekrUltraSettings.enabled(this)) null else vehicleData?.ultraVehicleData(UltraVehicleLabels(
+            battery = getString(R.string.vehicle_field_battery),
+            range = getString(R.string.ultra_vehicle_range),
+            speed = getString(R.string.vehicle_field_speed),
+            gear = getString(R.string.vehicle_field_gear),
+            odometer = getString(R.string.ultra_vehicle_odometer),
+            tyres = listOf(R.string.ultra_vehicle_tyre_front_left, R.string.ultra_vehicle_tyre_front_right,
+                R.string.ultra_vehicle_tyre_rear_left, R.string.ultra_vehicle_tyre_rear_right).map(::getString),
+            charging = getString(R.string.ultra_vehicle_charging),
+            yes = getString(R.string.ultra_vehicle_yes),
+            no = getString(R.string.ultra_vehicle_no),
+            batteryEnergy = getString(R.string.ultra_vehicle_battery_energy),
+            outsideTemperature = getString(R.string.ultra_vehicle_outside_temperature),
+        ))
+
+    /** Reads the car before the iPhone connects, so that its values can be declared to it. */
+    private fun warmUpVehicleData() {
+        val ultra = ZeekrUltraSettings.enabled(this)
+        if (batteryToIphoneEnabled() || parkedVideoEnabled() || ultra) vehicleData?.warmUp()
+        if (ultra) {
+            ultraVehicleData()
+            ultraClimateSource()
+        }
+    }
+
     private fun batteryToIphoneEnabled(): Boolean = if (vehicleData != null) {
         com.shilapi.xcertplay.hud.BydOutputSettings.batteryToIphone(this)
     } else com.shilapi.xcertplay.hud.BydOutputSettings.batteryToIphoneActive(this)
@@ -993,7 +1037,7 @@ open class CarPlayHostActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        if (batteryToIphoneEnabled() || parkedVideoEnabled()) vehicleData?.warmUp()
+        warmUpVehicleData()
         if (CarPlayScreen.forwarded(this)) {
             forwarded = true
             return
@@ -2185,10 +2229,13 @@ open class CarPlayHostActivity : ComponentActivity() {
     override fun onDestroy() {
         // A forwarded screen set nothing up, and must not clear what the open screen registered.
         if (forwarded) {
+            closeUltraClimate()
             super.onDestroy()
             return
         }
         CarPlayScreen.destroyed(this)
+        // A session that goes on in the background keeps its climate.
+        if (!CarPlayBackgroundSession.isOwner(this)) closeUltraClimate()
         runCatching { unregisterReceiver(bluetoothOnReceiver) }
         mainHandler.removeCallbacks(hideTemporarySystemBars)
         // Queued icon work still finishes, so a discarded icon edit is not lost.
@@ -5429,7 +5476,11 @@ open class CarPlayHostActivity : ComponentActivity() {
         val inSplitScreen = isMultiWindowActive()
         displayTransitions = DisplayTransitionSettings.enabled(this)
         if (displayTransitions) appendLog("Display transitions (experimental) on: waiting screen, split sizes, window-change still")
-        val dock = CarPlayDock.load(this).also { sessionDock = it }
+        val ultra = ZeekrUltraSettings.enabled(this)
+        // CarPlay Ultra puts its climate bar at the bottom, over a dock there.
+        val dock = CarPlayDock.load(this)
+            .let { if (ultra && it == CarPlayDock.BOTTOM) CarPlayDock.DRIVER_SIDE else it }
+            .also { sessionDock = it }
         // The whole screen and CarPlay's full window in each orientation: the system bars take their
         // place in both, so a remembered split window is sized against the window of its orientation.
         val screen = android.util.DisplayMetrics().also { windowManager.defaultDisplay.getRealMetrics(it) }
@@ -5567,6 +5618,9 @@ open class CarPlayHostActivity : ComponentActivity() {
                 }
             },
             limitControlConnections = limitControlConnections,
+            ultraEnabled = ultra,
+            ultraVehicleData = ultraVehicleData(),
+            ultraClimate = ultraClimateSource(),
         )
     }
 
@@ -6183,7 +6237,7 @@ open class CarPlayHostActivity : ComponentActivity() {
         // Settings → Connection can change the target while this screen stays open (#696).
         mfiTarget = AirPlayPersistence.loadMfiTarget(this)
         runCatching { DiPlayBootstrap.ensure(this, mfiTarget) }
-        if (batteryToIphoneEnabled() || parkedVideoEnabled()) vehicleData?.warmUp()
+        warmUpVehicleData()
         val config = createRuntimeConfig()
         val effectiveSize = if (isMultiWindowActive() && !AirPlayPersistence.loadAdaptPipResolution(this) &&
             maximumDetectedWidthPixels >= size.width && maximumDetectedHeightPixels >= size.height &&
@@ -7185,6 +7239,7 @@ open class CarPlayHostActivity : ComponentActivity() {
         resetSidePanel()
         releaseSidePanelEffects()
         startupRetryBudget.disconnected()
+        closeUltraClimate()
         restartGeneration += 1
         clearDisplayTransition()
         mainHandler.removeCallbacks(applyDisplaySize)

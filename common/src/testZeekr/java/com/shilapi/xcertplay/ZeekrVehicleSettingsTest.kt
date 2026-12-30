@@ -70,15 +70,18 @@ class ZeekrVehicleSettingsTest {
                 View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED))
             content.layout(0, 0, width, content.measuredHeight)
             val controls = children(content).filterIsInstance<Switch>().toList()
-            assertEquals(2, controls.size)
+            // Battery, wheel speed, CarPlay Ultra and its climate control.
+            assertEquals(4, controls.size)
             for (control in controls) {
                 assertTrue(control.width > 0 && control.height > 0)
                 assertTrue(control.left >= 0 && control.right <= (control.parent as View).width)
             }
+            assertFalse(ZeekrUltraSettings.enabled(activity))
+            assertFalse(ZeekrUltraSettings.climateControl(activity))
             // Battery and wheel speed to the iPhone are on by default in the Zeekr edition.
             assertTrue(com.shilapi.xcertplay.hud.BydOutputSettings.batteryToIphone(activity))
             assertTrue(com.shilapi.xcertplay.hud.BydOutputSettings.wheelSpeedToIphone(activity))
-            assertTrue(controls.all { it.isChecked })
+            assertEquals(listOf(true, true, false, false), controls.map { it.isChecked })
             val image = Bitmap.createBitmap(width, content.height, Bitmap.Config.ARGB_8888)
             try {
                 content.draw(Canvas(image))

@@ -8,11 +8,20 @@ import com.shilapi.xcertplay.transport.VehicleStatusSnapshot
 /** Raw SDK event; -1 is a verified-profile read fallback, never evidence for parked video. */
 internal data class ZeekrSensorValue(val timestampNs: Long, val value: Number?, val availability: Int?)
 
+/** What is read now, for display; null is unknown. */
+internal data class ZeekrVehicleSnapshot(
+    val gear: VehicleGear?,
+    val speedKmh: Double?,
+    val batteryPercent: Double?,
+    val rangeKm: Int?,
+)
+
 /** Separates last-change timestamps from successful reads and invalidates every connection epoch. */
 internal class ZeekrVehicleState {
     private var epoch = 0L
     private var epochStartedAt = 0L
     private var gearEventNs = 0L
+    private var speedEventNs = 0L
     private var connected = false
     private var readAtNs = -1L
     private var gear: VehicleGear? = null
@@ -47,6 +56,7 @@ internal class ZeekrVehicleState {
         gear = nextGear
         gearEventNs = if (nextGear != null) shift!!.timestampNs else 0L
         kmh = speed?.takeIf(::valid)?.value?.toDouble()?.takeIf { it in 0.0..250.0 }
+        speedEventNs = if (kmh != null) speed!!.timestampNs else 0L
         percent = battery?.takeIf(::valid)?.value?.toDouble()?.takeIf { it in 0.0..100.0 }
         rangeKm = range?.takeIf(::valid)?.value?.toDouble()?.takeIf { it in 0.0..3000.0 && it == it.toInt().toDouble() }?.toInt()
         parkInputsAvailable = speed?.availability == 0 && shift?.availability == 0
@@ -82,6 +92,13 @@ internal class ZeekrVehicleState {
 
     @Synchronized fun status(): String = "Zeekr CarSensor connected=$connected gear=${gear?.letter ?: "unknown"}" +
         " speedKmh=$kmh batteryPercent=$percent rangeKm=$rangeKm parkInputsAvailable=$parkInputsAvailable availability=[$availability] parkEventAfterConnect=${gearEventNs>=epochStartedAt}"
+
+    /**
+     * For display only: a cached P or 0 km/h is what the car says now, but it is no evidence for video ([parked]).
+     * An old moving speed is left out.
+     */
+    @Synchronized fun snapshot(nowNs: Long): ZeekrVehicleSnapshot? = if (!healthy(nowNs)) null else
+        ZeekrVehicleSnapshot(gear, kmh?.takeIf { it == 0.0 || nowNs - speedEventNs <= MOVING_SPEED_AGE_NS }, percent, rangeKm)
 
     /** Which values are readable now, for a log line that is written only when this changes. */
     @Synchronized fun readable(): String = "connected=$connected speed=${kmh != null} gear=${gear != null}" +
