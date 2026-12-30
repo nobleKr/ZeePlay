@@ -73,9 +73,9 @@ class ZeekrSettingsUiTest {
         val controls = children(card).filterIsInstance<Switch>().toList()
         // Media center, auto-select, playback controls, cluster map, cluster map like the stock navigation,
         // cluster lanes, HUD, car Bluetooth pause, HUD map darkening, navigation state: on by default in the Zeekr
-        // edition. Off: the experimental Bluetooth-phone microphone.
-        assertEquals(11, controls.size)
-        val off = listOf(R.string.settings_zeekr_hfp_mic).map(screen::getString).sorted()
+        // edition. Off: the experimental Bluetooth-phone microphone and the equalizer.
+        assertEquals(12, controls.size)
+        val off = listOf(R.string.settings_zeekr_hfp_mic, R.string.settings_zeekr_eq).map(screen::getString).sorted()
         assertEquals(off, controls.filterNot { it.isChecked }.map { it.contentDescription.toString() }.sorted())
         val media = listOf(R.string.settings_zeekr_media, R.string.settings_zeekr_auto_select, R.string.settings_zeekr_controls)
             .map(screen::getString)

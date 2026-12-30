@@ -1073,6 +1073,7 @@ open class CarPlayHostActivity : ComponentActivity() {
         carPlayDock = CarPlayDock.load(this)
         carPlayNightMode = AirPlayPersistence.loadCarPlayNightMode(this)
         com.shilapi.xcertplay.media.ZeekrHfpMic.load(this)
+        com.shilapi.xcertplay.media.MusicEqualizer.load(this)
         ambientLightThreshold = AirPlayPersistence.loadAmbientLightThreshold(this)
         ambientDelaySeconds = AirPlayPersistence.loadAmbientDelaySeconds(this)
         nightSchedule = AirPlayPersistence.loadCarPlayNightSchedule(this)

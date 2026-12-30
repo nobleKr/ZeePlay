@@ -2084,6 +2084,7 @@ private class AudioRenderer(
     private var actualLegacyStreamType: Int? = null
     private val queue = LinkedBlockingQueue<AudioPacket>(MAX_QUEUED_PACKETS)
     /** Music with sustained decoder backpressure must not keep playing minutes-old packets. */
+    private val equalizer = if (format.audioType == "media") EqualizerProcessor(format.sampleRate, pcmChannels) else null
     private val mediaLagGuard = if (format.audioType == "media") MediaPacketLagGuard(format.rtpClockRate) else null
     @Volatile private var newestRtpSample = 0
     private var lagRecoveryReports = 0
@@ -2917,6 +2918,7 @@ private class AudioRenderer(
             )
         }
         voiceFilter?.process(data, offset, length)
+        equalizer?.processPcm16(data, offset, length)
         applyNavigationAttenuation()
         attenuateNavigation(data, offset, length)
         applyCallAttenuation()

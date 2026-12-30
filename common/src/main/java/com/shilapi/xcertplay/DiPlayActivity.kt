@@ -5711,6 +5711,11 @@ class DiPlayActivity : ComponentActivity(), AppAppearanceOwner {
             ZeekrInteractionSettings.navigationState(this)) {
             ZeekrInteractionSettings.setNavigationState(this, it)
         }
+        toggle(card, getString(R.string.settings_zeekr_eq), getString(R.string.settings_zeekr_eq_description),
+            com.shilapi.xcertplay.media.MusicEqualizer.enabled(this)) {
+            com.shilapi.xcertplay.media.MusicEqualizer.setEnabled(this, it)
+        }
+        card.addView(actionButton(getString(R.string.settings_zeekr_eq_adjust), false) { showEqualizer() }, settingsButtonLayout())
         // HUD placement is always the stock navigation's for this model (ZeekrHudPreset); no manual sliders.
         // Only in a build with the APAC decoder (-Papac=true); without it the offer would silence all music.
         if (ZeekrApacSettings.available) {
@@ -5746,6 +5751,39 @@ class DiPlayActivity : ComponentActivity(), AppAppearanceOwner {
             }
             card.addView(test, settingsButtonLayout())
         }
+    }
+
+    /** The ten bands and a few presets; each move is saved and heard at once while the equalizer is on. */
+    private fun showEqualizer() {
+        val equalizer = com.shilapi.xcertplay.media.MusicEqualizer
+        val gains = equalizer.savedGains(this).toMutableList()
+        val steps = (-equalizer.MAX_DB..equalizer.MAX_DB).toList()
+        val body = column().apply { setPadding(dp(24), dp(12), dp(24), dp(12)) }
+        val rows = equalizer.BANDS_HZ.mapIndexed { band, hz ->
+            overlaySliderRow(getString(R.string.settings_zeekr_eq_band, hz), steps, gains[band]) {
+                getString(R.string.settings_zeekr_eq_gain, if (it > 0) "+$it" else "$it")
+            }.apply {
+                onSave = { gains[band] = it; equalizer.setGains(this@DiPlayActivity, gains.toList()) }
+            }
+        }
+        val presets = listOf(
+            R.string.settings_zeekr_eq_flat to equalizer.FLAT,
+            R.string.settings_zeekr_eq_bass to listOf(4, 4, 3, 1, 0, 0, 0, 0, 0, 0),
+            R.string.settings_zeekr_eq_voice to listOf(-3, -2, -1, 0, 1, 2, 3, 2, 0, 0),
+            R.string.settings_zeekr_eq_treble to listOf(0, 0, 0, 0, 0, 0, 1, 2, 3, 4),
+            R.string.settings_zeekr_eq_bass_treble to listOf(4, 3, 2, 0, -1, -1, 0, 1, 2, 3),
+        )
+        for ((title, values) in presets) body.addView(actionButton(getString(title), false) {
+            values.forEachIndexed { band, gain ->
+                gains[band] = gain
+                rows[band].slider.progress = steps.indexOf(gain)
+            }
+            equalizer.setGains(this, values)
+        }, settingsButtonLayout())
+        rows.forEach { body.addView(it) }
+        appDialogBuilder().setTitle(getString(R.string.settings_zeekr_eq))
+            .setView(ScrollView(appDialogContext()).apply { addView(body) })
+            .setPositiveButton(getString(R.string.close), null).show()
     }
 
     private fun nativeVehicleDataSettings(card: LinearLayout) {

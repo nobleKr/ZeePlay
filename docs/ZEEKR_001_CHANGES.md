@@ -217,6 +217,9 @@ seconds.
 - **Dolby Atmos in stereo**: where the car opens no output for the stream's channels, they are folded to stereo
   (centre, surround and top 3 dB down, LFE left out, a peak limiter for the sum); such a car was silent before. The
   setting "Fold Dolby Atmos to stereo" does the same on any car, at once. Not heard in a car yet.
+- **Music equalizer** (off by default): ten bands of ±12 dB for CarPlay music on every path (normal, buffered, Atmos
+  and its stereo fold); calls, prompts and Siri are left alone. What the bands raise most is taken off the whole
+  signal, and a peak limiter holds the rest, so a boost costs loudness instead of distorting. Not heard in a car yet.
 - **Speaker channel test 7.1.4** (experimental): a tone in each of the 12 channels in turn.
 - **Buffered music clock**: if the iPhone's timing port has not answered yet, its clock is estimated from the previous
   session or the video frame times. Before, such a session moved the progress bar without sound.

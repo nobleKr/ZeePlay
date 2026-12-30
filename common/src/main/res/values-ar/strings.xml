@@ -1124,6 +1124,16 @@
     <string name="settings_zeekr_channel_test_playing" formatted="true">Channel %1$d/%2$d: %3$s · tap to stop</string>
     <string name="settings_zeekr_hfp_mic">Microphone like the car\'s Bluetooth phone (تجريبي)</string>
     <string name="settings_zeekr_hfp_mic_description">During a CarPlay call, switches on the car\'s Bluetooth-phone voice path (its own echo and noise processing over several microphones) and records from the car\'s voice input when it lists one. If the other side hears nothing or the call sound breaks, turn this off. Applies from the next call.</string>
+    <string name="settings_zeekr_eq">معادل صوت الموسيقى</string>
+    <string name="settings_zeekr_eq_description">عشرة نطاقات لموسيقى CarPlay، بما فيها Dolby Atmos. لا تتغير المكالمات والتنبيهات وSiri. عند رفع نطاق ينخفض الباقي كي لا تتشوه الموسيقى العالية، فارفع مستوى الصوت بما يناسب. يسري خلال ثانية أو ثانيتين.</string>
+    <string name="settings_zeekr_eq_adjust">ضبط المعادل</string>
+    <string name="settings_zeekr_eq_flat">مستوٍ</string>
+    <string name="settings_zeekr_eq_bass">جهير أكثر</string>
+    <string name="settings_zeekr_eq_voice">صوت أوضح</string>
+    <string name="settings_zeekr_eq_treble">حدة أكثر</string>
+    <string name="settings_zeekr_eq_bass_treble">جهير وحدة أكثر</string>
+    <string name="settings_zeekr_eq_band">%1$d هرتز</string>
+    <string name="settings_zeekr_eq_gain">%1$s ديسيبل</string>
     <string name="settings_zeekr_apac_offer">Spatial audio offer to the iPhone (تجريبي)</string>
     <string name="settings_zeekr_apac_offer_off">Off</string>
     <string name="settings_zeekr_apac_offer_mask">Formats 65, 66 as a wide bitmask</string>

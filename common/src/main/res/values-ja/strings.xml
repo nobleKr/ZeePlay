@@ -1177,6 +1177,16 @@
     <string name="settings_zeekr_channel_test_playing" formatted="true">Channel %1$d/%2$d: %3$s · tap to stop</string>
     <string name="settings_zeekr_hfp_mic">Microphone like the car\'s Bluetooth phone（実験的機能）</string>
     <string name="settings_zeekr_hfp_mic_description">During a CarPlay call, switches on the car\'s Bluetooth-phone voice path (its own echo and noise processing over several microphones) and records from the car\'s voice input when it lists one. If the other side hears nothing or the call sound breaks, turn this off. Applies from the next call.</string>
+    <string name="settings_zeekr_eq">音楽イコライザー</string>
+    <string name="settings_zeekr_eq_description">Dolby Atmosを含むCarPlayの音楽を10バンドで調整します。通話、案内、Siriは変わりません。あるバンドを上げると、大きな音が歪まないよう全体が小さくなるため、音量を上げてください。1〜2秒で反映されます。</string>
+    <string name="settings_zeekr_eq_adjust">イコライザーを調整</string>
+    <string name="settings_zeekr_eq_flat">フラット</string>
+    <string name="settings_zeekr_eq_bass">低音を強く</string>
+    <string name="settings_zeekr_eq_voice">声をはっきり</string>
+    <string name="settings_zeekr_eq_treble">高音を強く</string>
+    <string name="settings_zeekr_eq_bass_treble">低音と高音を強く</string>
+    <string name="settings_zeekr_eq_band">%1$d Hz</string>
+    <string name="settings_zeekr_eq_gain">%1$s dB</string>
     <string name="settings_zeekr_apac_offer">Spatial audio offer to the iPhone（実験的機能）</string>
     <string name="settings_zeekr_apac_offer_off">Off</string>
     <string name="settings_zeekr_apac_offer_mask">Formats 65, 66 as a wide bitmask</string>

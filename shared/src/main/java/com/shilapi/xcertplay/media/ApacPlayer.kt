@@ -37,6 +37,8 @@ class ApacPlayer(
     private var fold: SurroundStereoFold? = null
     private var foldRate = 0
     private var folded = FloatArray(0)
+    private var equalizer: EqualizerProcessor? = null
+    private var equalizerFormat = 0 to 0
     private var out = FloatArray(0)
     private var searched = 0
     private var decoded = 0
@@ -249,6 +251,7 @@ class ApacPlayer(
                 trackFiveOneTwo != decoder.isFiveOneTwo }?.let { it.release(); track = null }
             val output = track ?: openTrack(decoder)?.also { track = it }
             if (output != null) {
+                equalizer(decoder.sampleRate, n).process(out, frames)
                 write(output) { it.write(out, 0, frames * n, AudioTrack.WRITE_BLOCKING) }
             } else if (foldable) {
                 log("APAC player: no $n-channel output in this car; folding to stereo")
@@ -259,6 +262,12 @@ class ApacPlayer(
         if (decoded % SUMMARY_EVERY == 0) summary()
     }
 
+    private fun equalizer(sampleRate: Int, channels: Int): EqualizerProcessor {
+        val wanted = sampleRate to channels
+        equalizer?.takeIf { equalizerFormat == wanted }?.let { return it }
+        return EqualizerProcessor(sampleRate, channels).also { equalizer = it; equalizerFormat = wanted }
+    }
+
     private fun playFolded(decoder: ApacDecoder, frames: Int) {
         val rate = decoder.sampleRate
         val folder = fold?.takeIf { foldRate == rate } ?: SurroundStereoFold(rate).also { fold = it; foldRate = rate }
@@ -267,6 +276,7 @@ class ApacPlayer(
         track?.takeIf { it.channelCount != 2 || it.audioFormat != AudioFormat.ENCODING_PCM_FLOAT }
             ?.let { it.release(); track = null }
         val output = track ?: openTrack(2, rate, AudioFormat.ENCODING_PCM_FLOAT)?.also { track = it } ?: return
+        equalizer(rate, 2).process(folded, frames)
         write(output) { it.write(folded, 0, frames * 2, AudioTrack.WRITE_BLOCKING) }
     }
 
@@ -289,6 +299,7 @@ class ApacPlayer(
         track?.takeIf { it.channelCount != channels || it.audioFormat != AudioFormat.ENCODING_PCM_16BIT }
             ?.let { it.release(); track = null }
         val output = track ?: openTrack(channels, aac.outputRate, AudioFormat.ENCODING_PCM_16BIT)?.also { track = it } ?: return
+        equalizer(aac.outputRate, channels).process(pcm.data, shorts)
         write(output) { it.write(pcm.data, 0, shorts, AudioTrack.WRITE_BLOCKING) }
         if (aacDecoded % SUMMARY_EVERY == 0) summary()
     }

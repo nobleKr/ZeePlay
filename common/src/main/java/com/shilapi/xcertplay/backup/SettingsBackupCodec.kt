@@ -130,6 +130,8 @@ object SettingsBackupCodec {
         "xcertplay_airplay" to Policy.Allow(AIRPLAY_KEYS, AIRPLAY_PREFIXES, types = AIRPLAY_TYPES),
         "diplay" to Policy.Allow(DIPLAY_KEYS, types = DIPLAY_TYPES),
         "zeekr_interaction" to Policy.Allow(ZEEKR_INTERACTION_KEYS, types = ZEEKR_INTERACTION_KEYS.associateWith { KeyType.BOOLEAN }),
+        "zeekr_equalizer" to Policy.Allow(setOf("enabled", "gains"),
+            types = mapOf("enabled" to KeyType.BOOLEAN, "gains" to KeyType.STRING)),
         // These readers call getInt and getBoolean, which throw on any other stored type. A key that is not stored yet
         // has no type to compare with, so the type is declared here.
         "carplay_picture" to Policy.Allow(PICTURE_KEYS, types = PICTURE_KEYS.associateWith { KeyType.INT }),

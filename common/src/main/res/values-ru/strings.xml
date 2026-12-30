@@ -1079,6 +1079,16 @@
     <string name="settings_zeekr_channel_test_playing" formatted="true">Канал %1$d/%2$d: %3$s · нажмите, чтобы остановить</string>
     <string name="settings_zeekr_hfp_mic">Микрофон как у штатного BT-телефона (экспериментально)</string>
     <string name="settings_zeekr_hfp_mic_description">Во время звонка через CarPlay включает голосовой тракт штатного Bluetooth-телефона (собственное подавление эха и шума машины по нескольким микрофонам) и записывает со входа голоса машины, если он есть. Если собеседник вас не слышит или пропадает звук звонка, выключите. Действует со следующего звонка.</string>
+    <string name="settings_zeekr_eq">Эквалайзер для музыки</string>
+    <string name="settings_zeekr_eq_description">Десять полос для музыки CarPlay, включая Dolby Atmos. Звонки, подсказки и Siri не меняются. Если поднять полосу, остальное станет тише, чтобы громкая музыка не хрипела: добавьте громкость. Действует через секунду-две.</string>
+    <string name="settings_zeekr_eq_adjust">Настроить эквалайзер</string>
+    <string name="settings_zeekr_eq_flat">Ровно</string>
+    <string name="settings_zeekr_eq_bass">Больше басов</string>
+    <string name="settings_zeekr_eq_voice">Чётче голос</string>
+    <string name="settings_zeekr_eq_treble">Больше высоких</string>
+    <string name="settings_zeekr_eq_bass_treble">Больше басов и высоких</string>
+    <string name="settings_zeekr_eq_band">%1$d Гц</string>
+    <string name="settings_zeekr_eq_gain">%1$s дБ</string>
     <string name="settings_zeekr_apac_offer">Предложение пространственного звука iPhone (экспериментально)</string>
     <string name="settings_zeekr_apac_offer_off">Выкл.</string>
     <string name="settings_zeekr_apac_offer_mask">Форматы 65, 66 широкой битовой маской</string>
