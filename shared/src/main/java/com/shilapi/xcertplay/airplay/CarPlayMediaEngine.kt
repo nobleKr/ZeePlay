@@ -748,12 +748,30 @@ class CarPlayMediaEngine(
         sessionStreams
             .filter { isScreenStreamType(it.type) }
             .forEach { sink.onScreenStreamActive(it.type, false) }
-        sessionStreams.forEach { streams.remove(it)?.close() }
-        audioMeta.clear()
-        // Only this session's: a microphone starts, and TEARDOWN stops it, only while its entry is here.
-        pendingMicrophone.keys.filter { it.session === session }.forEach { pendingMicrophone.remove(it) }
-        audioCaptures.values.forEach(AudioPacketCapture::close)
-        audioCaptures.clear()
+        // A connection that breaks sends no TEARDOWN. Without a stop from here a call's microphone went on recording
+        // and held the call audio mode (found by yehn00/ZeePlay).
+        sessionStreams.forEach { key ->
+            stopMicrophoneOf(key)
+            audioMeta.remove(key)
+            audioCaptures.remove(key)?.close()
+            if (!usedByAnotherSession(key)) sink.onAudioStopped(AudioStreamId(key.type, key.audioType))
+            streams.remove(key)?.close()
+        }
+        // A SETUP that failed half way can leave these without a stream. Other sessions keep theirs.
+        pendingMicrophone.keys.filter { it.session === session }.forEach(::stopMicrophoneOf)
+        audioMeta.keys.filter { it.session === session }.forEach { audioMeta.remove(it) }
+        audioCaptures.keys.filter { it.session === session }.forEach { audioCaptures.remove(it)?.close() }
+    }
+
+    private fun stopMicrophoneOf(key: StreamKey) {
+        if (pendingMicrophone.remove(key) != null && !usedByAnotherSession(key)) {
+            sink.onMicrophoneStopped(AudioStreamId(key.type, key.audioType))
+        }
+    }
+
+    /** The sink knows a stream by its type only, so a session that closes late must not stop its successor's. */
+    private fun usedByAnotherSession(key: StreamKey): Boolean = (streams.keys + pendingMicrophone.keys).any {
+        it.session !== key.session && it.type == key.type && it.audioType == key.audioType
     }
 
     /** Removes ownership before a close that may block on delivery or invoke the sink. */
