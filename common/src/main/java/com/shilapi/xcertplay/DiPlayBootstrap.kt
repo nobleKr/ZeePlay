@@ -2,6 +2,7 @@ package com.shilapi.xcertplay
 
 import android.content.Context
 import com.shilapi.xcertplay.airplay.AirPlayIdentity
+import com.shilapi.xcertplay.host.R
 import com.shilapi.xcertplay.mfi.LocalMfiAuthenticationClient
 import com.shilapi.xcertplay.orchestration.MfiTarget
 import java.io.File
@@ -40,6 +41,10 @@ internal object DiPlayBootstrap {
         AirPlayPersistence.saveDebugLogsEnabled(context, false)
         ready = true
     }
+
+    /** With the cause, so a photo of the screen is enough to tell a missing file from an unreadable one. */
+    fun errorText(context: Context, error: Throwable): String = "${context.getString(R.string.setup_error_auth)} " +
+        "(${error.javaClass.simpleName}${error.message?.let { ": ${it.take(120)}" }.orEmpty()})"
 
     fun deviceId(identity: AirPlayIdentity): String {
         val bytes = MessageDigest.getInstance("SHA-256").digest(identity.publicKey).take(6).toByteArray()

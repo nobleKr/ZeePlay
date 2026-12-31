@@ -6243,7 +6243,15 @@ open class CarPlayHostActivity : ComponentActivity() {
         val controllerGeneration = restartGeneration
         // Settings → Connection can change the target while this screen stays open (#696).
         mfiTarget = AirPlayPersistence.loadMfiTarget(this)
-        runCatching { DiPlayBootstrap.ensure(this, mfiTarget) }
+        // Without it every attempt fails later, in the iPhone's pairing, with nothing on screen to tell why.
+        runCatching { DiPlayBootstrap.ensure(this, mfiTarget) }.exceptionOrNull()?.let { error ->
+            val message = DiPlayBootstrap.errorText(this, error)
+            appendLog(message)
+            startupRetryStopped = true
+            startupRetryButton?.visibility = View.VISIBLE
+            setConnectionStage(message)
+            return
+        }
         warmUpVehicleData()
         val config = createRuntimeConfig()
         val effectiveSize = if (isMultiWindowActive() && !AirPlayPersistence.loadAdaptPipResolution(this) &&
@@ -7728,7 +7736,7 @@ open class CarPlayHostActivity : ComponentActivity() {
         message == getString(R.string.could_not_start_carplay_return_to_diplay_and_check_app_per) -> message
         message == getString(R.string.waiting_for_mfi_coprocessor) ||
             message == getString(R.string.requesting_mfi_usb_permission) -> message
-        message == wiredTeardownPendingMessage() -> message
+        message == wiredTeardownPendingMessage() || message.startsWith(getString(R.string.setup_error_auth)) -> message
         // A startup failure that names its cause, and a line saying the retries stopped, are shown as they are.
         // "Getting CarPlay ready…" or "Retrying…" in their place said DiPlay was still connecting (#809).
         message == getString(R.string.hotspot_network_not_ready) || message == getString(R.string.first_tcp_timeout) ||

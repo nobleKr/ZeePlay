@@ -460,7 +460,7 @@ class DiPlayActivity : ComponentActivity(), AppAppearanceOwner {
         applyWindowAppearance()
         setupError = runCatching { DiPlayBootstrap.ensure(this, AirPlayPersistence.loadMfiTarget(this)) }.exceptionOrNull()?.let {
             android.util.Log.e("DiPlaySetup", "CarPlay authentication could not be loaded", it)
-            setupErrorText(it)
+            DiPlayBootstrap.errorText(this, it)
         }
         pendingCarHotspotSetup = savedInstanceState?.getBoolean("pending_car_hotspot") ?: false
         bydVehicleAdvancedExpanded = savedInstanceState?.getBoolean("byd_vehicle_advanced") ?: false
@@ -2074,7 +2074,7 @@ class DiPlayActivity : ComponentActivity(), AppAppearanceOwner {
                     AirPlayPersistence.saveMfiTarget(this, target)
                     setupError = runCatching { DiPlayBootstrap.ensure(this, target) }.exceptionOrNull()?.let {
                         android.util.Log.e("DiPlaySetup", "CarPlay authentication could not be loaded", it)
-                        setupErrorText(it)
+                        DiPlayBootstrap.errorText(this, it)
                     }
                 }
                 card.addView(label(getString(R.string.settings_mfi_target_description), 14, MUTED))
@@ -5802,10 +5802,6 @@ class DiPlayActivity : ComponentActivity(), AppAppearanceOwner {
             .setView(ScrollView(appDialogContext()).apply { addView(body) })
             .setPositiveButton(getString(R.string.close), null).show()
     }
-
-    /** With the cause, so a photo of the screen is enough to tell a missing file from an unreadable one. */
-    private fun setupErrorText(error: Throwable): String =
-        "${getString(R.string.setup_error_auth)} (${error.javaClass.simpleName}${error.message?.let { ": ${it.take(120)}" }.orEmpty()})"
 
     private fun nativeVehicleDataSettings(card: LinearLayout) {
         card.addView(label(getString(R.string.settings_native_vehicle_description), 14, MUTED))
