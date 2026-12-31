@@ -29,6 +29,9 @@ cluster. Left untouched by the HUD work below.
   stock car position inside the map window.
   Off, the manual marker position is used as before. The report shows `Cluster preset: vehicle=… panel=… -> …`.
   Only the 001 is checked on a car; the other rows follow the stock navigation's table.
+- **Clusters of other models**: a panel that is shaped like a cluster but not in the table (1920 × 532, 1920 × 600,
+  1600 × 600, 1440 × 540, 2048 × 720; sizes from yehn00/ZeePlay for the 007, 7X, MIX and 8155 cars) gets the map with
+  the manual marker, since its map window is not known. A panel from the table always goes first. Not checked on a car.
 
 ## Windshield head-up display (HUD)
 
@@ -229,6 +232,8 @@ seconds.
 
 ## CarPlay calls
 
+- A connection that breaks during a call stops the call's microphone and gives the audio mode back at once; before,
+  only an orderly end did (from yehn00/ZeePlay).
 - **Microphone like the car's Bluetooth phone** (experimental, off by default): records a CarPlay call from the car's
   own processed voice input. Echo cancelling works. The other side heard a hollow voice on 16.12; the second
   echo canceller and noise suppressor are off since then, not yet rechecked in a call.

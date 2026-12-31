@@ -397,10 +397,7 @@ internal class ClusterMapPresentation(
                     }
                 }
                 if (ZeekrClusterDisplay.supported()) {
-                    return displays.firstOrNull { display ->
-                        val size = sizeOf(display)
-                        ZeekrClusterDisplay.matches(display, size.x, size.y)
-                    }
+                    return ZeekrClusterDisplay.find(displays.toList(), ::sizeOf)
                 }
                 return displays.firstOrNull { display ->
                     val size = sizeOf(display)
