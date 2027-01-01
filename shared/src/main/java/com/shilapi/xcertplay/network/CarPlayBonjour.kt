@@ -363,7 +363,7 @@ class CarPlayBonjour(
             workerToJoin?.interrupt()
             if (multicastLock?.isHeld == true) multicastLock.release()
         }
-        dnsToClose.forEach { dns -> runCatching { dns.close() } }
+        closeTogether(dnsToClose)
         workerToJoin?.let(::joinWorker)
     }
 
@@ -678,5 +678,22 @@ class CarPlayBonjour(
         const val MAX_STATUS_LINE_BYTES = 8 * 1024
         const val JOIN_TIMEOUT_MILLIS = 2_000L
         const val FAILURE_NONE = -1
+    }
+}
+
+/**
+ * Closes all of [items] and waits for them. A JmDNS takes about 2 s to say goodbye, and there is one for each address
+ * family: one after the other they held every reconnect for 4 s. The wait stays, so that no goodbye of the old
+ * connection can reach the iPhone after the new one has announced the same name.
+ */
+internal fun closeTogether(items: List<java.io.Closeable>) {
+    val others = items.drop(1).map { item ->
+        Thread({ runCatching { item.close() } }, "carplay-bonjour-close").apply { isDaemon = true; start() }
+    }
+    items.firstOrNull()?.let { runCatching { it.close() } }
+    try {
+        others.forEach(Thread::join)
+    } catch (_: InterruptedException) {
+        Thread.currentThread().interrupt()
     }
 }
