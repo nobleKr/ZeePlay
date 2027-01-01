@@ -254,6 +254,9 @@ class ZeekrClimateBridge internal constructor(
     /** Visible for tests: merges a reader snapshot into state and notifies [onChanged] on change. */
     internal fun ingestReaderSnapshot(snapshot: ZeekrHvacCarManagerReader.HvacSnapshot?) {
         if (snapshot == null) return
+        for ((key, value) in snapshot.rawByKeyArea) {
+            if (REPORTED_READER_KEYS.any(key::startsWith) && value != null) raw["car $key"] = (value as? Number)?.toInt() ?: if (value == true) 1 else 0
+        }
         val converted = fromReaderSnapshot(snapshot) ?: return
         val notify = updateState {
             readerReading = converted
@@ -292,7 +295,7 @@ class ZeekrClimateBridge internal constructor(
             "auto".takeIf { read.autoClimateOn == null }, "recirculation".takeIf { read.recirculationOn == null },
             "sync".takeIf { read.zonesSynced == null }, "driverTemperature".takeIf { read.driverTarget == null },
             "passengerTemperature".takeIf { read.passengerTarget == null },
-            "fan".takeIf { read.fanLevel == null && read.fanAuto != true },
+            "fan".takeIf { read.fanLevel == null && read.fanAuto != true && read.autoClimateOn != true },
             "driverSeat".takeIf { read.driverSeatHeating == null }, "passengerSeat".takeIf { read.passengerSeatHeating == null })
         return if (missing.isEmpty()) null else "$missing raw=${raw.toSortedMap()}"
     }
@@ -426,7 +429,15 @@ class ZeekrClimateBridge internal constructor(
             ZeekrHvacBinderClient.HVAC_FUNC_FAN_SPEED -> {
                 binder.getFunctionZoneValue(functionId, ZeekrHvacBinderClient.ZONE_ROW_1_ALL)
                     ?.let { ingestBinderInt(functionId, ZeekrHvacBinderClient.ZONE_ROW_1_ALL, it) }
-                refreshBinderFunction(ZeekrHvacBinderClient.HVAC_FUNC_AUTO_FAN_SETTING)
+            }
+            ZeekrHvacBinderClient.HVAC_FUNC_POWER,
+            ZeekrHvacBinderClient.HVAC_FUNC_AUTO,
+            ZeekrHvacBinderClient.HVAC_FUNC_AUTO_FAN_SETTING -> {
+                // The 001 gives these for the front and the rear row apart.
+                val front = ZeekrHvacBinderClient.ZONE_ROW_1_ALL
+                (binder.getFunctionZoneValue(functionId, front)
+                    ?: binder.getFunctionZoneValue(functionId, ZeekrHvacBinderClient.ZONE_ALL)
+                    ?: binder.getFunctionValue(functionId))?.let { ingestBinderInt(functionId, front, it) }
             }
             ZeekrHvacBinderClient.HVAC_FUNC_SEAT_HEATING -> {
                 binder.getFunctionZoneValue(functionId, ZeekrHvacBinderClient.ZONE_ROW_1_LEFT)
@@ -476,6 +487,9 @@ class ZeekrClimateBridge internal constructor(
         private const val TEMP_SANITY_MAX_C = 35.0
 
         private val EMPTY_READING = CarClimateReading()
+        private val REPORTED_READER_KEYS = listOf("hvac_fan_speed", "hvac_auto_mode", "hvac_power_on")
+        private val REAR_ZONES = setOf(ZeekrHvacBinderClient.ZONE_ROW_2_LEFT, ZeekrHvacBinderClient.ZONE_ROW_2_RIGHT,
+            ZeekrHvacBinderClient.ZONE_ROW_2_ALL)
 
         private val WATCHED_FUNCTION_IDS = intArrayOf(
             ZeekrHvacBinderClient.HVAC_FUNC_POWER,
@@ -563,6 +577,20 @@ class ZeekrClimateBridge internal constructor(
             return if (zeekrLevel == 0) 0 else ZeekrHvacBinderClient.FAN_SPEED_LEVEL_1 + (zeekrLevel - 1)
         }
 
+        /** The vehicle property itself: 0..9 is the fan by hand, 10..14 the automatic strengths. */
+        private val VEHICLE_AUTO_FAN = 10..14
+
+        /** The automatic fan's strength on CarPlay's scale; null for a value that is not one. */
+        internal fun autoFanStrength(raw: Int): Int? = when (raw) {
+            ZeekrHvacBinderClient.AUTO_FAN_SILENT -> 1
+            ZeekrHvacBinderClient.AUTO_FAN_QUIETER -> 2
+            ZeekrHvacBinderClient.AUTO_FAN_NORMAL -> 4
+            ZeekrHvacBinderClient.AUTO_FAN_HIGH -> 6
+            ZeekrHvacBinderClient.AUTO_FAN_HIGHER -> CarPlayClimate.FAN_LEVEL_MAX
+            else -> (raw - ZeekrHvacBinderClient.AUTO_FAN_SPEED_LEVEL_1 + 1).takeIf { it in 1..ZeekrHvacBinderClient.ZEEKR_FAN_MAX }
+                ?.let { CarPlayClimate.fanLevel(it, ZeekrHvacBinderClient.ZEEKR_FAN_MAX) }
+        }
+
         /** Zeekr fan raw (enum or plain 0..9) -> CarPlay 0..7. Returns `null` for unknown values. */
         internal fun zeekrFanToCarPlay(raw: Int): Int? {
             val level = decodeZeekrLevel(
@@ -630,7 +658,8 @@ class ZeekrClimateBridge internal constructor(
             functionId: Int,
             zone: Int,
             rawValue: Int,
-        ): CarClimateReading? = when (functionId) {
+        ): CarClimateReading? = if (zone in REAR_ZONES) null else when (functionId) {
+            // CarPlay shows the front row; the rear one is on, or on automatic, by itself.
             ZeekrHvacBinderClient.HVAC_FUNC_POWER ->
                 decodeBinderBool(rawValue)?.let { current.copy(hvacOn = it) }
             ZeekrHvacBinderClient.HVAC_FUNC_AUTO ->
@@ -654,10 +683,12 @@ class ZeekrClimateBridge internal constructor(
                     } else zeekrFanToCarPlay(rawValue)?.let { current.copy(fanLevel = it, fanAuto = false) }
                 } else null
             }
+            // One fan value in the car, two functions here: AdaptService gives 0..9 as HVAC_FUNC_FAN_SPEED and, with the
+            // fan on automatic, 10..14 as this one, and then says nothing of the first. A setting that arrives while
+            // the driver holds the fan by hand, with automatic climate off, is only a preference.
             ZeekrHvacBinderClient.HVAC_FUNC_AUTO_FAN_SETTING ->
-                if (current.fanAuto != true) null
-                else decodeZeekrLevel(rawValue, ZeekrHvacBinderClient.AUTO_FAN_SPEED_LEVEL_1, ZeekrHvacBinderClient.ZEEKR_FAN_MAX)
-                    ?.takeIf { it > 0 }?.let { current.copy(fanLevel = CarPlayClimate.fanLevel(it, ZeekrHvacBinderClient.ZEEKR_FAN_MAX)) }
+                if (current.fanAuto == false && current.autoClimateOn != true) null
+                else autoFanStrength(rawValue)?.let { current.copy(fanAuto = true, fanLevel = it) }
             ZeekrHvacBinderClient.HVAC_FUNC_SEAT_HEATING -> {
                 val level = zeekrSeatHeatingToCarPlay(rawValue) ?: return null
                 when (zone) {
@@ -681,6 +712,7 @@ class ZeekrClimateBridge internal constructor(
                 driverTarget = sanitizeTempC(snapshot.driverTempC),
                 passengerTarget = sanitizeTempC(snapshot.passengerTempC),
                 fanLevel = snapshot.frontFanSpeed?.let { zeekrFanToCarPlay(it) },
+                fanAuto = snapshot.frontFanSpeed?.let { it in VEHICLE_AUTO_FAN },
                 driverSeatHeating = snapshot.seatHeatDriver?.let { zeekrSeatHeatingToCarPlay(it) },
                 passengerSeatHeating = snapshot.seatHeatPassenger?.let { zeekrSeatHeatingToCarPlay(it) },
             )

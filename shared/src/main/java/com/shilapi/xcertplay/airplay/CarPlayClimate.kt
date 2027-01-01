@@ -106,7 +106,7 @@ object CarPlayClimate {
             put("fanLevel", level.toLong())
             put("fanOn", level > 0)
         }
-        if (reading.fanAuto == true) put("fanOn", true)
+        if (reading.fanAuto == true) put("fanOn", reading.hvacOn != false)
         reading.driverSeatHeating?.coerceIn(0, SEAT_HEATING_MAX)?.let { level ->
             put("driverSeatHeatingLevel", level.toLong())
             put("driverSeatHeatingOn", level > 0)

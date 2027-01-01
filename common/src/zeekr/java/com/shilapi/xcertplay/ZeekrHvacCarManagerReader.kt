@@ -155,7 +155,9 @@ internal class ZeekrHvacCarManagerReader(context: Context) : ZeekrHvacReaderOps 
                     ?.take(8)
                     ?.ifEmpty { listOf(0) }
                     ?: listOf(0)
-                val areas = if (id in MULTI_AREA_IDS) allAreas else listOf(allAreas.first())
+                // Power and automatic mode have a value for each row: CarPlay shows the front one.
+                val areas = if (id in MULTI_AREA_IDS) allAreas
+                    else listOf(allAreas.firstOrNull { it == AREA_ROW1_ALL } ?: allAreas.first())
                 for (area in areas) {
                     discovered += PropTarget(id = id, area = area, type = type, key = key)
                 }

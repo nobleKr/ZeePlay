@@ -52,11 +52,16 @@ internal class ZeekrUltraClimate(
         fun complete(reading: CarClimateReading?): Boolean =
             reading?.hvacOn != null && reading.driverTarget != null && (reading.fanLevel != null || reading.fanAuto == true)
 
-        /** What follows from the rest: a running fan or compressor means power, and linked zones share a temperature. */
+        /**
+         * What follows from the rest: a running fan or compressor means power, linked zones share a temperature, and
+         * with automatic climate on a fan that tells no level runs by itself.
+         */
         fun concluded(read: CarClimateReading): CarClimateReading {
-            val running = read.fanAuto == true || (read.fanLevel ?: 0) > 0 || read.compressorOn == true
+            val fanAuto = read.fanAuto ?: true.takeIf { read.autoClimateOn == true && read.fanLevel == null }
+            val running = fanAuto == true || (read.fanLevel ?: 0) > 0 || read.compressorOn == true
             val linked = read.zonesSynced == true
             return read.copy(
+                fanAuto = fanAuto,
                 hvacOn = read.hvacOn ?: true.takeIf { running },
                 driverTarget = read.driverTarget ?: read.passengerTarget.takeIf { linked },
                 passengerTarget = read.passengerTarget ?: read.driverTarget.takeIf { linked },

@@ -431,6 +431,12 @@ internal class ZeekrHvacBinderClient(context: Context) : ZeekrHvacBinderOps {
         const val FAN_SPEED_LEVEL_1 = 268566785
         const val FAN_SPEED_LEVEL_AUTO = 268566794
         const val AUTO_FAN_SPEED_LEVEL_1 = 268567057
+        /** AUTO_FAN_SETTING_*: how strong the fan may run on automatic. */
+        const val AUTO_FAN_SILENT = 268567041
+        const val AUTO_FAN_NORMAL = 268567042
+        const val AUTO_FAN_HIGH = 268567043
+        const val AUTO_FAN_QUIETER = 268567044
+        const val AUTO_FAN_HIGHER = 268567045
         const val SEAT_HEATING_LEVEL_1 = 268763649
         const val SEAT_VENTILATION_LEVEL_1 = 268763393
         const val CIRCULATION_INNER = 268632321

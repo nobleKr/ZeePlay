@@ -296,9 +296,12 @@ saved are kept.
 ## CarPlay Ultra data (experimental, off by default)
 
 - 30.12, on the 001 (iPhone 13 Pro Max, iOS 27.2.1): the iPhone proposed `vehicleStateProtocol` in both sessions, read
-  the description and followed the car's values, over about 25 minutes without a drop. The climate did not open: the
-  fan was most likely on automatic, a value the bridge did not know, so the climate was not declared. It is known now;
-  not rechecked. The radio does not open either: the car gives no tuner to describe.
+  the description and followed the car's values, over about 25 minutes without a drop. The climate did not open.
+  The radio does not open either: the car gives no tuner to describe.
+- 01.01, the same car: the report names the one missing value, the fan (`unread=[fan]`). With the fan on automatic the
+  car's AdaptService gives it as `HVAC_FUNC_AUTO_FAN_SETTING` (here 268567042, "normal") and no longer as
+  `HVAC_FUNC_FAN_SPEED`. That setting now counts as the automatic fan, and only the front row's values are taken: the
+  rear row's "automatic off" could replace the front's "on". Not rechecked in the car.
 - Taken from yehn00/ZeePlay, whose protocol is a translation of LIVI (see
   [third-party notices](THIRD_PARTY_NOTICES.md#carplay-ultra-data)). The fork reports it working on the 8295 head
   unit.
