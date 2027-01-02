@@ -50,7 +50,7 @@ sealed class CarTemperature {
 enum class CarClimateZone { DRIVER, PASSENGER }
 
 /** The climate switches the iPhone may change; comfort functions only. */
-enum class CarClimateSwitch { AC, MAX_AC, RECIRCULATION, FRONT_DEFROST }
+enum class CarClimateSwitch { AC, MAX_AC, RECIRCULATION, FRONT_DEFROST, AUTO, SYNC }
 
 /** One change from the iPhone that passed the allow-list and its range check ([CarPlayClimate.command]). */
 sealed class CarClimateCommand {
@@ -118,8 +118,8 @@ object CarPlayClimate {
     }
 
     /**
-     * The allow-list for writes: temperature, fan, A/C, recirculation, defrost and seat heating, each with its value
-     * checked against the range ZeePlay describes. Anything else from the iPhone (power, AUTO, SYNC, other
+     * The allow-list for writes: temperature, fan, A/C, automatic mode, SYNC, recirculation, defrost and seat heating,
+     * each with its value checked against the range ZeePlay describes. Anything else from the iPhone (power, other
      * characteristics, wrong types, values out of range) is null and refused.
      */
     fun command(name: String, value: Any?): CarClimateCommand? {
@@ -134,6 +134,8 @@ object CarPlayClimate {
             "maxACOn" -> switch(CarClimateSwitch.MAX_AC)
             "recirculationOn" -> switch(CarClimateSwitch.RECIRCULATION)
             "maxDefrostOn" -> switch(CarClimateSwitch.FRONT_DEFROST)
+            "autoClimateOn" -> switch(CarClimateSwitch.AUTO)
+            "zonesSynced" -> switch(CarClimateSwitch.SYNC)
             "driverTargetTemperature" -> temperature(CarClimateZone.DRIVER)
             "passengerTargetTemperature" -> temperature(CarClimateZone.PASSENGER)
             "fanLevel" -> level(FAN_LEVEL_MAX)?.let { CarClimateCommand.FanLevel(it) }

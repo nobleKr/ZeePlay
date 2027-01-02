@@ -1101,7 +1101,7 @@
     <string name="settings_carplay_ultra">بيانات CarPlay Ultra (تجريبي)</string>
     <string name="settings_carplay_ultra_description">إذا طلبها iPhone، يرسل إلى CarPlay ما تعلنه السيارة من الشحن والمدى والسرعة والغيار والعداد والإطارات والمكيف. ليست هذه واجهة CarPlay Ultra الكاملة. لم تُجرَّب بعد على Zeekr 001؛ وإذا انقطع CarPlay مرتين بُعيد الاتصال تتوقف الميزة حتى إعادة تشغيل ZeePlay. ينتقل شريط Dock السفلي إلى جهة السائق. يسري عند الاتصال التالي.</string>
     <string name="settings_carplay_ultra_climate">يمكن لـ iPhone تغيير المكيف</string>
-    <string name="settings_carplay_ultra_climate_description">فقط مع تفعيل بيانات CarPlay Ultra. يتيح لـ CarPlay ضبط الحرارة والمروحة والتكييف وتدوير الهواء وإزالة ضباب الزجاج الأمامي وتدفئة المقاعد الأمامية. عند الإيقاف يعرضها CarPlay فقط. جرّبه أولًا والسيارة متوقفة.</string>
+    <string name="settings_carplay_ultra_climate_description">فقط مع تفعيل بيانات CarPlay Ultra. يتيح لـ CarPlay ضبط الوضع التلقائي وSYNC والحرارة والمروحة والتكييف وتدوير الهواء وإزالة ضباب الزجاج الأمامي وتدفئة المقاعد الأمامية. عند الإيقاف يعرضها CarPlay فقط. جرّبه أولًا والسيارة متوقفة.</string>
     <string name="ultra_vehicle_range">المدى</string>
     <string name="ultra_vehicle_odometer">العداد</string>
     <string name="ultra_vehicle_tyre_front_left">الإطار الأمامي الأيسر</string>

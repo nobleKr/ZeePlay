@@ -1056,7 +1056,7 @@
     <string name="settings_carplay_ultra">Datos de CarPlay Ultra (experimental)</string>
     <string name="settings_carplay_ultra_description">Si el iPhone los pide, envía a CarPlay la carga, la autonomía, la velocidad, la marcha, el cuentakilómetros, los neumáticos y el clima que comunica el coche. No es el aspecto completo de CarPlay Ultra. Aún no probado en un Zeekr 001; si CarPlay se corta dos veces poco después de conectar, se desactiva hasta reiniciar ZeePlay. Un dock abajo pasa al lado del conductor. Se aplica en la próxima conexión.</string>
     <string name="settings_carplay_ultra_climate">El iPhone puede cambiar el clima</string>
-    <string name="settings_carplay_ultra_climate_description">Solo con los datos de CarPlay Ultra activados. Permite a CarPlay ajustar la temperatura, el ventilador, el aire acondicionado, la recirculación, el desempañado del parabrisas y la calefacción de los asientos delanteros. Desactivado, CarPlay solo los muestra. Pruébalo primero con el coche parado.</string>
+    <string name="settings_carplay_ultra_climate_description">Solo con los datos de CarPlay Ultra activados. Permite a CarPlay ajustar el modo automático, SYNC, la temperatura, el ventilador, el aire acondicionado, la recirculación, el desempañado del parabrisas y la calefacción de los asientos delanteros. Desactivado, CarPlay solo los muestra. Pruébalo primero con el coche parado.</string>
     <string name="ultra_vehicle_range">Autonomía</string>
     <string name="ultra_vehicle_odometer">Cuentakilómetros</string>
     <string name="ultra_vehicle_tyre_front_left">Neumático delantero izquierdo</string>

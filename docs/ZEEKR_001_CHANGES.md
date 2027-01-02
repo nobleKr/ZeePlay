@@ -301,7 +301,12 @@ saved are kept.
 - 01.01, the same car: the report names the one missing value, the fan (`unread=[fan]`). With the fan on automatic the
   car's AdaptService gives it as `HVAC_FUNC_AUTO_FAN_SETTING` (here 268567042, "normal") and no longer as
   `HVAC_FUNC_FAN_SPEED`. That setting now counts as the automatic fan, and only the front row's values are taken: the
-  rear row's "automatic off" could replace the front's "on". Not rechecked in the car.
+  rear row's "automatic off" could replace the front's "on".
+- 02.01, the same car: the climate opens. Temperature, fan, A/C, recirculation and seat heating worked, though ZeePlay
+  read every answer as a refusal: the reply has one field more (`mAttachInfo`) than the fork reads. MAX defrost went to
+  a function without a zone in the car's table and now goes to `HVAC_FUNC_DEFROST_FRONT_MAX`; SYNC and automatic mode
+  are allowed now. MAX A/C did nothing, with the function the table names; the report now says what the car answers
+  (`the car left MAX_AC as it was`). Not rechecked in the car.
 - Taken from yehn00/ZeePlay, whose protocol is a translation of LIVI (see
   [third-party notices](THIRD_PARTY_NOTICES.md#carplay-ultra-data)). The fork reports it working on the 8295 head
   unit.

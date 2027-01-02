@@ -48,6 +48,8 @@ class CarPlayClimateTest {
         assertEquals(CarClimateCommand.TargetTemperature(CarClimateZone.PASSENGER, 22.5),
             CarPlayClimate.command("passengerTargetTemperature", 22.5))
         assertEquals(CarClimateCommand.FanLevel(3), CarPlayClimate.command("fanLevel", 3L))
+        assertEquals(CarClimateCommand.Switch(CarClimateSwitch.AUTO, true), CarPlayClimate.command("autoClimateOn", true))
+        assertEquals(CarClimateCommand.Switch(CarClimateSwitch.SYNC, false), CarPlayClimate.command("zonesSynced", false))
         assertEquals(CarClimateCommand.SeatHeating(CarClimateZone.DRIVER, 2), CarPlayClimate.command("driverSeatHeatingLevel", 2L))
 
         // Out of range, off the steps, the wrong type, or not on the list.
@@ -58,7 +60,6 @@ class CarPlayClimateTest {
         assertNull(CarPlayClimate.command("driverSeatHeatingLevel", 3L))
         assertNull(CarPlayClimate.command("compressorOn", 1L))
         assertNull(CarPlayClimate.command("hvacOn", false))
-        assertNull(CarPlayClimate.command("autoClimateOn", true))
         assertNull(CarPlayClimate.command("interiorStyle", "5Seater"))
     }
 

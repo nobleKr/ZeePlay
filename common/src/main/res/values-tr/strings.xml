@@ -1140,7 +1140,7 @@
     <string name="settings_carplay_ultra">CarPlay Ultra verileri (deneysel)</string>
     <string name="settings_carplay_ultra_description">iPhone isterse aracın bildirdiği şarj, menzil, hız, vites, kilometre, lastik ve klima bilgilerini CarPlay’e gönderir. Tam CarPlay Ultra görünümü değildir. Zeekr 001’de henüz denenmedi; CarPlay bağlandıktan kısa süre sonra iki kez koparsa ZeePlay yeniden başlayana kadar kendini kapatır. Alttaki Dock sürücü tarafına geçer. Sonraki bağlantıda geçerli olur.</string>
     <string name="settings_carplay_ultra_climate">iPhone klimayı değiştirebilir</string>
-    <string name="settings_carplay_ultra_climate_description">Yalnızca CarPlay Ultra verileri açıkken. CarPlay’in araçta sıcaklığı, fanı, klimayı, iç hava dolaşımını, ön cam buğu çözmeyi ve ön koltuk ısıtmasını ayarlamasına izin verir. Kapalıyken CarPlay yalnızca gösterir. Önce park halindeyken deneyin.</string>
+    <string name="settings_carplay_ultra_climate_description">Yalnızca CarPlay Ultra verileri açıkken. CarPlay’in araçta otomatik modu, SYNC’i, sıcaklığı, fanı, klimayı, iç hava dolaşımını, ön cam buğu çözmeyi ve ön koltuk ısıtmasını ayarlamasına izin verir. Kapalıyken CarPlay yalnızca gösterir. Önce park halindeyken deneyin.</string>
     <string name="ultra_vehicle_range">Menzil</string>
     <string name="ultra_vehicle_odometer">Kilometre</string>
     <string name="ultra_vehicle_tyre_front_left">Sol ön lastik</string>

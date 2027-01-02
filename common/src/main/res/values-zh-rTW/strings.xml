@@ -1112,7 +1112,7 @@
     <string name="settings_carplay_ultra">CarPlay Ultra 資料（實驗性）</string>
     <string name="settings_carplay_ultra_description">iPhone 要求時，向 CarPlay 提供車輛回報的電量、續航、車速、檔位、里程、胎壓和空調狀態。並非完整的 CarPlay Ultra 介面。尚未在極氪 001 上驗證；若 CarPlay 連線後不久連續兩次中斷，將自動停用，直到重新啟動 ZeePlay。底部 Dock 會移到駕駛側。下次連線時生效。</string>
     <string name="settings_carplay_ultra_climate">允許 iPhone 調整空調</string>
-    <string name="settings_carplay_ultra_climate_description">僅在開啟 CarPlay Ultra 資料時有效。允許 CarPlay 調整車內溫度、風量、冷氣、內循環、前擋除霧和前座椅加熱。關閉時 CarPlay 只顯示狀態。請先在停車時試用。</string>
+    <string name="settings_carplay_ultra_climate_description">僅在開啟 CarPlay Ultra 資料時有效。允許 CarPlay 調整車內的自動模式、SYNC、溫度、風量、冷氣、內循環、前擋除霧和前座椅加熱。關閉時 CarPlay 只顯示狀態。請先在停車時試用。</string>
     <string name="ultra_vehicle_range">續航</string>
     <string name="ultra_vehicle_odometer">里程</string>
     <string name="ultra_vehicle_tyre_front_left">左前輪胎</string>

@@ -427,7 +427,10 @@ class ZeekrClimateBridge internal constructor(
                 refreshBinderTemp(ZeekrHvacBinderClient.ZONE_ROW_1_RIGHT)
             }
             ZeekrHvacBinderClient.HVAC_FUNC_FAN_SPEED -> {
+                // With the fan on automatic the car keeps no speed here: a 0 then is "nothing", not a fan that stands.
+                // The speed itself, and a fan turned off, also come through the watcher.
                 binder.getFunctionZoneValue(functionId, ZeekrHvacBinderClient.ZONE_ROW_1_ALL)
+                    ?.takeIf { it != 0 || reading()?.hvacOn != true }
                     ?.let { ingestBinderInt(functionId, ZeekrHvacBinderClient.ZONE_ROW_1_ALL, it) }
             }
             ZeekrHvacBinderClient.HVAC_FUNC_POWER,
@@ -468,7 +471,10 @@ class ZeekrClimateBridge internal constructor(
 
     private fun refreshAfterWrite(command: CarClimateCommand) {
         when (command) {
-            is CarClimateCommand.Switch -> refreshBinderFunction(switchFunctionId(command.function))
+            is CarClimateCommand.Switch -> {
+                refreshBinderFunction(switchFunctionId(command.function))
+                scheduleCheck(command)
+            }
             is CarClimateCommand.TargetTemperature -> refreshBinderTemp(zeekrZone(command.zone))
             is CarClimateCommand.FanLevel -> refreshBinderFunction(ZeekrHvacBinderClient.HVAC_FUNC_FAN_SPEED)
             is CarClimateCommand.SeatHeating -> {
@@ -479,8 +485,30 @@ class ZeekrClimateBridge internal constructor(
         }
     }
 
+    /**
+     * The car says yes to a switch it then leaves alone, for example where its own conditions are not met. One report
+     * line with what it says of the function, if the value is not there [CHECK_AFTER_MS] later.
+     */
+    private fun scheduleCheck(command: CarClimateCommand.Switch) {
+        val exec = synchronized(lock) { if (started) executor else null } ?: return
+        runCatching {
+            exec.schedule({ runCatching { notTaken(command)?.let { WheelKeyLog.note(it) } } }, CHECK_AFTER_MS, TimeUnit.MILLISECONDS)
+        }
+    }
+
+    internal fun notTaken(command: CarClimateCommand.Switch): String? {
+        val function = switchFunctionId(command.function)
+        val zone = switchZone(command.function)
+        val asked = switchValue(command)
+        val now = binder.getFunctionZoneValue(function, zone)
+        if (now == asked) return null
+        return "Climate for CarPlay: the car left ${command.function} as it was: function=0x%x asked=%d now=%s status=%s"
+            .format(function, asked, now, binder.isFunctionZoneSupported(function, zone))
+    }
+
     companion object {
         private const val TAG = "ZeekrClimateBridge"
+        private const val CHECK_AFTER_MS = 2_000L
         private const val THREAD_NAME = "ZeekrClimateBridge"
         private const val DEFAULT_POLL_INTERVAL_MS = 2_000L
         private const val TEMP_SANITY_MIN_C = 10.0
@@ -496,7 +524,7 @@ class ZeekrClimateBridge internal constructor(
             ZeekrHvacBinderClient.HVAC_FUNC_AUTO,
             ZeekrHvacBinderClient.HVAC_FUNC_AC,
             ZeekrHvacBinderClient.HVAC_FUNC_AC_MAX,
-            ZeekrHvacBinderClient.HVAC_FUNC_DEFROST_FRONT,
+            ZeekrHvacBinderClient.HVAC_FUNC_DEFROST_FRONT_MAX,
             ZeekrHvacBinderClient.HVAC_FUNC_CIRCULATION,
             ZeekrHvacBinderClient.HVAC_FUNC_TEMP_DUAL,
             ZeekrHvacBinderClient.HVAC_FUNC_FAN_SPEED,
@@ -510,13 +538,7 @@ class ZeekrClimateBridge internal constructor(
             when (command) {
                 is CarClimateCommand.Switch -> {
                     val funcId = switchFunctionId(command.function)
-                    val value = if (command.function == CarClimateSwitch.RECIRCULATION) {
-                        if (command.on) ZeekrHvacBinderClient.CIRCULATION_INNER
-                        else ZeekrHvacBinderClient.CIRCULATION_OUTSIDE
-                    } else {
-                        if (command.on) 1 else 0
-                    }
-                    binder.setFunctionZoneValue(funcId, ZeekrHvacBinderClient.ZONE_ALL, value)
+                    binder.setFunctionZoneValue(funcId, switchZone(command.function), switchValue(command))
                 }
                 is CarClimateCommand.TargetTemperature -> {
                     if (!command.celsius.isFinite() ||
@@ -555,7 +577,21 @@ class ZeekrClimateBridge internal constructor(
             CarClimateSwitch.AC -> ZeekrHvacBinderClient.HVAC_FUNC_AC
             CarClimateSwitch.MAX_AC -> ZeekrHvacBinderClient.HVAC_FUNC_AC_MAX
             CarClimateSwitch.RECIRCULATION -> ZeekrHvacBinderClient.HVAC_FUNC_CIRCULATION
-            CarClimateSwitch.FRONT_DEFROST -> ZeekrHvacBinderClient.HVAC_FUNC_DEFROST_FRONT
+            CarClimateSwitch.FRONT_DEFROST -> ZeekrHvacBinderClient.HVAC_FUNC_DEFROST_FRONT_MAX
+            CarClimateSwitch.AUTO -> ZeekrHvacBinderClient.HVAC_FUNC_AUTO
+            CarClimateSwitch.SYNC -> ZeekrHvacBinderClient.HVAC_FUNC_TEMP_DUAL
+        }
+
+        /** Automatic mode is each row's own; the others are the whole car's. */
+        internal fun switchZone(function: CarClimateSwitch): Int =
+            if (function == CarClimateSwitch.AUTO) ZeekrHvacBinderClient.ZONE_ROW_1_ALL else ZeekrHvacBinderClient.ZONE_ALL
+
+        internal fun switchValue(command: CarClimateCommand.Switch): Int = when (command.function) {
+            CarClimateSwitch.RECIRCULATION ->
+                if (command.on) ZeekrHvacBinderClient.CIRCULATION_INNER else ZeekrHvacBinderClient.CIRCULATION_OUTSIDE
+            // The car's function is "dual", the inverse of SYNC.
+            CarClimateSwitch.SYNC -> if (command.on) 0 else 1
+            else -> if (command.on) 1 else 0
         }
 
         internal fun zeekrZone(zone: CarClimateZone): Int = when (zone) {
@@ -668,7 +704,7 @@ class ZeekrClimateBridge internal constructor(
                 decodeBinderBool(rawValue)?.let { current.copy(compressorOn = it) }
             ZeekrHvacBinderClient.HVAC_FUNC_AC_MAX ->
                 decodeBinderBool(rawValue)?.let { current.copy(maxAcOn = it) }
-            ZeekrHvacBinderClient.HVAC_FUNC_DEFROST_FRONT ->
+            ZeekrHvacBinderClient.HVAC_FUNC_DEFROST_FRONT_MAX ->
                 decodeBinderBool(rawValue)?.let { current.copy(maxDefrostOn = it) }
             ZeekrHvacBinderClient.HVAC_FUNC_CIRCULATION ->
                 decodeBinderCirculation(rawValue)?.let { current.copy(recirculationOn = it) }
@@ -708,7 +744,8 @@ class ZeekrClimateBridge internal constructor(
                 maxDefrostOn = snapshot.maxDefrosterOn ?: snapshot.windowDefrosterOn,
                 autoClimateOn = snapshot.autoMode,
                 recirculationOn = snapshot.airRecirculation,
-                zonesSynced = snapshot.dualZoneOn?.let { !it },
+                // HVAC_DUAL_ON couples the zones; only AdaptService's own "dual" above is its inverse.
+                zonesSynced = snapshot.dualZoneOn,
                 driverTarget = sanitizeTempC(snapshot.driverTempC),
                 passengerTarget = sanitizeTempC(snapshot.passengerTempC),
                 fanLevel = snapshot.frontFanSpeed?.let { zeekrFanToCarPlay(it) },

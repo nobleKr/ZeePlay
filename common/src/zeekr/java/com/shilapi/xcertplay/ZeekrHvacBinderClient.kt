@@ -24,6 +24,8 @@ internal interface ZeekrHvacBinderOps {
     fun isConnected(): Boolean
     fun getFunctionValue(functionId: Int): Int?
     fun getFunctionZoneValue(functionId: Int, zone: Int): Int?
+    /** 0 active, 1 not active now, 2 not available, 3 error; null without an answer. */
+    fun isFunctionZoneSupported(functionId: Int, zone: Int): Int? = null
     fun setFunctionValue(functionId: Int, value: Int): Boolean
     fun setFunctionZoneValue(functionId: Int, zone: Int, value: Int): Boolean
     fun getCustomizeFunctionZoneValue(functionId: Int, zone: Int): Float?
@@ -101,26 +103,26 @@ internal class ZeekrHvacBinderClient(context: Context) : ZeekrHvacBinderOps {
     /** Returns: 0=active, 1=notactive, 2=notavailable, 3=error. */
     fun isFunctionSupported(functionId: Int): Int? {
         val data = callRaw("isFunctionSupported", Proto.encodeIntField1(functionId)) ?: return null
-        return Proto.decodeIntField1(data)
+        return Proto.answerInt(data)
     }
 
-    fun isFunctionZoneSupported(functionId: Int, zone: Int): Int? {
+    override fun isFunctionZoneSupported(functionId: Int, zone: Int): Int? {
         val param = Proto.encodeFunctionBean(functionId = functionId, zone = zone)
         val data = callRaw("isFunctionZoneSupported", param) ?: return null
-        return Proto.decodeIntField1(data)
+        return Proto.answerInt(data)
     }
 
     // ===================== 2. Int / Enum Read & Write =====================
 
     override fun getFunctionValue(functionId: Int): Int? {
         val data = callRaw("getFunctionValue", Proto.encodeIntField1(functionId)) ?: return null
-        return Proto.decodeIntField1(data)
+        return Proto.answerInt(data)
     }
 
     override fun getFunctionZoneValue(functionId: Int, zone: Int): Int? {
         val param = Proto.encodeFunctionBean(functionId = functionId, zone = zone)
         val data = callRaw("getFunctionZoneValue", param) ?: return null
-        return Proto.decodeIntField1(data)
+        return Proto.answerInt(data)
     }
 
     override fun setFunctionValue(functionId: Int, value: Int): Boolean {
@@ -261,15 +263,7 @@ internal class ZeekrHvacBinderClient(context: Context) : ZeekrHvacBinderOps {
             }
             if (!binder.transact(txCode, data, reply, 0)) return null
             reply.readException()
-            if (reply.readInt() == 0) return null
-            // ZeekrPlatformRetMessage: mCode, mMsg, mRetMsg (ServiceRetMessage)
-            val outerCode = reply.readInt()
-            reply.readString() // outerMsg
-            if (reply.readInt() == 0) return null
-            val innerCode = reply.readInt()
-            reply.readString() // innerMsg
-            val payload = reply.createByteArray()
-            if ((outerCode == 200 || outerCode == 0) && (innerCode == 200 || innerCode == 0)) payload else null
+            payloadOf(reply)
         } catch (tr: Throwable) {
             Log.w(TAG, "ZeekrHavcService.$method failed: ${tr.message}")
             null
@@ -319,6 +313,8 @@ internal class ZeekrHvacBinderClient(context: Context) : ZeekrHvacBinderOps {
             }
         }.toByteArray()
 
+        /** A 0 is left out of the message, which is then empty. */
+        fun answerInt(bytes: ByteArray): Int? = if (bytes.isEmpty()) 0 else decodeIntField1(bytes)
         fun decodeIntField1(bytes: ByteArray): Int? = readFieldVarint(bytes, 1)?.toInt()
         fun decodeBoolField1(bytes: ByteArray): Boolean? = readFieldVarint(bytes, 1)?.let { it != 0L }
 
@@ -400,6 +396,25 @@ internal class ZeekrHvacBinderClient(context: Context) : ZeekrHvacBinderOps {
 
     companion object {
         private const val TAG = "ZeekrHvacBinder"
+
+        /**
+         * The answer's data, from a reply as ZeekrCarService writes it. ZeekrPlatformRetMessage: mCode, mMsg,
+         * mAttachInfo and then mRetMsg as a parcelable, its class name first; ServiceRetMessage: mCode, mMsg, mData.
+         * Without mAttachInfo and the name every answer was read as a failure, though the car had done as asked.
+         */
+        internal fun payloadOf(reply: Parcel): ByteArray? {
+            if (reply.readInt() == 0) return null
+            val outerCode = reply.readInt()
+            reply.readString()
+            reply.createByteArray()
+            reply.readString() ?: return null
+            val innerCode = reply.readInt()
+            reply.readString()
+            val payload = reply.createByteArray()
+            return payload.takeIf { outerCode in OK_CODES && innerCode in OK_CODES }
+        }
+
+        private val OK_CODES = setOf(0, 200)
         private const val PKG_CAR_SERVICE = "com.zeekr.carservice"
         private const val CLS_HAVC_SERVICE = "com.zeekr.sdk.service.ZeekrHavcService"
         private const val DESC_SUPPORT_SERVICE = "com.zeekr.sdk.base.internal.IZeekrSupportService"
@@ -416,7 +431,9 @@ internal class ZeekrHvacBinderClient(context: Context) : ZeekrHvacBinderOps {
         /** The strength of the automatic fan, [AUTO_FAN_SPEED_LEVEL_1] and up. */
         const val HVAC_FUNC_AUTO_FAN_SETTING = 0x10020200
         const val HVAC_FUNC_CIRCULATION = 0x10030100
+        /** The car has no zone for this one (AdaptService's function table); its defrost button is the next. */
         const val HVAC_FUNC_DEFROST_FRONT = 0x10040100
+        const val HVAC_FUNC_DEFROST_FRONT_MAX = 0x10040200
         const val HVAC_FUNC_DEFROST_REAR = 0x10040300
         const val HVAC_FUNC_SEAT_VENTILATION = 0x10050100
         const val HVAC_FUNC_SEAT_HEATING = 0x10050200

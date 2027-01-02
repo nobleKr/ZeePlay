@@ -30,7 +30,9 @@ class ZeekrClimateBridgeTest {
         override fun unbind() {}
         override fun isConnected(): Boolean = connected
         override fun getFunctionValue(functionId: Int): Int? = null
-        override fun getFunctionZoneValue(functionId: Int, zone: Int): Int? = null
+        var held: Int? = null
+        override fun getFunctionZoneValue(functionId: Int, zone: Int): Int? = held
+        override fun isFunctionZoneSupported(functionId: Int, zone: Int): Int? = 1
         override fun setFunctionValue(functionId: Int, value: Int): Boolean {
             if (throwOnWrite) throw RuntimeException("binder boom")
             intWrites += Triple(functionId, 0, value)
@@ -204,7 +206,7 @@ class ZeekrClimateBridgeTest {
         reading!!
         assertEquals(true, reading.hvacOn)
         assertEquals(true, reading.compressorOn)
-        assertEquals(false, reading.zonesSynced) // dualZoneOn = true -> synced = false
+        assertEquals(true, reading.zonesSynced) // HVAC_DUAL_ON couples the zones
         assertEquals(CarTemperature.Celsius(21.5), reading.driverTarget)
         assertEquals(CarTemperature.Celsius(24.0), reading.passengerTarget)
         assertEquals(CarPlayClimate.FAN_LEVEL_MAX, reading.fanLevel)
@@ -234,6 +236,8 @@ class ZeekrClimateBridgeTest {
         assertTrue(bridge.apply(CarClimateCommand.Switch(CarClimateSwitch.RECIRCULATION, true)))
         assertTrue(bridge.apply(CarClimateCommand.Switch(CarClimateSwitch.RECIRCULATION, false)))
         assertTrue(bridge.apply(CarClimateCommand.Switch(CarClimateSwitch.FRONT_DEFROST, true)))
+        assertTrue(bridge.apply(CarClimateCommand.Switch(CarClimateSwitch.AUTO, true)))
+        assertTrue(bridge.apply(CarClimateCommand.Switch(CarClimateSwitch.SYNC, true)))
 
         assertEquals(
             listOf(
@@ -249,10 +253,24 @@ class ZeekrClimateBridgeTest {
                     ZeekrHvacBinderClient.ZONE_ALL,
                     ZeekrHvacBinderClient.CIRCULATION_OUTSIDE,
                 ),
-                Triple(ZeekrHvacBinderClient.HVAC_FUNC_DEFROST_FRONT, ZeekrHvacBinderClient.ZONE_ALL, 1),
+                Triple(ZeekrHvacBinderClient.HVAC_FUNC_DEFROST_FRONT_MAX, ZeekrHvacBinderClient.ZONE_ALL, 1),
+                Triple(ZeekrHvacBinderClient.HVAC_FUNC_AUTO, ZeekrHvacBinderClient.ZONE_ROW_1_ALL, 1),
+                Triple(ZeekrHvacBinderClient.HVAC_FUNC_TEMP_DUAL, ZeekrHvacBinderClient.ZONE_ALL, 0),
             ),
             binder.intWrites,
         )
+    }
+
+    @Test
+    fun aSwitchTheCarLeavesAloneIsReported() {
+        val binder = FakeBinder()
+        val bridge = ZeekrClimateBridge(binder, FakeReader(), pollIntervalMs = 0L)
+        val max = CarClimateCommand.Switch(CarClimateSwitch.MAX_AC, true)
+        binder.held = 0
+        assertEquals("Climate for CarPlay: the car left MAX_AC as it was: function=0x10010400 asked=1 now=0 status=1",
+            bridge.notTaken(max))
+        binder.held = 1
+        assertNull(bridge.notTaken(max))
     }
 
     @Test
