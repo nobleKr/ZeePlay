@@ -1156,6 +1156,15 @@
     <string name="ultra_vehicle_no">Hayır</string>
     <string name="ultra_vehicle_battery_energy">Batarya enerjisi</string>
     <string name="ultra_vehicle_outside_temperature">Dış sıcaklık</string>
+    <string name="ultra_vehicle_openings">Kapılar</string>
+    <string name="ultra_vehicle_windows">Camlar</string>
+    <string name="ultra_vehicle_closed">Kapalı</string>
+    <string name="ultra_vehicle_front_left">Sol ön</string>
+    <string name="ultra_vehicle_front_right">Sağ ön</string>
+    <string name="ultra_vehicle_rear_left">Sol arka</string>
+    <string name="ultra_vehicle_rear_right">Sağ arka</string>
+    <string name="ultra_vehicle_hood">Kaput</string>
+    <string name="ultra_vehicle_trunk">Bagaj</string>
     <string name="settings_zeekr_interaction">Araç entegrasyonu</string>
     <string name="settings_zeekr_media">Medya merkezi</string>
     <string name="settings_zeekr_media_description">Şarkı, kapak ve ilerlemeyi eşitler. Sonraki bağlantıda uygulanır.</string>

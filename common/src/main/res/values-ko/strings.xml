@@ -1164,6 +1164,15 @@
     <string name="ultra_vehicle_no">아니요</string>
     <string name="ultra_vehicle_battery_energy">배터리 에너지</string>
     <string name="ultra_vehicle_outside_temperature">외부 온도</string>
+    <string name="ultra_vehicle_openings">문</string>
+    <string name="ultra_vehicle_windows">창문</string>
+    <string name="ultra_vehicle_closed">닫힘</string>
+    <string name="ultra_vehicle_front_left">왼쪽 앞</string>
+    <string name="ultra_vehicle_front_right">오른쪽 앞</string>
+    <string name="ultra_vehicle_rear_left">왼쪽 뒤</string>
+    <string name="ultra_vehicle_rear_right">오른쪽 뒤</string>
+    <string name="ultra_vehicle_hood">보닛</string>
+    <string name="ultra_vehicle_trunk">트렁크</string>
     <string name="settings_zeekr_interaction">차량 연동</string>
     <string name="settings_zeekr_media">미디어 센터</string>
     <string name="settings_zeekr_media_description">곡, 앨범 이미지와 재생 위치를 동기화합니다. 다음 연결부터 적용됩니다.</string>

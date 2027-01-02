@@ -46,6 +46,10 @@ internal enum class ZeekrUltraVehicleField {
 
     /** Outside ambient temperature, °C. */
     OUTSIDE_TEMPERATURE,
+
+    /** Doors, bonnet and tailgate, and the windows. */
+    OPENINGS,
+    WINDOWS,
 }
 
 /** Latest real values; null / emptyList means the car has not reported that field. */
@@ -60,6 +64,7 @@ internal data class ZeekrUltraVehicleReading(
     val charging: Boolean? = null,
     val batteryEnergyKwh: Double? = null,
     val outsideTemperatureC: Double? = null,
+    val openings: ZeekrOpeningsReader.Openings = ZeekrOpeningsReader.Openings(),
 ) {
     /** The fields this reading actually carries. */
     fun given(): Set<ZeekrUltraVehicleField> = EnumSet.noneOf(ZeekrUltraVehicleField::class.java).apply {
@@ -72,6 +77,8 @@ internal data class ZeekrUltraVehicleReading(
         if (charging != null) add(ZeekrUltraVehicleField.CHARGING)
         if (batteryEnergyKwh != null) add(ZeekrUltraVehicleField.BATTERY_ENERGY)
         if (outsideTemperatureC != null) add(ZeekrUltraVehicleField.OUTSIDE_TEMPERATURE)
+        if (openings.doors.isNotEmpty()) add(ZeekrUltraVehicleField.OPENINGS)
+        if (openings.windowsPercent.any { it != null }) add(ZeekrUltraVehicleField.WINDOWS)
     }
 }
 
@@ -92,6 +99,7 @@ internal data class ZeekrUltraVehicleReading(
 internal class ZeekrUltraVehicleDataProvider(
     private val snapshot: () -> ZeekrVehicleSnapshot?,
     private val extended: () -> ZeekrExtendedVehicleReader.ExtendedReading? = { null },
+    private val openings: () -> ZeekrOpeningsReader.Openings? = { null },
 ) {
     @Volatile private var seen: Set<ZeekrUltraVehicleField> = emptySet()
 
@@ -127,6 +135,10 @@ internal class ZeekrUltraVehicleDataProvider(
         recordSeen(given)
     }
 
+    fun observeOpenings(openings: ZeekrOpeningsReader.Openings?) {
+        if (openings != null) recordSeen(ZeekrUltraVehicleReading(openings = openings).given())
+    }
+
     /**
      * The latest reading, or null while neither source has a healthy reading. Records
      * newly seen fields as a side effect.
@@ -134,7 +146,8 @@ internal class ZeekrUltraVehicleDataProvider(
     fun reading(): ZeekrUltraVehicleReading? {
         val snap = snapshot()
         val ext = extended()
-        if (snap == null && ext == null) return null
+        val open = openings()
+        if (snap == null && ext == null && open == null) return null
         val sanitizedExt = ext?.let(::sanitizeExtended)
         val combined = ZeekrUltraVehicleReading(
             batteryPercent = snap?.batteryPercent,
@@ -147,6 +160,7 @@ internal class ZeekrUltraVehicleDataProvider(
             charging = sanitizedExt?.charging,
             batteryEnergyKwh = sanitizedExt?.batteryEnergyKwh,
             outsideTemperatureC = sanitizedExt?.outsideTemperatureC,
+            openings = open ?: ZeekrOpeningsReader.Openings(),
         )
         recordSeen(combined.given())
         return combined
@@ -242,6 +256,16 @@ internal class ZeekrUltraVehicleDataSource(
                 CarPlayVehicleState.CarData.OUTSIDE_TEMPERATURE,
             )
         }
+        if (ZeekrUltraVehicleField.OPENINGS in fields) {
+            carData += CarPlayVehicleState.CarData.OPENINGS
+            lines += CarPlayVehicleState.SettingLine("ZeePlayOpenings", labels.openings, "car.side.front.open",
+                data = CarPlayVehicleState.CarData.OPENINGS, no = labels.closed, names = labels.positions + labels.hood + labels.trunk)
+        }
+        if (ZeekrUltraVehicleField.WINDOWS in fields) {
+            carData += CarPlayVehicleState.CarData.WINDOWS
+            lines += CarPlayVehicleState.SettingLine("ZeePlayWindows", labels.windows, "car.window.right",
+                data = CarPlayVehicleState.CarData.WINDOWS, no = labels.closed, names = labels.positions)
+        }
         return UltraVehicleDeclaration(carData, lines)
     }
 
@@ -257,6 +281,8 @@ internal class ZeekrUltraVehicleDataSource(
             outsideTemperatureC = reading.outsideTemperatureC,
             speedKmh = reading.speedKmh,
             gear = reading.gear,
+            openings = reading.openings.doors,
+            windowsPercent = reading.openings.windowsPercent,
         )
     }
 

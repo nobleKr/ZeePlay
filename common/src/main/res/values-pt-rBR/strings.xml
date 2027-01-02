@@ -1176,6 +1176,15 @@
     <string name="ultra_vehicle_no">Não</string>
     <string name="ultra_vehicle_battery_energy">Energia da bateria</string>
     <string name="ultra_vehicle_outside_temperature">Temperatura externa</string>
+    <string name="ultra_vehicle_openings">Portas</string>
+    <string name="ultra_vehicle_windows">Vidros</string>
+    <string name="ultra_vehicle_closed">Fechados</string>
+    <string name="ultra_vehicle_front_left">Dianteira esquerda</string>
+    <string name="ultra_vehicle_front_right">Dianteira direita</string>
+    <string name="ultra_vehicle_rear_left">Traseira esquerda</string>
+    <string name="ultra_vehicle_rear_right">Traseira direita</string>
+    <string name="ultra_vehicle_hood">Capô</string>
+    <string name="ultra_vehicle_trunk">Porta-malas</string>
     <string name="settings_zeekr_auto_select">Auto-select CarPlay</string>
     <string name="settings_zeekr_auto_select_description">Switch source when music starts. Applies at the next connection.</string>
     <string name="settings_zeekr_bt_pause">Turn off car Bluetooth during CarPlay</string>

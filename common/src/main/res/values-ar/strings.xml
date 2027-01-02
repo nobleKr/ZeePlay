@@ -1117,6 +1117,15 @@
     <string name="ultra_vehicle_no">لا</string>
     <string name="ultra_vehicle_battery_energy">طاقة البطارية</string>
     <string name="ultra_vehicle_outside_temperature">الحرارة الخارجية</string>
+    <string name="ultra_vehicle_openings">الأبواب</string>
+    <string name="ultra_vehicle_windows">النوافذ</string>
+    <string name="ultra_vehicle_closed">مغلقة</string>
+    <string name="ultra_vehicle_front_left">أمامي أيسر</string>
+    <string name="ultra_vehicle_front_right">أمامي أيمن</string>
+    <string name="ultra_vehicle_rear_left">خلفي أيسر</string>
+    <string name="ultra_vehicle_rear_right">خلفي أيمن</string>
+    <string name="ultra_vehicle_hood">غطاء المحرك</string>
+    <string name="ultra_vehicle_trunk">الصندوق</string>
     <string name="settings_zeekr_interaction">تكامل السيارة</string>
     <string name="settings_zeekr_media">مركز الوسائط</string>
     <string name="settings_zeekr_media_description">مزامنة الأغاني والصور وتقدم التشغيل. يسري عند الاتصال التالي.</string>

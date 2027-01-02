@@ -1177,6 +1177,15 @@
     <string name="ultra_vehicle_no">Không</string>
     <string name="ultra_vehicle_battery_energy">Năng lượng pin</string>
     <string name="ultra_vehicle_outside_temperature">Nhiệt độ bên ngoài</string>
+    <string name="ultra_vehicle_openings">Cửa xe</string>
+    <string name="ultra_vehicle_windows">Cửa sổ</string>
+    <string name="ultra_vehicle_closed">Đã đóng</string>
+    <string name="ultra_vehicle_front_left">Trước trái</string>
+    <string name="ultra_vehicle_front_right">Trước phải</string>
+    <string name="ultra_vehicle_rear_left">Sau trái</string>
+    <string name="ultra_vehicle_rear_right">Sau phải</string>
+    <string name="ultra_vehicle_hood">Nắp capô</string>
+    <string name="ultra_vehicle_trunk">Cốp xe</string>
     <string name="settings_zeekr_interaction">Tích hợp với xe</string>
     <string name="settings_zeekr_media">Trung tâm đa phương tiện Zeekr</string>
     <string name="settings_zeekr_media_description">Songs, artwork and progress on the car display. Applies at the next connection.</string>

@@ -40,7 +40,13 @@ internal interface ZeekrHvacBinderOps {
  * Requires `<package android:name="com.zeekr.carservice" />` in the manifest `<queries>` block.
  * All synchronous IPC calls must run off the main thread.
  */
-internal class ZeekrHvacBinderClient(context: Context) : ZeekrHvacBinderOps {
+internal class ZeekrHvacBinderClient(context: Context, private val target: Target = Target.HAVC) : ZeekrHvacBinderOps {
+    /** The climate's service, and the one for every function of the car; both answer the same calls. */
+    enum class Target(val service: String, val serviceName: String, val module: String, val readZoneFloat: String) {
+        HAVC("com.zeekr.sdk.service.ZeekrHavcService", "havc", "havc", "getCustomizeFunctionZoneValue"), // upstream spelling
+        CAR_FUNCTION("com.zeekr.sdk.service.ZeekrVehicleService", "vehicle", "CarFunction", "getCustomizeFunctionZonesValue"),
+    }
+
     private val appContext = context.applicationContext ?: context
     @Volatile private var remoteBinder: IBinder? = null
     @Volatile private var bound = false
@@ -71,7 +77,7 @@ internal class ZeekrHvacBinderClient(context: Context) : ZeekrHvacBinderOps {
     override fun bind(): Boolean {
         if (bound) return true
         return try {
-            val intent = Intent().setComponent(ComponentName(PKG_CAR_SERVICE, CLS_HAVC_SERVICE))
+            val intent = Intent().setComponent(ComponentName(PKG_CAR_SERVICE, target.service))
             val ok = appContext.bindService(intent, connection, Context.BIND_AUTO_CREATE)
             bound = ok
             if (!ok) {
@@ -146,8 +152,9 @@ internal class ZeekrHvacBinderClient(context: Context) : ZeekrHvacBinderOps {
 
     override fun getCustomizeFunctionZoneValue(functionId: Int, zone: Int): Float? {
         val param = Proto.encodeFunctionBean(functionId = functionId, zone = zone)
-        val data = callRaw("getCustomizeFunctionZoneValue", param) ?: return null
-        return Proto.decodeFloatField1(data)
+        val data = callRaw(target.readZoneFloat, param) ?: return null
+        // A 0 is left out of the message: a closed window. No temperature is one.
+        return if (data.isEmpty()) 0f else Proto.decodeFloatField1(data)
     }
 
     fun setCustomizeFunctionValue(functionId: Int, floatValue: Float): Boolean {
@@ -253,8 +260,8 @@ internal class ZeekrHvacBinderClient(context: Context) : ZeekrHvacBinderOps {
             data.writeInterfaceToken(DESC_SUPPORT_SERVICE)
             // ZeekrPlatformMessage Parcelable (non-null flag 1).
             data.writeInt(1)
-            data.writeString("havc")   // mServiceName (upstream spelling)
-            data.writeString("havc")   // mMoudleName (upstream spelling)
+            data.writeString(target.serviceName) // mServiceName
+            data.writeString(target.module) // mMoudleName (upstream spelling)
             data.writeString(method)   // mMethod
             data.writeByteArray(param) // mMethodParam
             data.writeByteArray(null)  // mAttachParam
@@ -416,7 +423,6 @@ internal class ZeekrHvacBinderClient(context: Context) : ZeekrHvacBinderOps {
 
         private val OK_CODES = setOf(0, 200)
         private const val PKG_CAR_SERVICE = "com.zeekr.carservice"
-        private const val CLS_HAVC_SERVICE = "com.zeekr.sdk.service.ZeekrHavcService"
         private const val DESC_SUPPORT_SERVICE = "com.zeekr.sdk.base.internal.IZeekrSupportService"
         private const val DESC_WATCHER = "com.zeekr.sdk.openapi.havc.IFunctionValueWatcher"
         private const val TX_CALL = 1

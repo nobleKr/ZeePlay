@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Based on LIVI by Lasse Heitgres (https://github.com/f-io/LIVI): livi-cp/src/vehicle_state.rs and vehicle_state/
-// (climate.rs, body.rs, resources.rs, settings.rs, media.rs, wire.rs, rules.rs). Additional terms: docs/licenses/LIVI-NOTICE.txt.
+// (climate.rs, body.rs, driving.rs, resources.rs, settings.rs, media.rs, wire.rs, rules.rs). Additional terms: docs/licenses/LIVI-NOTICE.txt.
 // Seat ventilation, wheel heating and the rear zone as in CarPlay Ultra-Lite (docs/THIRD_PARTY_NOTICES.md), GPL-3.0.
 package com.shilapi.xcertplay.airplay
 
@@ -51,6 +51,15 @@ class CarPlayVehicleState(
         OUTSIDE_TEMPERATURE,
         SPEED,
         GEAR,
+        /** Doors, bonnet and tailgate: LIVI's closures, and a line. */
+        OPENINGS,
+        WINDOWS,
+    }
+
+    /** What can stand open; [key] is CarPlay's name for it. */
+    enum class CarOpening(val key: String) {
+        FRONT_LEFT("door_front_left"), FRONT_RIGHT("door_front_right"), REAR_LEFT("door_rear_left"), REAR_RIGHT("door_rear_right"),
+        HOOD("hood"), TRUNK("trunk"),
     }
 
     /** One reading of the car; null is unknown. Tyre lists are front left, front right, rear left, rear right. */
@@ -65,6 +74,10 @@ class CarPlayVehicleState(
         val outsideTemperatureC: Double? = null,
         val speedKmh: Double? = null,
         val gear: VehicleGear? = null,
+        /** True is open; what the car does not tell is left out. */
+        val openings: Map<CarOpening, Boolean> = emptyMap(),
+        /** How far each window is open, in percent, in the tyres' order. */
+        val windowsPercent: List<Int?> = emptyList(),
     )
 
     /**
@@ -84,6 +97,8 @@ class CarPlayVehicleState(
         val yes: String = "",
         val no: String = "",
         val wheel: Int? = null,
+        /** For [CarData.OPENINGS] and [CarData.WINDOWS]: what to call each, in their order; [no] is "closed". */
+        val names: List<String> = emptyList(),
     )
 
     /** A group of lines in the Vehicle app; [id] stays the same in every language. */
@@ -350,6 +365,7 @@ class CarPlayVehicleState(
             if (kpa != null) given += iid to kpa.coerceAtLeast(0).toDouble()
             given += iid + 3 to if (kpa != null) SENSOR_ACTIVE else SENSOR_WAITING
         }
+        for ((opening, open) in reading.openings) given += latchIid(opening) to !open
         settingLines.forEachIndexed { n, line -> if (line.data != null) given += settingLineIid(n) + 3 to settingText(line, reading) }
         val changed = LinkedHashMap<Long, Any?>()
         for ((iid, raw) in given) {
@@ -652,7 +668,11 @@ class CarPlayVehicleState(
             CarData.RANGE to listOf(FUEL_RANGE.km, REMAINING_RANGE.km),
             CarData.ODOMETER to listOf(ODOMETER.km),
             CarData.TYRES to WHEELS.indices.map(::tyrePressureIid),
+            CarData.OPENINGS to CarOpening.entries.map(::latchIid),
         )
+
+        private const val CLOSURES = 4864L
+        private fun latchIid(opening: CarOpening) = CLOSURES + 2 + 3L * opening.ordinal
 
         private fun distance(iid: Long, type: Long, d: Distance) = Service(iid, type, listOfNotNull(
             Characteristic(d.km, 0x3000_004AL, d.names[0], Format.UINT64, Owner.CAR, null, units = KILOMETERS),
@@ -713,8 +733,24 @@ class CarPlayVehicleState(
                 CarData.OUTSIDE_TEMPERATURE -> reading.outsideTemperatureC?.let { "${Math.round(it)} °C" }
                 CarData.SPEED -> reading.speedKmh?.takeIf { it.isFinite() && it >= 0.0 }?.let { "${Math.round(it)} km/h" }
                 CarData.GEAR -> reading.gear?.letter?.toString()
+                CarData.OPENINGS -> openText(line, CarOpening.entries.map { opening -> reading.openings[opening]?.let { if (it) "" else null } to (opening in reading.openings) })
+                CarData.WINDOWS -> openText(line, line.names.indices.map { n ->
+                    val percent = reading.windowsPercent.getOrNull(n)
+                    percent?.takeIf { it > 0 }?.let { " $it %" } to (percent != null)
+                })
                 null -> null
             } ?: UNKNOWN
+        }
+
+        /**
+         * What stands open, by name; "closed" when nothing does. What the car does not tell is named with a dash, so that
+         * "closed" never speaks for it. Each of [parts] is what follows the name when open, and whether it is known.
+         */
+        private fun openText(line: SettingLine, parts: List<Pair<String?, Boolean>>): String? {
+            if (parts.none { (_, known) -> known }) return null
+            val open = parts.mapIndexedNotNull { n, (text, _) -> text?.let { line.names.getOrElse(n) { "?" } + it } }
+            val unknown = parts.mapIndexedNotNull { n, (_, known) -> if (known) null else line.names.getOrElse(n) { "?" } + " $UNKNOWN" }
+            return (open.ifEmpty { listOf(line.no) } + unknown).joinToString(" · ")
         }
 
         private fun carDataAccessories(data: Set<CarData>): List<Accessory> = listOf(
@@ -741,6 +777,14 @@ class CarPlayVehicleState(
                         Triple(0.0, 5.0, 1.0)),
                     Characteristic(iid + 3, 0x3000_001AL, "tireSensorState", Format.UINT8, Owner.CAR, SENSOR_WAITING,
                         Triple(0.0, 4.0, 1.0)),
+                ))
+            }),
+            // LIVI's driving.rs; it starts with everything latched, here nothing is said until the car does.
+            Accessory("closures", CLOSURES, 0x0D00_0001L, if (CarData.OPENINGS !in data) emptyList() else CarOpening.entries.map { opening ->
+                val iid = latchIid(opening)
+                Service(iid - 1, 0x1D00_0001L, listOf(
+                    Characteristic(iid, 0x4200_000BL, "latchState.${opening.key}", Format.BOOL, Owner.CAR, null),
+                    layout(iid + 1, opening.key),
                 ))
             }),
         ).filter { it.services.isNotEmpty() }

@@ -160,6 +160,7 @@ class ZeekrUltraVehicleDataExtendedTest {
         val provider = ZeekrUltraVehicleDataProvider(
             snapshot = { snapshot },
             extended = { extended },
+            openings = { ZeekrOpeningsReader.Openings(mapOf(CarPlayVehicleState.CarOpening.TRUNK to true), listOf(0, 0, 0, 25)) },
         )
         val source = ZeekrUltraVehicleDataSource(provider, labels)
         val declaration = source.declaration()
@@ -176,6 +177,8 @@ class ZeekrUltraVehicleDataExtendedTest {
         assertEquals(listOf(240, 241, 250, 249), reading.tyrePressureKpa)
         assertEquals(listOf(28, 29, 27, 27), reading.tyreTemperatureC)
         assertEquals(21.0, reading.outsideTemperatureC!!, 0.0)
+        assertEquals(mapOf(CarPlayVehicleState.CarOpening.TRUNK to true), reading.openings)
+        assertEquals(listOf(0, 0, 0, 25), reading.windowsPercent)
 
         val state = CarPlayVehicleState(carData = declaration.carData, settings = declaration.settings)
         assertEquals(CarPlayVehicleState.CarData.entries.toSet(), state.describedCarData)

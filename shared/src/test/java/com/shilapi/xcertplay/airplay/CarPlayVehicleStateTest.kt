@@ -110,10 +110,10 @@ class CarPlayVehicleStateTest {
 
         val all = CarPlayVehicleState(profile = climateAndSeats, carData = CarPlayVehicleState.CarData.entries.toSet())
         val described = accessories(all)
-        assertEquals(listOf(512L, 1024L, 768L, 1536L, 1792L, 2048L), described.keys.toList())
+        assertEquals(listOf(512L, 1024L, 768L, 1536L, 1792L, 2048L, 4864L), described.keys.toList())
         // Charging, energy and outside temperature have no accessory; without a Vehicle-app line they are not described.
         assertEquals(setOf(CarPlayVehicleState.CarData.FUEL_LEVEL, CarPlayVehicleState.CarData.RANGE,
-            CarPlayVehicleState.CarData.ODOMETER, CarPlayVehicleState.CarData.TYRES), all.describedCarData)
+            CarPlayVehicleState.CarData.ODOMETER, CarPlayVehicleState.CarData.TYRES, CarPlayVehicleState.CarData.OPENINGS), all.describedCarData)
         // LIVI's fuel-efficiency service (1544) needs a consumption reading, which no source gives.
         assertEquals(listOf(1537L, 1540L), services(described[1536L]).keys.toList())
         assertEquals(listOf(1793L, 1797L), services(described[1792L]).keys.toList())
@@ -219,6 +219,34 @@ class CarPlayVehicleStateTest {
         state.carReads(CarPlayVehicleState.CarReading(charging = false, tyrePressureKpa = listOf(230, 231),
             tyreTemperatureC = listOf(24, null)))
         assertEquals(mapOf(1284L to "No", 1292L to "230 kPa · 24 °C", 1300L to "231 kPa"), inner(sent.single())["values"])
+    }
+
+    @Test fun whatStandsOpenIsNamedAndTheUnknownIsNeverClosed() {
+        val data = setOf(CarPlayVehicleState.CarData.OPENINGS, CarPlayVehicleState.CarData.WINDOWS)
+        val seats = listOf("FL", "FR", "RL", "RR")
+        val state = CarPlayVehicleState(profile = CarPlayVehicleProfile.NONE, carData = data, settings = listOf(
+            CarPlayVehicleState.SettingLine("d", "Doors", "car", data = CarPlayVehicleState.CarData.OPENINGS, no = "Closed", names = seats + "Hood" + "Trunk"),
+            CarPlayVehicleState.SettingLine("w", "Windows", "car", data = CarPlayVehicleState.CarData.WINDOWS, no = "Closed", names = seats)))
+        assertEquals(data, state.describedCarData)
+        val latches = services(accessories(state)[4864L])
+        assertEquals(listOf(4865L, 4868L, 4871L, 4874L, 4877L, 4880L), latches.keys.toList())
+        assertEquals("trunk", latches.getValue(4880L)[1]["initialValue"])
+        assertFalse(latches.getValue(4880L)[0].containsKey("initialValue"))
+
+        val sent = mutableListOf<ByteArray>()
+        state.attach(CarPlayVehicleState.Lane.HIGH) { sent += it }
+        state.receive(CarPlayVehicleState.Lane.HIGH, request("registerRequest", listOf(1284L, 1292L, 4866L, 4881L)))
+        fun after(openings: Map<CarPlayVehicleState.CarOpening, Boolean>, windows: List<Int?>): Any? {
+            sent.clear()
+            state.carReads(CarPlayVehicleState.CarReading(openings = openings, windowsPercent = windows))
+            return inner(sent.single())["values"]
+        }
+        val shut = CarPlayVehicleState.CarOpening.entries.associateWith { false }
+        assertEquals(mapOf(4866L to true, 4881L to true, 1284L to "Closed", 1292L to "Closed"), after(shut, listOf(0, 0, 0, 0)))
+        assertEquals(mapOf(4881L to false, 1284L to "Trunk", 1292L to "FL 40 % · RR —"),
+            after(shut + (CarPlayVehicleState.CarOpening.TRUNK to true), listOf(40, 0, 0, null)))
+        assertEquals(mapOf(4881L to true, 1284L to "Closed · Hood —", 1292L to "—"),
+            after(shut - CarPlayVehicleState.CarOpening.HOOD, emptyList()))
     }
 
     @Test fun speedAndGearAreVehicleAppLinesOnly() {

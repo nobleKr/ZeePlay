@@ -1171,6 +1171,15 @@
     <string name="ultra_vehicle_no">No</string>
     <string name="ultra_vehicle_battery_energy">Battery energy</string>
     <string name="ultra_vehicle_outside_temperature">Outside temperature</string>
+    <string name="ultra_vehicle_openings">Doors</string>
+    <string name="ultra_vehicle_windows">Windows</string>
+    <string name="ultra_vehicle_closed">Closed</string>
+    <string name="ultra_vehicle_front_left">Front left</string>
+    <string name="ultra_vehicle_front_right">Front right</string>
+    <string name="ultra_vehicle_rear_left">Rear left</string>
+    <string name="ultra_vehicle_rear_right">Rear right</string>
+    <string name="ultra_vehicle_hood">Bonnet</string>
+    <string name="ultra_vehicle_trunk">Tailgate</string>
     <string name="settings_zeekr_interaction">Vehicle integration</string>
     <string name="settings_zeekr_media">Zeekr media center</string>
     <string name="settings_zeekr_media_description">Songs, artwork and progress on the car display. Applies at the next connection.</string>

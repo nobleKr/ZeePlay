@@ -52,8 +52,12 @@ internal class ZeekrVehicleData(
     private var extended: ZeekrExtendedVehicleReader? = null // worker
     private var extendedAskedAt = 0L // worker
     @Volatile private var extendedReading: ZeekrExtendedVehicleReader.ExtendedReading? = null
+    private var openings: ZeekrOpeningsReader? = null // worker
+    private var openingsAskedAt = 0L // worker
+    @Volatile private var openingsReading: ZeekrOpeningsReader.Openings? = null
     private val ultraProvider = ZeekrUltraVehicleDataProvider(
-        snapshot = { touch(); ultraSnapshot(clock()) }, extended = { extendedReading })
+        snapshot = { touch(); ultraSnapshot(clock()) }, extended = { extendedReading },
+        openings = { openingsReading })
 
     private val speedClients = mutableSetOf<Any>()
     override fun speed(): VehicleSpeedSource = object : VehicleSpeedSource {
@@ -102,6 +106,13 @@ internal class ZeekrVehicleData(
     private fun readForUltra(now: Long) {
         if (!ultraWanted) return
         ultraProvider.observe(ultraSnapshot(now))
+        if (openingsAskedAt == 0L || now - openingsAskedAt >= OPENINGS_EVERY_NS) {
+            openingsAskedAt = now
+            val doors = openings ?: ZeekrOpeningsReader(
+                ZeekrHvacBinderClient(context, ZeekrHvacBinderClient.Target.CAR_FUNCTION), WheelKeyLog::note).also { openings = it }
+            openingsReading = runCatching { doors.poll() }.getOrNull()
+            ultraProvider.observeOpenings(openingsReading)
+        }
         if (extendedAskedAt != 0L && now - extendedAskedAt < EXTENDED_EVERY_NS) return
         extendedAskedAt = now
         val reader = extended ?: ZeekrExtendedVehicleReader(context).also { extended = it }
@@ -112,6 +123,10 @@ internal class ZeekrVehicleData(
 
     /** On the worker. */
     private fun stopExtended() {
+        openingsReading = null
+        openingsAskedAt = 0L
+        runCatching { openings?.stop() }
+        openings = null
         extendedReading = null
         extendedAskedAt = 0L
         extended?.stop()
@@ -269,6 +284,7 @@ internal class ZeekrVehicleData(
         private const val ECARX_EVERY_NS = 5_000_000_000L
         private const val ECARX_AGE_NS = 15_000_000_000L
         private const val EXTENDED_EVERY_NS = 5_000_000_000L
+        private const val OPENINGS_EVERY_NS = 2_000_000_000L
         private const val CONNECT_TIMEOUT_NS = 5_000_000_000L
         const val SPEED = 291504647
         const val GEAR = 289408000

@@ -18,6 +18,13 @@ internal data class UltraVehicleLabels(
     val no: String = "No",
     val batteryEnergy: String = "Battery energy",
     val outsideTemperature: String = "Outside temperature",
+    val openings: String = "Doors",
+    val windows: String = "Windows",
+    val closed: String = "Closed",
+    /** Front left, front right, rear left, rear right. */
+    val positions: List<String> = listOf("Front left", "Front right", "Rear left", "Rear right"),
+    val hood: String = "Bonnet",
+    val trunk: String = "Tailgate",
 )
 
 /** Optional edition-specific, read-only data. All accessors return cached data without vendor RPC. */

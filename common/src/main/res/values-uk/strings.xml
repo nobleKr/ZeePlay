@@ -1084,6 +1084,15 @@
     <string name="ultra_vehicle_no">Ні</string>
     <string name="ultra_vehicle_battery_energy">Енергія батареї</string>
     <string name="ultra_vehicle_outside_temperature">Температура зовні</string>
+    <string name="ultra_vehicle_openings">Двері</string>
+    <string name="ultra_vehicle_windows">Вікна</string>
+    <string name="ultra_vehicle_closed">Зачинено</string>
+    <string name="ultra_vehicle_front_left">Спереду ліворуч</string>
+    <string name="ultra_vehicle_front_right">Спереду праворуч</string>
+    <string name="ultra_vehicle_rear_left">Ззаду ліворуч</string>
+    <string name="ultra_vehicle_rear_right">Ззаду праворуч</string>
+    <string name="ultra_vehicle_hood">Капот</string>
+    <string name="ultra_vehicle_trunk">Багажник</string>
     <string name="settings_zeekr_interaction">Інтеграція з автомобілем</string>
     <string name="settings_zeekr_media">Медіацентр</string>
     <string name="settings_zeekr_media_description">Синхронізує музику, обкладинки й перебіг відтворення. Під час наступного підключення.</string>

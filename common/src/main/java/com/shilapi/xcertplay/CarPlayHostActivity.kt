@@ -230,6 +230,13 @@ open class CarPlayHostActivity : ComponentActivity() {
             no = getString(R.string.ultra_vehicle_no),
             batteryEnergy = getString(R.string.ultra_vehicle_battery_energy),
             outsideTemperature = getString(R.string.ultra_vehicle_outside_temperature),
+            openings = getString(R.string.ultra_vehicle_openings),
+            windows = getString(R.string.ultra_vehicle_windows),
+            closed = getString(R.string.ultra_vehicle_closed),
+            positions = listOf(R.string.ultra_vehicle_front_left, R.string.ultra_vehicle_front_right,
+                R.string.ultra_vehicle_rear_left, R.string.ultra_vehicle_rear_right).map(::getString),
+            hood = getString(R.string.ultra_vehicle_hood),
+            trunk = getString(R.string.ultra_vehicle_trunk),
         ))
 
     /** Reads the car before the iPhone connects, so that its values can be declared to it. */

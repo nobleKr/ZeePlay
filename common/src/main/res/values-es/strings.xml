@@ -1072,6 +1072,15 @@
     <string name="ultra_vehicle_no">No</string>
     <string name="ultra_vehicle_battery_energy">Energía de la batería</string>
     <string name="ultra_vehicle_outside_temperature">Temperatura exterior</string>
+    <string name="ultra_vehicle_openings">Puertas</string>
+    <string name="ultra_vehicle_windows">Ventanillas</string>
+    <string name="ultra_vehicle_closed">Cerradas</string>
+    <string name="ultra_vehicle_front_left">Delantera izquierda</string>
+    <string name="ultra_vehicle_front_right">Delantera derecha</string>
+    <string name="ultra_vehicle_rear_left">Trasera izquierda</string>
+    <string name="ultra_vehicle_rear_right">Trasera derecha</string>
+    <string name="ultra_vehicle_hood">Capó</string>
+    <string name="ultra_vehicle_trunk">Maletero</string>
     <string name="settings_zeekr_interaction">Integración del vehículo</string>
     <string name="settings_zeekr_media">Centro multimedia</string>
     <string name="settings_zeekr_media_description">Sincroniza canciones, carátulas y progreso. Se aplica en la próxima conexión.</string>

@@ -1170,6 +1170,15 @@
     <string name="ultra_vehicle_no">いいえ</string>
     <string name="ultra_vehicle_battery_energy">バッテリー残量</string>
     <string name="ultra_vehicle_outside_temperature">外気温</string>
+    <string name="ultra_vehicle_openings">ドア</string>
+    <string name="ultra_vehicle_windows">窓</string>
+    <string name="ultra_vehicle_closed">閉</string>
+    <string name="ultra_vehicle_front_left">左前</string>
+    <string name="ultra_vehicle_front_right">右前</string>
+    <string name="ultra_vehicle_rear_left">左後</string>
+    <string name="ultra_vehicle_rear_right">右後</string>
+    <string name="ultra_vehicle_hood">ボンネット</string>
+    <string name="ultra_vehicle_trunk">テールゲート</string>
     <string name="settings_zeekr_interaction">車載連携</string>
     <string name="settings_zeekr_media">メディアセンター</string>
     <string name="settings_zeekr_media_description">曲、アートワーク、再生位置を同期します。次回接続時に適用。</string>
