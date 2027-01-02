@@ -456,6 +456,15 @@ internal class ZeekrHvacBinderClient(context: Context) : ZeekrHvacBinderOps {
         const val AUTO_FAN_HIGHER = 268567045
         const val SEAT_HEATING_LEVEL_1 = 268763649
         const val SEAT_VENTILATION_LEVEL_1 = 268763393
+        const val STEERING_WHEEL_HEAT_LEVEL_1 = 269025537
+        const val BLOWING_MODE_FACE = 268894465
+        const val BLOWING_MODE_LEG = 268894466
+        const val BLOWING_MODE_FACE_AND_LEG = 268894467
+        const val BLOWING_MODE_FRONT_WINDOW = 268894468
+        const val BLOWING_MODE_FACE_AND_FRONT_WINDOW = 268894469
+        const val BLOWING_MODE_LEG_AND_FRONT_WINDOW = 268894470
+        const val BLOWING_MODE_ALL = 268894471
+        const val BLOWING_MODE_AUTO_SWITCH = 268894472
         const val CIRCULATION_INNER = 268632321
         const val CIRCULATION_OUTSIDE = 268632322
         const val CIRCULATION_AUTO = 268632323
@@ -468,5 +477,7 @@ internal class ZeekrHvacBinderClient(context: Context) : ZeekrHvacBinderOps {
         const val ZONE_ROW_2_LEFT = 16
         const val ZONE_ROW_2_RIGHT = 64
         const val ZONE_ROW_2_ALL = 128
+        /** A window, not a zone: for [HVAC_FUNC_DEFROST_REAR], where [ZONE_ALL] is the mirrors. */
+        const val WINDOW_REAR_WINDSHIELD = 2
     }
 }

@@ -307,6 +307,11 @@ saved are kept.
   a function without a zone in the car's table and now goes to `HVAC_FUNC_DEFROST_FRONT_MAX`; SYNC and automatic mode
   are allowed now. MAX A/C did nothing, with the function the table names; the report now says what the car answers
   (`the car left MAX_AC as it was`). Not rechecked in the car.
+- After that, more of the climate: three steps of seat heating (two before), seat ventilation (the same button, below
+  0), steering wheel heating and rear window heating, each only where AdaptService says the car has it. Air direction
+  and the rear seats have switches of their own, off by default: on other cars iOS drew buttons over each other or lost
+  the picture of the cabin. The function table has no rear temperature, so the rear zone then shows the driver's. The
+  report's climate line lists what the car has (`with=`, `car=`, `status=`). Not checked in the car.
 - Taken from yehn00/ZeePlay, whose protocol is a translation of LIVI (see
   [third-party notices](THIRD_PARTY_NOTICES.md#carplay-ultra-data)). The fork reports it working on the 8295 head
   unit.

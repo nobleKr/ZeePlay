@@ -1160,7 +1160,11 @@
     <string name="settings_carplay_ultra">Dados do CarPlay Ultra (experimental)</string>
     <string name="settings_carplay_ultra_description">Se o iPhone pedir, envia ao CarPlay a carga, a autonomia, a velocidade, a marcha, o hodômetro, os pneus e o clima informados pelo carro. Não é o visual completo do CarPlay Ultra. Ainda não testado em um Zeekr 001; se o CarPlay cair duas vezes logo após conectar, desliga sozinho até o ZeePlay reiniciar. Um dock embaixo passa para o lado do motorista. Vale na próxima conexão.</string>
     <string name="settings_carplay_ultra_climate">iPhone pode mudar o clima</string>
-    <string name="settings_carplay_ultra_climate_description">Só com os dados do CarPlay Ultra ligados. Permite que o CarPlay ajuste modo automático, SYNC, temperatura, ventilador, ar-condicionado, recirculação, desembaçador do para-brisa e aquecimento dos bancos dianteiros. Desligado, o CarPlay apenas mostra. Teste primeiro com o carro parado.</string>
+    <string name="settings_carplay_ultra_climate_description">Só com os dados do CarPlay Ultra ligados. Permite que o CarPlay ajuste modo automático, SYNC, temperatura, ventilador, ar-condicionado, recirculação, desembaçador do para-brisa e do vidro traseiro, direção do ar, aquecimento e ventilação dos bancos e aquecimento do volante. Desligado, o CarPlay apenas mostra. Teste primeiro com o carro parado.</string>
+    <string name="settings_carplay_ultra_air_direction">Direção do ar no clima do CarPlay</string>
+    <string name="settings_carplay_ultra_air_direction_description">O CarPlay pode desenhar estes botões sobre outros; nesse caso, desative. Vale após reconectar.</string>
+    <string name="settings_carplay_ultra_rear_seats">Bancos traseiros no clima do CarPlay</string>
+    <string name="settings_carplay_ultra_rear_seats_description">Um só controle para os dois bancos traseiros. A temperatura mostrada é a do motorista, se o carro não tiver uma própria. A imagem da cabine pode sumir; nesse caso, desative. Vale após reconectar.</string>
     <string name="ultra_vehicle_range">Autonomia</string>
     <string name="ultra_vehicle_odometer">Hodômetro</string>
     <string name="ultra_vehicle_tyre_front_left">Pneu dianteiro esquerdo</string>

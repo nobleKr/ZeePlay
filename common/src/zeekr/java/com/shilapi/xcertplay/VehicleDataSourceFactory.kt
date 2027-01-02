@@ -2,6 +2,7 @@ package com.shilapi.xcertplay
 
 import android.content.Context
 import android.os.Build
+import com.shilapi.xcertplay.airplay.CarClimateEquipment
 import com.shilapi.xcertplay.airplay.CarClimateReading
 import com.shilapi.xcertplay.airplay.CarClimateWriteBack
 import com.shilapi.xcertplay.airplay.CarPlayVehicleProfile
@@ -19,12 +20,17 @@ internal fun createUltraClimateDataSource(context: Context, writesAllowed: () ->
     val supported = ZeekrVehicleState.supported(Build.MODEL, Build.DISPLAY)
     UltraDiagnostics.updateClimate(supported = supported)
     if (!supported) return null
-    return ZeekrUltraClimate(ZeekrClimateBridge(context.applicationContext).apply { start() }, writesAllowed)
+    val app = context.applicationContext
+    return ZeekrUltraClimate(ZeekrClimateBridge(app).apply { start() }, writesAllowed) {
+        ZeekrUltraClimate.hidden(airDirection = ZeekrUltraSettings.airDirection(app), rearSeats = ZeekrUltraSettings.rearSeats(app))
+    }
 }
 
 internal class ZeekrUltraClimate(
     private val bridge: ZeekrClimateBridge,
     private val writesAllowed: () -> Boolean,
+    /** What the driver does not want in CarPlay's climate, asked at every connection. */
+    private val hidden: () -> Set<CarClimateEquipment> = { emptySet() },
 ) : UltraClimateDataSource, AutoCloseable {
     private var noted: String? = null
 
@@ -35,12 +41,14 @@ internal class ZeekrUltraClimate(
     override fun profile(): CarPlayVehicleProfile {
         val read = bridge.profile()
         val climate = read.climate && complete(reading())
-        val line = "Climate for CarPlay: declared=$climate seats=${read.seatHeating} unread=${bridge.unread() ?: "none"}"
+        val equipment = read.equipment - hidden()
+        val line = "Climate for CarPlay: declared=$climate seats=${read.seatHeating} with=$equipment " +
+            "car=${read.equipment} status=${bridge.supportReport()} unread=${bridge.unread() ?: "none"}"
         if (line != noted) {
             noted = line
             WheelKeyLog.note(line)
         }
-        return read.copy(climate = climate)
+        return read.copy(climate = climate, equipment = equipment)
     }
     override fun reading(): CarClimateReading? = bridge.reading()?.let(::concluded)
     override fun writeBack() = CarClimateWriteBack { command -> writesAllowed() && bridge.apply(command) }
@@ -49,6 +57,11 @@ internal class ZeekrUltraClimate(
     override fun close() = bridge.stop()
 
     internal companion object {
+        fun hidden(airDirection: Boolean, rearSeats: Boolean): Set<CarClimateEquipment> = buildSet {
+            if (!airDirection) add(CarClimateEquipment.AIR_DIRECTION)
+            if (!rearSeats) addAll(listOf(CarClimateEquipment.REAR_SEATS, CarClimateEquipment.REAR_VENTILATION))
+        }
+
         fun complete(reading: CarClimateReading?): Boolean =
             reading?.hvacOn != null && reading.driverTarget != null && (reading.fanLevel != null || reading.fanAuto == true)
 

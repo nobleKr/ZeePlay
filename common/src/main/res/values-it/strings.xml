@@ -1140,7 +1140,11 @@
     <string name="settings_carplay_ultra">Dati CarPlay Ultra (sperimentale)</string>
     <string name="settings_carplay_ultra_description">Se l’iPhone li chiede, invia a CarPlay carica, autonomia, velocità, marcia, chilometri, pneumatici e clima comunicati dall’auto. Non è l’aspetto completo di CarPlay Ultra. Non ancora provato su una Zeekr 001; se CarPlay cade due volte subito dopo la connessione, si disattiva da solo fino al riavvio di ZeePlay. Un dock in basso passa al lato guida. Vale dalla prossima connessione.</string>
     <string name="settings_carplay_ultra_climate">L’iPhone può cambiare il clima</string>
-    <string name="settings_carplay_ultra_climate_description">Solo con i dati CarPlay Ultra attivi. Permette a CarPlay di regolare modalità automatica, SYNC, temperatura, ventola, climatizzatore, ricircolo, sbrinamento del parabrezza e riscaldamento dei sedili anteriori. Se disattivato, CarPlay li mostra soltanto. Provalo prima da fermo.</string>
+    <string name="settings_carplay_ultra_climate_description">Solo con i dati CarPlay Ultra attivi. Permette a CarPlay di regolare modalità automatica, SYNC, temperatura, ventola, climatizzatore, ricircolo, sbrinamento di parabrezza e lunotto, direzione dell’aria, riscaldamento e ventilazione dei sedili e volante riscaldato. Se disattivato, CarPlay li mostra soltanto. Provalo prima da fermo.</string>
+    <string name="settings_carplay_ultra_air_direction">Direzione dell’aria nel clima di CarPlay</string>
+    <string name="settings_carplay_ultra_air_direction_description">CarPlay può disegnare questi pulsanti sopra altri; in tal caso disattivala. Vale dopo la riconnessione.</string>
+    <string name="settings_carplay_ultra_rear_seats">Sedili posteriori nel clima di CarPlay</string>
+    <string name="settings_carplay_ultra_rear_seats_description">Un solo comando per entrambi i sedili posteriori. La temperatura mostrata è quella del conducente, se l’auto non ne ha una propria. L’immagine dell’abitacolo può sparire; in tal caso disattivala. Vale dopo la riconnessione.</string>
     <string name="ultra_vehicle_range">Autonomia</string>
     <string name="ultra_vehicle_odometer">Contachilometri</string>
     <string name="ultra_vehicle_tyre_front_left">Pneumatico anteriore sinistro</string>

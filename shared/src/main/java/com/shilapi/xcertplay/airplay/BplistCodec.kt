@@ -73,6 +73,7 @@ object BplistCodec {
             nodes.add(Leaf(ByteArray(0)))
             when (value) {
                 is Boolean -> nodes[index] = Leaf(byteArrayOf(if (value) 0x09 else 0x08))
+                is SignedInt -> nodes[index] = Leaf(byteArrayOf(0x13) + bigEndian(value.value, 8))
                 is java.math.BigInteger -> {
                     require(value.signum() >= 0) { "bplist: negative integers are not supported" }
                     require(value.bitLength() <= 128) { "bplist: integer exceeds 128 bits" }
@@ -258,6 +259,9 @@ object BplistCodec {
             marker(0x6, value.length) + value.toByteArray(Charsets.UTF_16BE)
         }
     }
+
+    /** A whole number below 0 as an integer, as Apple writes it; a plain negative one is written as a real. */
+    class SignedInt(val value: Long)
 
     private fun encodeInt(number: Long): ByteArray {
         val size = when {

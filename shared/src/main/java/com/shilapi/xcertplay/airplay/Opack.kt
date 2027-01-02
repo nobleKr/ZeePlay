@@ -18,6 +18,7 @@ object Opack {
     private const val NULL = 0x04
     private const val UUID_TAG = 0x05
     private const val DATE = 0x06
+    private const val MINUS_ONE = 0x07
     private const val SMALL_INT = 0x08
     private const val SMALL_INT_MAX = 39L
     private const val INT8 = 0x30
@@ -92,6 +93,7 @@ object Opack {
                 }
                 DATE, FLOAT64 -> remember(Double.fromBits(unsigned(8)))
                 FLOAT32 -> remember(Float.fromBits(unsigned(4).toInt()).toDouble())
+                MINUS_ONE -> -1L // the iPhone's short -1, as for the first step of seat ventilation
                 in SMALL_INT until INT8 -> (tag - SMALL_INT).toLong()
                 in 0x30..0x33 -> remember(signed(1 shl (tag - INT8)))
                 in 0x40..0x64 -> remember(String(take(length(tag, STRING)), Charsets.UTF_8))

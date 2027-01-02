@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Based on LIVI by Lasse Heitgres (https://github.com/f-io/LIVI): livi-cp/src/vehicle_state.rs and vehicle_state/
 // (climate.rs, body.rs, resources.rs, settings.rs, media.rs, wire.rs, rules.rs). Additional terms: docs/licenses/LIVI-NOTICE.txt.
+// Seat ventilation, wheel heating and the rear zone as in CarPlay Ultra-Lite (docs/THIRD_PARTY_NOTICES.md), GPL-3.0.
 package com.shilapi.xcertplay.airplay
 
 import com.shilapi.xcertplay.transport.VehicleGear
@@ -167,8 +168,8 @@ class CarPlayVehicleState(
     private val settingLines = settings.filter { it.data == null || it.data in carData }
     private val accessories = listOfNotNull(
         automakerSettings(settingLines),
-        climate().takeIf { profile.climate },
-        seats().takeIf { profile.seatHeating },
+        climate(profile.equipment).takeIf { profile.climate },
+        seats(profile.equipment).takeIf { profile.seatHeating },
         media().takeIf { profile.radio },
         nowPlaying().takeIf { profile.radio },
         vehicleResources(),
@@ -209,8 +210,16 @@ class CarPlayVehicleState(
         "protocolVersion" to PROTOCOL_VERSION,
         "pluginCount" to 1L,
         "pluginMapping" to linkedMapOf(PLUGIN to PLUGIN_ID),
-        "pluginConfigs" to listOf(linkedMapOf("name" to PLUGIN, "pluginID" to PLUGIN_ID, "accessories" to accessoryList())),
+        "pluginConfigs" to listOf(linkedMapOf("name" to PLUGIN, "pluginID" to PLUGIN_ID, "accessories" to signed(accessoryList()))),
     )
+
+    /** Only the `/info` plist needs it: OPACK has whole numbers below 0. */
+    private fun signed(value: Any?): Any? = when (value) {
+        is Long -> if (value < 0) BplistCodec.SignedInt(value) else value
+        is List<*> -> value.map(::signed)
+        is Map<*, *> -> value.mapValues { signed(it.value) }
+        else -> value
+    }
 
     /** Answers one message from the iPhone; each reply goes out on the lane given with it. */
     fun handle(lane: Lane, message: ByteArray): List<Pair<Lane, ByteArray>> {
@@ -464,7 +473,7 @@ class CarPlayVehicleState(
             layout(iid + 4, key),
         ))
 
-        private fun climate() = Accessory("climate", 512, 0x0100_0001L, listOf(
+        private fun climate(has: Set<CarClimateEquipment>) = Accessory("climate", 512, 0x0100_0001L, listOfNotNull(
             Service(513, 0x1100_0001L, listOf(
                 shared(514, 0x3100_0002L, "hvacOn", Format.BOOL, true),
                 shared(515, 0x3100_0003L, "compressorOn", Format.BOOL, true),
@@ -482,16 +491,55 @@ class CarPlayVehicleState(
             Service(527, 0x1100_0011L, listOf(on(528, "recirculationOn", false))),
             Service(529, 0x1100_0008L, listOf(on(530, "autoClimateOn", true))),
             Service(537, 0x1100_0012L, listOf(on(538, "zonesSynced", false), layout(539, "seat_front"))),
+            rearWindow().takeIf { CarClimateEquipment.REAR_WINDOW_HEATING in has },
+            Service(571, 0x1100_0003L, listOf(heatingLevel(572, "steeringWheelHeatingLevel", 0, CarPlayClimate.WHEEL_HEATING_MAX)))
+                .takeIf { CarClimateEquipment.WHEEL_HEATING in has },
+            rearZone().takeIf { CarClimateEquipment.REAR_SEATS in has },
+        ) + if (CarClimateEquipment.AIR_DIRECTION !in has) emptyList() else listOf(
+            vent(548, "upperVent", 2, false), vent(553, "middleVent", 16, true), vent(558, "lowerVent", 4, false),
         ))
 
-        private fun seats() = Accessory("seats", 1024, 0x0150_0001L, listOf(
-            seatHeating(1025, "driverSeatHeatingLevel", "driverSeatHeatingOn", "seat_front_left"),
-            seatHeating(1029, "passengerSeatHeatingLevel", "passengerSeatHeatingOn", "seat_front_right"),
+        private fun fixed(iid: Long, type: Long, name: String, format: Format, value: Any, range: Triple<Double, Double, Double>? = null) =
+            Characteristic(iid, type, name, format, Owner.CAR, value, range, mutable = false)
+
+        private fun rearWindow() = Service(544, 0x1100_0005L, listOf(
+            Characteristic(545, 0x3000_0004L, "rearWindowHeatingLevel", Format.UINT8, Owner.SHARED, 0L, Triple(0.0, 1.0, 1.0)),
+            fixed(546, 0x3100_0014L, "defrostTypes", Format.UINT8, 2L, Triple(0.0, 7.0, 1.0)), // a heated pane
+            layout(547, "windshield_rear"),
         ))
 
-        private fun seatHeating(iid: Long, level: String, onName: String, key: String) = Service(iid, 0x2200_0001L, listOf(
-            Characteristic(iid + 1, 0x3100_0021L, level, Format.INT32, Owner.SHARED, 0L, Triple(0.0, 2.0, 1.0)),
-            on(iid + 2, onName, false),
+        private fun vent(iid: Long, name: String, direction: Long, on: Boolean) = Service(iid, 0x1100_0006L, listOf(
+            on(iid + 1, "${name}On", on),
+            shared(iid + 2, AUTO_TYPE, "${name}AutoMode", Format.BOOL, true),
+            fixed(iid + 3, 0x3100_0025L, "ventCombinations", Format.ARRAY, listOf(direction)),
+            layout(iid + 4, "seat_front"),
+        ))
+
+        /** The Climate app draws a card for each temperature, so the rear seats need one; the iPhone may not set it. */
+        private fun rearZone() = Service(576, 0x1100_0002L, listOf(
+            Characteristic(577, ON_TYPE, "rearTemperatureOn", Format.BOOL, Owner.CAR, true),
+            Characteristic(578, 0x3100_0017L, "rearTargetTemperature", Format.FLOAT, Owner.CAR, 21.0,
+                Triple(TEMPERATURE_LO, TEMPERATURE_HI, 0.5), CELSIUS),
+            Characteristic(579, 0x3100_0019L, "rearCurrentTemperature", Format.FLOAT, Owner.CAR, 21.0, Triple(-40.0, 85.0, 0.5), CELSIUS),
+            layout(580, REAR_ROW),
+        ))
+        private const val REAR_ROW = "seat_2ndRow"
+
+        private fun seats(has: Set<CarClimateEquipment>) = Accessory("seats", 1024, 0x0150_0001L, listOfNotNull(
+            seatHeating(1025, "driver", "seat_front_left", CarClimateEquipment.DRIVER_VENTILATION in has),
+            seatHeating(1029, "passenger", "seat_front_right", CarClimateEquipment.PASSENGER_VENTILATION in has),
+            seatHeating(1033, "rear", REAR_ROW, CarClimateEquipment.REAR_VENTILATION in has)
+                .takeIf { CarClimateEquipment.REAR_SEATS in has },
+        ))
+
+        /** Heating above 0, cooling below; a seat without ventilation has no steps there. */
+        private fun heatingLevel(iid: Long, name: String, min: Int, max: Int) =
+            Characteristic(iid, 0x3100_0021L, name, Format.INT32, Owner.SHARED, 0L, Triple(min.toDouble(), max.toDouble(), 1.0))
+
+        private fun seatHeating(iid: Long, name: String, key: String, ventilated: Boolean) = Service(iid, 0x2200_0001L, listOf(
+            heatingLevel(iid + 1, "${name}SeatHeatingLevel", if (ventilated) -CarPlayClimate.SEAT_HEATING_MAX else 0,
+                CarPlayClimate.SEAT_HEATING_MAX),
+            on(iid + 2, "${name}SeatHeatingOn", false),
             layout(iid + 3, key),
         ))
 

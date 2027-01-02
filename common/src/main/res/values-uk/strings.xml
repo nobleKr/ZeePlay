@@ -1068,7 +1068,11 @@
     <string name="settings_carplay_ultra">Дані CarPlay Ultra (експериментально)</string>
     <string name="settings_carplay_ultra_description">Якщо iPhone їх запитає, передає в CarPlay заряд, запас ходу, швидкість, передачу, пробіг, шини й клімат, які повідомляє авто. Це не повне оформлення CarPlay Ultra. На Zeekr 001 ще не перевірено; якщо CarPlay двічі обірветься невдовзі після підключення, функція вимкнеться сама до перезапуску ZeePlay. Панель Dock знизу переїде на бік водія. Застосовується під час наступного підключення.</string>
     <string name="settings_carplay_ultra_climate">iPhone може змінювати клімат</string>
-    <string name="settings_carplay_ultra_climate_description">Лише з увімкненими даними CarPlay Ultra. Дозволяє CarPlay змінювати в авто автоматичний режим, SYNC, температуру, вентилятор, кондиціонер, рециркуляцію, обдув лобового скла й підігрів передніх сидінь. Якщо вимкнено, CarPlay їх лише показує. Спершу спробуйте на стоянці.</string>
+    <string name="settings_carplay_ultra_climate_description">Лише з увімкненими даними CarPlay Ultra. Дозволяє CarPlay змінювати в авто автоматичний режим, SYNC, температуру, вентилятор, кондиціонер, рециркуляцію, обігрів скла, напрямок обдуву, підігрів і вентиляцію сидінь та підігрів керма. Якщо вимкнено, CarPlay їх лише показує. Спершу спробуйте на стоянці.</string>
+    <string name="settings_carplay_ultra_air_direction">Напрямок обдуву в кліматі CarPlay</string>
+    <string name="settings_carplay_ultra_air_direction_description">CarPlay може намалювати ці кнопки поверх інших; тоді вимкніть. Діє після перепідключення.</string>
+    <string name="settings_carplay_ultra_rear_seats">Задні сидіння в кліматі CarPlay</string>
+    <string name="settings_carplay_ultra_rear_seats_description">Одна кнопка на обидва задні сидіння. Температура там водійська, якщо авто не має окремої. Може зникнути зображення салону; тоді вимкніть. Діє після перепідключення.</string>
     <string name="ultra_vehicle_range">Запас ходу</string>
     <string name="ultra_vehicle_odometer">Пробіг</string>
     <string name="ultra_vehicle_tyre_front_left">Шина передня ліва</string>

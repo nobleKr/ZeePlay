@@ -3,11 +3,13 @@ package com.shilapi.xcertplay
 import android.os.IBinder
 import com.shilapi.xcertplay.airplay.CarClimateCommand
 import com.shilapi.xcertplay.airplay.CarClimateReading
+import com.shilapi.xcertplay.airplay.CarClimateEquipment
 import com.shilapi.xcertplay.airplay.CarClimateSwitch
 import com.shilapi.xcertplay.airplay.CarClimateZone
 import com.shilapi.xcertplay.airplay.CarPlayClimate
 import com.shilapi.xcertplay.airplay.CarPlayVehicleProfile
 import com.shilapi.xcertplay.airplay.CarTemperature
+import com.shilapi.xcertplay.airplay.CarVent
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -32,7 +34,8 @@ class ZeekrClimateBridgeTest {
         override fun getFunctionValue(functionId: Int): Int? = null
         var held: Int? = null
         override fun getFunctionZoneValue(functionId: Int, zone: Int): Int? = held
-        override fun isFunctionZoneSupported(functionId: Int, zone: Int): Int? = 1
+        var status: (Int, Int) -> Int? = { _, _ -> 1 }
+        override fun isFunctionZoneSupported(functionId: Int, zone: Int): Int? = status(functionId, zone)
         override fun setFunctionValue(functionId: Int, value: Int): Boolean {
             if (throwOnWrite) throw RuntimeException("binder boom")
             intWrites += Triple(functionId, 0, value)
@@ -265,12 +268,11 @@ class ZeekrClimateBridgeTest {
     fun aSwitchTheCarLeavesAloneIsReported() {
         val binder = FakeBinder()
         val bridge = ZeekrClimateBridge(binder, FakeReader(), pollIntervalMs = 0L)
-        val max = CarClimateCommand.Switch(CarClimateSwitch.MAX_AC, true)
         binder.held = 0
         assertEquals("Climate for CarPlay: the car left MAX_AC as it was: function=0x10010400 asked=1 now=0 status=1",
-            bridge.notTaken(max))
+            bridge.notTaken("MAX_AC", ZeekrHvacBinderClient.HVAC_FUNC_AC_MAX, ZeekrHvacBinderClient.ZONE_ALL, 1))
         binder.held = 1
-        assertNull(bridge.notTaken(max))
+        assertNull(bridge.notTaken("MAX_AC", ZeekrHvacBinderClient.HVAC_FUNC_AC_MAX, ZeekrHvacBinderClient.ZONE_ALL, 1))
     }
 
     @Test
@@ -342,10 +344,10 @@ class ZeekrClimateBridgeTest {
         val bridge = ZeekrClimateBridge(binder, FakeReader(), pollIntervalMs = 0L)
 
         assertFalse(bridge.apply(CarClimateCommand.SeatHeating(CarClimateZone.DRIVER, -1)))
-        assertFalse(bridge.apply(CarClimateCommand.SeatHeating(CarClimateZone.DRIVER, 3)))
+        assertFalse(bridge.apply(CarClimateCommand.SeatHeating(CarClimateZone.DRIVER, 4)))
         assertTrue(bridge.apply(CarClimateCommand.SeatHeating(CarClimateZone.DRIVER, 0)))
         assertTrue(bridge.apply(CarClimateCommand.SeatHeating(CarClimateZone.DRIVER, 1)))
-        assertTrue(bridge.apply(CarClimateCommand.SeatHeating(CarClimateZone.PASSENGER, 2)))
+        assertTrue(bridge.apply(CarClimateCommand.SeatHeating(CarClimateZone.PASSENGER, 3)))
 
         assertEquals(
             listOf(
@@ -353,7 +355,7 @@ class ZeekrClimateBridgeTest {
                 Triple(
                     ZeekrHvacBinderClient.HVAC_FUNC_SEAT_HEATING,
                     ZeekrHvacBinderClient.ZONE_ROW_1_LEFT,
-                    ZeekrHvacBinderClient.SEAT_HEATING_LEVEL_1 + 1,
+                    ZeekrHvacBinderClient.SEAT_HEATING_LEVEL_1,
                 ),
                 Triple(
                     ZeekrHvacBinderClient.HVAC_FUNC_SEAT_HEATING,
@@ -366,11 +368,88 @@ class ZeekrClimateBridgeTest {
 
         // Every CarPlay level round-trips through Zeekr's enum scale cleanly.
         for (level in 0..CarPlayClimate.SEAT_HEATING_MAX) {
-            val enumVal = ZeekrClimateBridge.carPlaySeatHeatingToZeekrEnum(level)!!
+            val enumVal = ZeekrClimateBridge.seatHeatingEnum(level)
             assertEquals(level, ZeekrClimateBridge.zeekrSeatHeatingToCarPlay(enumVal))
         }
         // Zeekr low (1) never renders as off in CarPlay.
         assertEquals(1, ZeekrClimateBridge.zeekrSeatHeatingToCarPlay(ZeekrHvacBinderClient.SEAT_HEATING_LEVEL_1))
+    }
+
+    @Test
+    fun onlyWhatTheCarHasIsOffered() {
+        val vent = ZeekrHvacBinderClient.HVAC_FUNC_SEAT_VENTILATION
+        val heat = ZeekrHvacBinderClient.HVAC_FUNC_SEAT_HEATING
+        val left = ZeekrHvacBinderClient.ZONE_ROW_1_LEFT
+        val right = ZeekrHvacBinderClient.ZONE_ROW_1_RIGHT
+        val rear = ZeekrHvacBinderClient.ZONE_ROW_2_LEFT
+        val binder = FakeBinder()
+        val bridge = ZeekrClimateBridge(binder, FakeReader(), pollIntervalMs = 0L)
+        fun read() {
+            for (zone in listOf(left, right, rear)) { bridge.ingestBinderInt(heat, zone, 0); bridge.ingestBinderInt(vent, zone, 0) }
+            bridge.ingestBinderInt(ZeekrHvacBinderClient.HVAC_FUNC_STEERING_WHEEL_HEAT, ZeekrHvacBinderClient.ZONE_ALL, 0)
+            bridge.ingestBinderInt(ZeekrHvacBinderClient.HVAC_FUNC_DEFROST_REAR, ZeekrHvacBinderClient.WINDOW_REAR_WINDSHIELD, 0)
+            bridge.ingestBinderInt(ZeekrHvacBinderClient.HVAC_FUNC_BLOWING_MODE, left, ZeekrHvacBinderClient.BLOWING_MODE_FACE)
+        }
+        binder.status = { _, _ -> 2 }
+        bridge.readSupport()
+        read()
+        assertFalse(bridge.profile().seatHeating)
+        assertTrue(bridge.profile().equipment.isEmpty())
+        assertFalse(bridge.apply(CarClimateCommand.SeatHeating(CarClimateZone.DRIVER, -1)))
+        assertFalse(bridge.apply(CarClimateCommand.SeatHeating(CarClimateZone.REAR, 1)))
+        assertTrue(binder.intWrites.isEmpty())
+
+        binder.status = { function, zone -> if (function == vent && zone != left) 2 else 0 }
+        bridge.readSupport()
+        assertTrue(bridge.profile().seatHeating)
+        assertEquals(setOf(CarClimateEquipment.DRIVER_VENTILATION, CarClimateEquipment.WHEEL_HEATING, CarClimateEquipment.REAR_WINDOW_HEATING,
+            CarClimateEquipment.AIR_DIRECTION, CarClimateEquipment.REAR_SEATS), bridge.profile().equipment)
+        assertEquals(setOf(CarClimateEquipment.AIR_DIRECTION, CarClimateEquipment.REAR_SEATS, CarClimateEquipment.REAR_VENTILATION),
+            ZeekrUltraClimate.hidden(airDirection = false, rearSeats = false))
+    }
+
+    @Test
+    fun heatingAndVentilationOfASeatReplaceEachOther() {
+        val vent = ZeekrHvacBinderClient.HVAC_FUNC_SEAT_VENTILATION
+        val heat = ZeekrHvacBinderClient.HVAC_FUNC_SEAT_HEATING
+        val left = ZeekrHvacBinderClient.ZONE_ROW_1_LEFT
+        val binder = FakeBinder()
+        val bridge = ZeekrClimateBridge(binder, FakeReader(), pollIntervalMs = 0L)
+        bridge.readSupport()
+        bridge.ingestBinderInt(heat, left, ZeekrHvacBinderClient.SEAT_HEATING_LEVEL_1)
+        bridge.ingestBinderInt(vent, left, 0)
+        assertTrue(bridge.apply(CarClimateCommand.SeatHeating(CarClimateZone.DRIVER, -3)))
+        assertEquals(listOf(Triple(heat, left, 0), Triple(vent, left, ZeekrHvacBinderClient.SEAT_VENTILATION_LEVEL_1 + 2)), binder.intWrites)
+
+        binder.intWrites.clear()
+        bridge.ingestBinderInt(heat, left, 0)
+        bridge.ingestBinderInt(vent, left, ZeekrHvacBinderClient.SEAT_VENTILATION_LEVEL_1)
+        assertTrue(bridge.apply(CarClimateCommand.SeatHeating(CarClimateZone.DRIVER, 0)))
+        assertEquals(listOf(Triple(vent, left, 0), Triple(heat, left, 0)), binder.intWrites)
+
+        binder.intWrites.clear()
+        assertTrue(bridge.apply(CarClimateCommand.SeatHeating(CarClimateZone.REAR, 2)))
+        assertEquals(listOf(ZeekrHvacBinderClient.ZONE_ROW_2_LEFT, ZeekrHvacBinderClient.ZONE_ROW_2_RIGHT),
+            binder.intWrites.filter { it.first == heat }.map { it.second })
+    }
+
+    @Test
+    fun theOutletsBecomeTheCarsOneMode() {
+        val blow = ZeekrHvacBinderClient.HVAC_FUNC_BLOWING_MODE
+        val left = ZeekrHvacBinderClient.ZONE_ROW_1_LEFT
+        val right = ZeekrHvacBinderClient.ZONE_ROW_1_RIGHT
+        val binder = FakeBinder()
+        val bridge = ZeekrClimateBridge(binder, FakeReader(), pollIntervalMs = 0L)
+        bridge.ingestBinderInt(ZeekrHvacBinderClient.HVAC_FUNC_POWER, ZeekrHvacBinderClient.ZONE_ROW_1_ALL, 1)
+        bridge.ingestBinderInt(blow, left, ZeekrHvacBinderClient.BLOWING_MODE_FACE)
+        bridge.ingestBinderInt(blow, right, ZeekrHvacBinderClient.BLOWING_MODE_LEG) // the driver's is shown
+        assertEquals(setOf(CarVent.MIDDLE), bridge.reading()!!.vents)
+        assertTrue(bridge.apply(CarClimateCommand.Vent(CarVent.LOWER, true)))
+        assertEquals(listOf(left, right).map { Triple(blow, it, ZeekrHvacBinderClient.BLOWING_MODE_FACE_AND_LEG) }, binder.intWrites)
+        // With no outlet open there is no such mode.
+        assertFalse(bridge.apply(CarClimateCommand.Vent(CarVent.MIDDLE, false)))
+        assertEquals(2, binder.intWrites.size)
+        assertEquals(7, ZeekrClimateBridge.BLOWING_MODES.values.toSet().size)
     }
 
     @Test

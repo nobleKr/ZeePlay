@@ -22,7 +22,7 @@ class CarPlayClimateTest {
         assertEquals(24.5, values["driverCurrentTemperature"])
         assertEquals(7L, values["fanLevel"])
         assertEquals(true, values["fanOn"])
-        assertEquals(2L, values["driverSeatHeatingLevel"])
+        assertEquals(3L, values["driverSeatHeatingLevel"])
         // Unknown fields leave CarPlay's own value alone.
         assertNull(values["maxACOn"])
         assertNull(values["passengerSeatHeatingLevel"])
@@ -57,10 +57,34 @@ class CarPlayClimateTest {
         assertNull(CarPlayClimate.command("driverTargetTemperature", 21.2))
         assertNull(CarPlayClimate.command("fanLevel", 8L))
         assertNull(CarPlayClimate.command("fanLevel", 2.5))
-        assertNull(CarPlayClimate.command("driverSeatHeatingLevel", 3L))
+        assertNull(CarPlayClimate.command("driverSeatHeatingLevel", 4L))
         assertNull(CarPlayClimate.command("compressorOn", 1L))
         assertNull(CarPlayClimate.command("hvacOn", false))
         assertNull(CarPlayClimate.command("interiorStyle", "5Seater"))
+    }
+
+    @Test fun aSeatsVentilationIsBelowZeroAndTheRearShowsTheStrongerSeat() {
+        val values = CarPlayClimate.characteristics(CarClimateReading(hvacOn = true, driverTarget = CarTemperature.Celsius(20.0),
+            driverSeatHeating = 0, driverSeatVentilation = 3, passengerSeatHeating = 0, passengerSeatVentilation = 0,
+            rearLeftSeat = CarSeatClimate(heating = 1), rearRightSeat = CarSeatClimate(heating = 2), rearOn = false,
+            wheelHeating = 3, rearWindowHeating = true, vents = setOf(CarVent.UPPER, CarVent.LOWER)))
+        assertEquals(-3L, values["driverSeatHeatingLevel"])
+        assertEquals(true, values["driverSeatHeatingOn"])
+        assertEquals(0L, values["passengerSeatHeatingLevel"])
+        assertEquals(2L, values["rearSeatHeatingLevel"])
+        assertEquals(false, values["rearTemperatureOn"])
+        assertEquals(20.0, values["rearTargetTemperature"])
+        assertEquals(3L, values["steeringWheelHeatingLevel"])
+        assertEquals(1L, values["rearWindowHeatingLevel"])
+        assertEquals(listOf(true, false, true), listOf("upperVentOn", "middleVentOn", "lowerVentOn").map { values[it] })
+
+        assertEquals(CarClimateCommand.SeatHeating(CarClimateZone.DRIVER, -1), CarPlayClimate.command("driverSeatHeatingLevel", -1L))
+        assertEquals(CarClimateCommand.SeatHeating(CarClimateZone.REAR, 3), CarPlayClimate.command("rearSeatHeatingLevel", 3L))
+        assertEquals(CarClimateCommand.Switch(CarClimateSwitch.REAR_DEFROST, true), CarPlayClimate.command("rearWindowHeatingLevel", 1L))
+        assertEquals(CarClimateCommand.WheelHeating(2), CarPlayClimate.command("steeringWheelHeatingLevel", 2L))
+        assertEquals(CarClimateCommand.Vent(CarVent.MIDDLE, false), CarPlayClimate.command("middleVentOn", false))
+        assertNull(CarPlayClimate.command("driverSeatHeatingLevel", -4L))
+        assertNull(CarPlayClimate.command("rearTargetTemperature", 20.0))
     }
 
     @Test fun theWriteHandlerRefusesWithoutAWriteBackAndRoutesAllowListedCommands() {

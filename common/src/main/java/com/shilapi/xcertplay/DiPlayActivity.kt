@@ -5899,6 +5899,18 @@ class DiPlayActivity : ComponentActivity(), AppAppearanceOwner {
             enabled = ZeekrUltraSettings.enabled(this)) {
             ZeekrUltraSettings.setClimateControl(this, it)
         }
+        toggle(card, getString(R.string.settings_carplay_ultra_air_direction),
+            getString(R.string.settings_carplay_ultra_air_direction_description), ZeekrUltraSettings.airDirection(this),
+            enabled = ZeekrUltraSettings.enabled(this)) {
+            ZeekrUltraSettings.setAirDirection(this, it)
+            markReconnectNeeded()
+        }
+        toggle(card, getString(R.string.settings_carplay_ultra_rear_seats),
+            getString(R.string.settings_carplay_ultra_rear_seats_description), ZeekrUltraSettings.rearSeats(this),
+            enabled = ZeekrUltraSettings.enabled(this)) {
+            ZeekrUltraSettings.setRearSeats(this, it)
+            markReconnectNeeded()
+        }
         card.addView(button(getString(R.string.settings_native_vehicle_permissions), false) {
             requestPermissions(arrayOf("android.car.permission.CAR_SPEED",
                 "android.car.permission.CAR_ENERGY"), 724)

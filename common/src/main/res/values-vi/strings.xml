@@ -1161,7 +1161,11 @@
     <string name="settings_carplay_ultra">Dữ liệu CarPlay Ultra (thử nghiệm)</string>
     <string name="settings_carplay_ultra_description">Nếu iPhone yêu cầu, gửi tới CarPlay mức pin, quãng đường còn lại, tốc độ, số, công tơ mét, lốp và điều hòa mà xe báo. Đây không phải giao diện CarPlay Ultra đầy đủ. Chưa thử trên Zeekr 001; nếu CarPlay ngắt hai lần ngay sau khi kết nối, tính năng tự tắt cho tới khi khởi động lại ZeePlay. Dock ở dưới sẽ chuyển sang phía người lái. Áp dụng ở lần kết nối sau.</string>
     <string name="settings_carplay_ultra_climate">iPhone được chỉnh điều hòa</string>
-    <string name="settings_carplay_ultra_climate_description">Chỉ khi bật dữ liệu CarPlay Ultra. Cho phép CarPlay chỉnh chế độ tự động, SYNC, nhiệt độ, quạt, máy lạnh, lấy gió trong, sấy kính trước và sưởi ghế trước. Khi tắt, CarPlay chỉ hiển thị. Hãy thử khi xe đang đỗ trước.</string>
+    <string name="settings_carplay_ultra_climate_description">Chỉ khi bật dữ liệu CarPlay Ultra. Cho phép CarPlay chỉnh chế độ tự động, SYNC, nhiệt độ, quạt, máy lạnh, lấy gió trong, sấy kính trước và kính sau, hướng gió, sưởi và thông gió ghế, sưởi vô lăng. Khi tắt, CarPlay chỉ hiển thị. Hãy thử khi xe đang đỗ trước.</string>
+    <string name="settings_carplay_ultra_air_direction">Hướng gió trong điều hòa CarPlay</string>
+    <string name="settings_carplay_ultra_air_direction_description">CarPlay có thể vẽ các nút này đè lên nút khác; khi đó hãy tắt. Áp dụng sau khi kết nối lại.</string>
+    <string name="settings_carplay_ultra_rear_seats">Ghế sau trong điều hòa CarPlay</string>
+    <string name="settings_carplay_ultra_rear_seats_description">Một nút cho cả hai ghế sau. Nhiệt độ hiển thị là của người lái nếu xe không có nhiệt độ riêng. Hình khoang xe có thể biến mất; khi đó hãy tắt. Áp dụng sau khi kết nối lại.</string>
     <string name="ultra_vehicle_range">Quãng đường còn lại</string>
     <string name="ultra_vehicle_odometer">Công tơ mét</string>
     <string name="ultra_vehicle_tyre_front_left">Lốp trước trái</string>

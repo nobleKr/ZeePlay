@@ -10,6 +10,8 @@ Upstream credits [LIVI](https://github.com/f-io/LIVI) and [Showcase](https://git
 
 Based on LIVI by Lasse Heitgres (https://github.com/f-io/LIVI), GPL-3.0-or-later with an attribution term under section 7(b); see [LIVI-NOTICE.txt](licenses/LIVI-NOTICE.txt). The vehicle-state protocol, OPACK and the display panels are Kotlin translations of LIVI's Rust. ZeePlay took them, the session wiring and the reading and control of the Zeekr's climate from [yehn00/ZeePlay](https://github.com/yehn00/ZeePlay), a GPL-3.0 fork of this project; its comments say that part of the translation came by way of a project named Tarmac.
 
+The description of seat ventilation, steering wheel heating and the rear zone follows [CarPlay Ultra-Lite Gen5W](https://github.com/Nyx-Asteria/carplay-ultra-lite-gen5w) (commit `7554370f`), GPL-3.0 and itself based on LIVI; how the iPhone sends a ventilation step follows [addioCable](https://github.com/LocalPaperAI/addioCable-HyundaiCarplay) (commit `4093780c`), GPL-3.0. No code was copied.
+
 ## Home and settings UI
 
 `common/src/main/java/com/shilapi/xcertplay/DiPlayActivity.kt` adapts the palette, visual arrangement and interface copy of the [DiAuto project](https://github.com/shihabal3amri/DiAuto). DiAuto's source is licensed under AGPL version 3. The UI file is marked AGPL-3.0-only; its license text is included in `docs/licenses/DiAuto-AGPL-3.0.txt`.

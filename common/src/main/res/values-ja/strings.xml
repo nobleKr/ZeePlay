@@ -1154,7 +1154,11 @@
     <string name="settings_carplay_ultra">CarPlay Ultraのデータ（実験的機能）</string>
     <string name="settings_carplay_ultra_description">iPhoneが求めた場合、車が伝える充電量、航続距離、速度、シフト、走行距離、タイヤ、空調の状態をCarPlayに送ります。CarPlay Ultraの完全な画面ではありません。Zeekr 001ではまだ確認していません。接続直後にCarPlayが2回続けて切れると、ZeePlayを再起動するまで自動でオフになります。下部のDockは運転席側に移ります。次の接続から反映されます。</string>
     <string name="settings_carplay_ultra_climate">iPhoneから空調を変更</string>
-    <string name="settings_carplay_ultra_climate_description">CarPlay Ultraのデータがオンの場合のみ。CarPlayから車のオートモード、SYNC、温度、風量、エアコン、内気循環、フロントデフロスター、前席シートヒーターを変更できます。オフの場合は表示だけです。まず停車中に試してください。</string>
+    <string name="settings_carplay_ultra_climate_description">CarPlay Ultraのデータがオンの場合のみ。CarPlayから車のオートモード、SYNC、温度、風量、エアコン、内気循環、前後のデフロスター、風向き、シートヒーターとベンチレーション、ステアリングヒーターを変更できます。オフの場合は表示だけです。まず停車中に試してください。</string>
+    <string name="settings_carplay_ultra_air_direction">CarPlayの空調に風向きを表示</string>
+    <string name="settings_carplay_ultra_air_direction_description">CarPlayがこのボタンを他のボタンに重ねて表示することがあります。その場合はオフにしてください。再接続後に有効です。</string>
+    <string name="settings_carplay_ultra_rear_seats">CarPlayの空調に後席を表示</string>
+    <string name="settings_carplay_ultra_rear_seats_description">左右の後席を1つのボタンで操作します。車に後席専用の温度がない場合は運転席の温度を表示します。車内の画像が消えることがあります。その場合はオフにしてください。再接続後に有効です。</string>
     <string name="ultra_vehicle_range">航続距離</string>
     <string name="ultra_vehicle_odometer">走行距離</string>
     <string name="ultra_vehicle_tyre_front_left">左前タイヤ</string>

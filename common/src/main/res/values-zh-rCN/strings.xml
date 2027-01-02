@@ -1112,7 +1112,11 @@
     <string name="settings_carplay_ultra">CarPlay Ultra 数据（实验性）</string>
     <string name="settings_carplay_ultra_description">iPhone 请求时，向 CarPlay 提供车辆上报的电量、续航、车速、挡位、里程、胎压和空调状态。并非完整的 CarPlay Ultra 界面。尚未在极氪 001 上验证；若 CarPlay 连接后不久连续两次断开，将自动停用，直到重新启动 ZeePlay。底部 Dock 会移到驾驶员一侧。下次连接时生效。</string>
     <string name="settings_carplay_ultra_climate">允许 iPhone 调节空调</string>
-    <string name="settings_carplay_ultra_climate_description">仅在开启 CarPlay Ultra 数据时有效。允许 CarPlay 调节车内的自动模式、SYNC、温度、风量、空调、内循环、前风挡除雾和前排座椅加热。关闭时 CarPlay 只显示状态。请先在停车时试用。</string>
+    <string name="settings_carplay_ultra_climate_description">仅在开启 CarPlay Ultra 数据时有效。允许 CarPlay 调节车内的自动模式、SYNC、温度、风量、空调、内循环、前后风挡除雾、出风方向、座椅加热与通风和方向盘加热。关闭时 CarPlay 只显示状态。请先在停车时试用。</string>
+    <string name="settings_carplay_ultra_air_direction">CarPlay 空调中的出风方向</string>
+    <string name="settings_carplay_ultra_air_direction_description">CarPlay 可能把这些按钮画在其他按钮上；如出现请关闭。重新连接后生效。</string>
+    <string name="settings_carplay_ultra_rear_seats">CarPlay 空调中的后排座椅</string>
+    <string name="settings_carplay_ultra_rear_seats_description">两个后排座椅共用一个控制。如果车辆没有独立的后排温度，则显示驾驶员侧温度。车内图片可能消失；如出现请关闭。重新连接后生效。</string>
     <string name="ultra_vehicle_range">续航</string>
     <string name="ultra_vehicle_odometer">里程</string>
     <string name="ultra_vehicle_tyre_front_left">左前轮胎</string>

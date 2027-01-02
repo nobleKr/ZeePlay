@@ -80,6 +80,30 @@ class CarPlayVehicleStateTest {
     private fun services(accessory: Map<*, *>?): Map<Long, List<Map<*, *>>> = (accessory?.get("services") as List<*>? ?: emptyList<Any>())
         .associate { s -> (s as Map<*, *>)["iid"] as Long to (s["characteristics"] as List<*>).map { it as Map<*, *> } }
 
+    @Test fun theClimateIsDescribedWithWhatTheCarHas() {
+        val plain = accessories(CarPlayVehicleState(profile = climateAndSeats))
+        assertEquals(listOf(513L, 518L, 532L, 523L, 527L, 529L, 537L), services(plain[512L]).keys.toList())
+        assertEquals(listOf(1025L, 1029L), services(plain[1024L]).keys.toList())
+        assertEquals(0L, services(plain[1024L]).getValue(1025L).first()["minimumValue"])
+        assertEquals(3L, services(plain[1024L]).getValue(1025L).first()["maximumValue"])
+
+        val state = CarPlayVehicleState(profile = climateAndSeats.copy(equipment = CarClimateEquipment.entries.toSet()))
+        val full = accessories(state)
+        assertEquals(listOf(513L, 518L, 532L, 523L, 527L, 529L, 537L, 544L, 571L, 576L, 548L, 553L, 558L), services(full[512L]).keys.toList())
+        assertEquals(listOf(1025L, 1029L, 1033L), services(full[1024L]).keys.toList())
+        val iids = full.values.flatMap { a -> services(a).flatMap { (iid, all) -> listOf(iid) + all.map { it["iid"] } } }
+        assertEquals(iids.size, iids.toSet().size)
+        // The plist has -3 as a whole number, not as a real.
+        val plist = BplistCodec.decode(BplistCodec.encode(mapOf("info" to state.infoEntry().second))) as Map<*, *>
+        val config = ((plist["info"] as Map<*, *>)["pluginConfigs"] as List<*>).single() as Map<*, *>
+        val seats = (config["accessories"] as List<*>).map { it as Map<*, *> }.single { it["iid"] == 1024L }
+        assertEquals(-3L, services(seats).getValue(1025L).first()["minimumValue"])
+    }
+
+    @Test fun theIphonesShortMinusOneIsRead() {
+        assertEquals(mapOf(1026L to -1L), Opack.decode(byteArrayOf(0xE1.toByte(), 0x31, 0x02, 0x04, 0x07)))
+    }
+
     @Test fun carDataIsDescribedOnlyWhereASourceGivesIt() {
         assertEquals(listOf(512L, 1024L, 768L), accessories(CarPlayVehicleState(profile = climateAndSeats)).keys.toList())
         assertEquals(emptySet<CarPlayVehicleState.CarData>(), CarPlayVehicleState(profile = climateAndSeats).describedCarData)
